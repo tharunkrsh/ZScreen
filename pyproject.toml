@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zscreen"
+version = "0.1.0"
+description = "Corporate credit screen: Altman Z-scores for S&P 500 companies from SEC EDGAR filings"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "requests>=2.31",
+    "click>=8.1",
+    "yfinance>=0.2",
+    "lxml>=4.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+zscreen = "zscreen.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["zscreen*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

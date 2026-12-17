@@ -1,0 +1,11 @@
+ticker,cik,name,group,expected,as_of,note
+AAPL,320193,Apple Inc.,strong,Safe,,Large buybacks: retained earnings may be negative; good test of the X2 weakness
+MSFT,789019,Microsoft Corp,strong,Safe,,
+JNJ,200406,Johnson & Johnson,strong,Safe,,
+PG,80424,Procter & Gamble Co,strong,Safe,,
+KO,21344,Coca-Cola Co,strong,Safe/Grey,,Leveraged but steady; Grey would not be a surprise
+GOOGL,1652044,Alphabet Inc.,strong,Safe,,Multi-class shares: check the summed share count
+NVDA,1045810,NVIDIA Corp,strong,Safe,,
+COST,909832,Costco Wholesale Corp,strong,Safe,,
+CHK,895126,Chesapeake Energy Corp,weak,Distress/Grey,2020-06-01,Chapter 11 filed June 2020; VERIFY CIK and date
+FTR,20520,Frontier Communications Corp,weak,Distress/Grey,2020-04-13,Chapter 11 filed April 2020; VERIFY CIK and date
