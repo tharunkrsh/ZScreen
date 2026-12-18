@@ -37,8 +37,7 @@ export function TermsPage() {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <p className="inline-block border border-adequate px-2 py-0.5 text-xs font-semibold text-adequate">Draft: not yet approved</p>
-      <h1 className="mt-3 text-2xl font-semibold text-ink">Terms of use</h1>
+      <h1 className="text-2xl font-semibold text-ink">Terms of use</h1>
       <div className="mt-5 space-y-5">
         {SECTIONS.map((s) => (
           <section key={s.title}>
@@ -47,7 +46,7 @@ export function TermsPage() {
           </section>
         ))}
       </div>
-      <p className="mt-6 text-sm text-ink-3">Last updated: [date]</p>
+      <p className="mt-6 text-sm text-ink-3">Last updated: 18 December 2026</p>
     </article>
   );
 }

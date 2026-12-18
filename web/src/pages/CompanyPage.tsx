@@ -9,6 +9,7 @@ import { ErrorState } from '../components/ErrorState';
 import { FinancialsTable } from '../components/FinancialsTable';
 import { MetricsSection } from '../components/MetricsSection';
 import { SnapshotCard } from '../components/SnapshotCard';
+import { TalkingPointsCard } from '../components/TalkingPointsCard';
 import { WaitlistPanel } from '../components/WaitlistPanel';
 import { WarningsList } from '../components/WarningsList';
 import { getCompany } from '../lib/api';
@@ -26,6 +27,7 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
         <CompanyNotices profile={profile} />
 
         <SnapshotCard profile={profile} />
+        <TalkingPointsCard profile={profile} />
         {IS_STATIC ? <WaitlistPanel /> : <CommentaryCard ticker={profile.ticker} companyName={profile.name} asOf={asOf} />}
         <MetricsSection profile={profile} />
         <AltmanSection profile={profile} />

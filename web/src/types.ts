@@ -206,6 +206,16 @@ export interface CompanyProfile {
   status: string;
   reason: string;
   latest: FilingRef;
+  /** Rule-based interview talking points; null for financial companies and excluded filers. */
+  talking_points: TalkingPoints | null;
+}
+
+/** Points for and against lending, from the rule-based note. Never a verdict. */
+export interface TalkingPoints {
+  for: string[];
+  against: string[];
+  trend: string;
+  questions: string[];
 }
 
 // ---- Other endpoints ----

@@ -6,6 +6,7 @@
 #   secrets.CLOUDFLARE_ACCOUNT_ID  your Cloudflare account id
 #   vars.CF_PAGES_PROJECT          Pages project name (default: zscreen; created on the first run)
 #   vars.WAITLIST_URL              optional: link for the "AI credit notes" waitlist
+#   vars.FEEDBACK_URL              optional: feedback form link ("Tell us what's missing" in the footer)
 #
 # SEC republishes the bulk archives nightly at about 3:00 a.m. ET; this runs after that.
 
@@ -45,6 +46,7 @@ jobs:
         working-directory: web
         env:
           VITE_WAITLIST_URL: ${{ vars.WAITLIST_URL }}
+          VITE_FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}
         run: |
           npm ci
           npm run build:static

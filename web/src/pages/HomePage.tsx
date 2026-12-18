@@ -52,11 +52,11 @@ export function HomePage() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <section className="mx-auto max-w-2xl pb-9 pt-10 sm:pt-14" aria-labelledby="home-title">
         <h1 id="home-title" className="font-serif text-[2.25rem] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[2.875rem]">
-          Read a company’s credit in seconds.
+          Build a credit view on any US company before your interview.
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-2">
-          Type a ticker. ZScreen rates 14 credit ratios from the company’s 10-K filings, places it on the Altman Z scale, and shows the
-          filing tag behind every number.
+          Type a ticker. ZScreen reads ten years of the company’s 10-K filings, rates 14 credit ratios, places it on a six-level
+          financial risk scale and the Altman Z scale, and gives you points for and against lending, with the filing behind every number.
         </p>
         <div className="mt-8">
           <SearchBox size="lg" autoFocus />

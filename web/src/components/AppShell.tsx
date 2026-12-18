@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useHealth } from '../lib/health';
 import { SearchBox } from './SearchBox';
+import { FEEDBACK_URL } from '../lib/env';
 import { formatDate } from '../lib/format';
 import { ShortcutsPanel, useShortcuts } from './Shortcuts';
 
@@ -72,6 +73,11 @@ export function AppShell() {
             <Link to="/terms" className="hover:text-ink hover:underline">
               Terms
             </Link>
+            {FEEDBACK_URL && (
+              <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                Tell us what’s missing
+              </a>
+            )}
             <button
               type="button"
               className="hidden hover:text-ink sm:inline"

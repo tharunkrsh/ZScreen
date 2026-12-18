@@ -270,6 +270,7 @@ def build_profile(
         "status": "excluded",
         "reason": "",
         "latest": None,
+        "talking_points": None,
     }
     if not history:
         profile["reason"] = f"no 10-K balance sheet filed on or before {as_of}"
@@ -372,4 +373,22 @@ def build_profile(
         "method": snap.method,
         "risk_profile": snap.risk_profile,
     }
+    profile["talking_points"] = None if financial else talking_points(profile)
     return profile
+
+
+def talking_points(profile: dict[str, Any]) -> dict[str, Any]:
+    """Interview talking points from the rule-based note: the points for and against lending,
+    the trend and questions for management. Points for each side, never a verdict."""
+    from .commentary import rules_note
+
+    note = rules_note(profile)
+    mets = profile.get("metrics", [])
+    # For: strong ratios first, then adequate ones as mitigants (cover and cash flow matter most
+    # to a lender), so a weak company still has points on its side of the case.
+    order = {"Coverage": 0, "Cash flow": 1, "Liquidity": 2, "Leverage": 3, "Profitability": 4}
+    pro = [m["reading"] for m in mets if m["rating"] == "strong"][:3]
+    adequate = sorted((m for m in mets if m["rating"] == "adequate"), key=lambda m: order.get(m["group"], 9))
+    pro += [m["reading"] for m in adequate][: max(0, 3 - len(pro))]
+    return {"for": pro or ["No ratio rates strong or adequate."], "against": note.risks,
+            "trend": note.trend, "questions": note.questions}

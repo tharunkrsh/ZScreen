@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_STATIC?: string;
   /** Optional waitlist link shown in place of AI commentary on the static site. */
   readonly VITE_WAITLIST_URL?: string;
+  readonly VITE_FEEDBACK_URL?: string;
 }
 
 interface ImportMeta {

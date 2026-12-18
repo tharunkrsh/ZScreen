@@ -86,3 +86,20 @@ def test_real_filing_link_only_outside_demo():
 def test_no_filings_before_as_of(demo):
     p = build_profile(demo, "ZHAL", 9900001, demo.price, as_of=date(2010, 1, 1), demo=True)
     assert p["years"] == [] and "no 10-K" in p["reason"]
+
+
+def test_talking_points_give_both_sides_and_no_verdict(demo):
+    tp = _profile(demo, "ZQRY")["talking_points"]
+    assert set(tp) == {"for", "against", "trend", "questions"}
+    assert tp["against"] and tp["questions"] and tp["trend"]
+    text = " ".join(tp["for"] + tp["against"] + tp["questions"] + [tp["trend"]]).lower()
+    assert "lend" not in text and "recommend" not in text
+
+
+def test_no_talking_points_for_financial_companies(demo):
+    assert _profile(demo, "ZGVB")["talking_points"] is None
+
+
+def test_weak_company_still_has_points_for(demo):
+    tp = _profile(demo, "ZQRY")["talking_points"]  # no strong ratios, several adequate
+    assert len(tp["for"]) == 3 and "interest" in tp["for"][0].lower()

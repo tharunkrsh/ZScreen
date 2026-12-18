@@ -2154,5 +2154,24 @@
   "filed": "2025-02-24",
   "accession": "0009900004-25-000109",
   "filing_url": null
+ },
+ "talking_points": {
+  "for": [
+   "EBITDA covers interest 4.0x: adequate interest cover, worsening over 3 years.",
+   "EBIT covers interest 2.1x: adequate interest cover, worsening over 3 years.",
+   "Free cash flow margin of 4.8%: moderate cash conversion, worsening over 3 years."
+  ],
+  "against": [
+   "Debt is 4.1x EBITDA: high leverage, worsening over 3 years.",
+   "Net debt is 3.7x EBITDA: high net leverage, worsening over 3 years.",
+   "Cash covers debt due within a year 0.7x: refinancing needed for near-term maturities, worsening over 3 years.",
+   "Revenue fell 4.0% on the prior year, growth slowing."
+  ],
+  "trend": "Over the last three years 0 of 14 metrics improved and 14 worsened. The direction of travel is negative.",
+  "questions": [
+   "What is the plan to bring leverage down, and what debt is due in the next two years?",
+   "What committed undrawn facilities are available, and how much headroom is there under covenants?",
+   "How much of capex is discretionary, and what are the priorities for free cash flow?"
+  ]
  }
 }
