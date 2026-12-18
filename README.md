@@ -2,9 +2,9 @@
 
 Type a ticker and get a lender's view of the company: an overall credit snapshot, 14 core credit ratios with a traffic light, a 3-year trend and a plain-English reading for each, the Altman Z-score with its 10-year history, and a Claude-drafted credit commentary. Every number traces back to the XBRL tag in the 10-K it came from.
 
-Built for bankers, credit analysts and anyone who needs a first read on a borrower before opening the filings.
+Built first for people preparing for credit-role interviews (credit analyst, leveraged finance, ratings, private credit) who need to build a credit view on a real US company quickly, with every number traceable. It works for anyone who wants a first read on a borrower before opening the filings.
 
-> **Status:** the analysis, web app and AI commentary are built and tested on demo data (eight fictional companies). Live SEC data uses the same code path, but a full live run hasn't been checked against real filings yet.
+> **Status:** built and tested on demo data (eight fictional companies). Live SEC data uses the same code path; checks against real 10-Ks are in progress and recorded in [docs/verification.md](docs/verification.md).
 
 ## Quick start
 
@@ -33,7 +33,8 @@ then run `zscreen serve`. Any US-listed company that files 10-Ks with SEC works,
 | Section | What it tells you |
 |---|---|
 | Credit snapshot | Financial risk profile on a six-level scale (minimal to highly leveraged), a one-line headline, the three points that matter most, and the Altman zone |
-| Commentary | A Claude-drafted credit note: summary, strengths, risks, trend, questions for management. Claude only sees the computed figures, and every figure it quotes is checked against them |
+| Interview talking points | Points for and against lending, the trend and questions to ask management, from the ratings (no AI, never a verdict). Copy as text |
+| Commentary | Local app only: a Claude-drafted credit note: summary, strengths, risks, trend, questions for management. Claude only sees the computed figures, and every figure it quotes is checked against them |
 | Leverage | Debt / EBITDA, net debt / EBITDA, debt / capital |
 | Coverage | EBITDA / interest, EBIT / interest |
 | Liquidity | Current ratio, quick ratio, cash / short-term debt |
@@ -57,7 +58,7 @@ zscreen build-site site --facts-zip companyfacts.zip \
     --submissions-zip submissions.zip --tickers-json company_tickers.json --web web/dist-static
 ```
 
-Differences from the local app: figures refresh daily, there is no "as of" date picker, AI commentary is off (a waitlist link shows instead when `VITE_WAITLIST_URL` is set), and market value for Altman X4 comes from the public float on the 10-K cover rather than a share price, because no free price feed allows redistribution. Public float leaves out shares held by insiders and is measured mid-year, so X4 reads slightly low; the page says so.
+Differences from the local app: figures refresh daily, there is no "as of" date picker, AI commentary is off (a waitlist link shows instead when `VITE_WAITLIST_URL` is set), foreign filers (Form 20-F or 40-F) are searchable but open to a "not covered yet" page, and market value for Altman X4 comes from the public float on the 10-K cover rather than a share price, because no free price feed allows redistribution. Public float leaves out shares held by insiders and is measured mid-year, so X4 reads slightly low; the page says so.
 
 ## Command line
 
