@@ -1,0 +1,222 @@
+"""Build ZScreen as a static website: one JSON file per company, plus search and meta files.
+
+The hosted version has no server. A nightly job reads SEC's bulk files, works out every
+company's profile with the same code the local app uses, and writes:
+
+    data/meta.json              when it was built, how many companies
+    data/search.json            [[ticker, name, cik], ...] for client-side search
+    data/featured.json          the companies shown on the home page
+    data/company/{TICKER}.json  the full profile, as /api/company/{ticker} returns it
+
+Market value comes from the public float on each 10-K cover (no price feed is licensed for
+redistribution), so Altman X4 is an approximation and the profile says so.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import zipfile
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Iterable
+
+from . import __version__
+from .edgar import EdgarError
+from .pipeline import build_profile
+from .prices import no_prices
+
+FEATURED_LIVE = ["AAPL", "MSFT", "KO", "F", "BA", "INTC", "T", "NKE"]
+_SAFE_TICKER = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,11}$")
+
+
+class BulkClient:
+    """Reads SEC's nightly bulk archives (companyfacts.zip, submissions.zip) like EdgarClient.
+
+    Both archives hold one CIK##########.json per company. The zips are opened lazily so the
+    client can be sent to worker processes.
+    """
+
+    def __init__(self, facts_zip: Path, submissions_zip: Path, tickers_json: Path) -> None:
+        self.facts_zip, self.submissions_zip, self.tickers_json = map(Path, (facts_zip, submissions_zip, tickers_json))
+        self._zips: dict[str, zipfile.ZipFile] = {}
+        self._facts_names: set[str] | None = None
+
+    def __getstate__(self) -> dict[str, Any]:
+        return {**self.__dict__, "_zips": {}, "_facts_names": None}
+
+    def _zip(self, path: Path) -> zipfile.ZipFile:
+        key = str(path)
+        if key not in self._zips:
+            self._zips[key] = zipfile.ZipFile(path)
+        return self._zips[key]
+
+    def _read(self, path: Path, cik: int) -> dict[str, Any]:
+        try:
+            return json.loads(self._zip(path).read(f"CIK{cik:010d}.json"))
+        except KeyError as e:
+            raise EdgarError(f"CIK {cik} not in {path.name}") from e
+
+    def has_facts(self, cik: int) -> bool:
+        if self._facts_names is None:
+            self._facts_names = set(self._zip(self.facts_zip).namelist())
+        return f"CIK{cik:010d}.json" in self._facts_names
+
+    def company_facts(self, cik: int) -> dict[str, Any]:
+        return self._read(self.facts_zip, cik)
+
+    def submissions(self, cik: int) -> dict[str, Any]:
+        return self._read(self.submissions_zip, cik)
+
+    def sic(self, cik: int) -> int | None:
+        try:
+            return int(self.submissions(cik).get("sic"))
+        except (EdgarError, TypeError, ValueError):
+            return None
+
+    def company_list(self) -> list[dict[str, Any]]:
+        data = json.loads(self.tickers_json.read_text())
+        return [{"ticker": r["ticker"].upper(), "cik": int(r["cik_str"]), "name": r.get("title", "")}
+                for r in data.values()]
+
+
+@dataclass
+class BuildStats:
+    written: int = 0
+    skipped: int = 0
+    errors: list[str] = field(default_factory=list)
+
+
+def _dump(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+
+
+# Worker state: set once per process so the client isn't re-sent with every company.
+_W: dict[str, Any] = {}
+
+
+def _init_worker(client: Any, as_of: date, demo: bool) -> None:
+    _W.update(client=client, as_of=as_of, demo=demo)
+
+
+def _profile_one(job: tuple[int, str, str, str]) -> tuple[int, str, dict[str, Any] | None, str]:
+    """(cik, ticker, profile or None, error) for one company."""
+    cik, ticker, name, sector = job
+    try:
+        p = build_profile(_W["client"], ticker, cik, no_prices, as_of=_W["as_of"], name=name,
+                          sector=sector, demo=_W["demo"])
+    except (EdgarError, ValueError, KeyError, TypeError, ZeroDivisionError) as e:
+        return cik, ticker, None, f"{ticker} ({cik}): {type(e).__name__}: {e}"
+    if not p["years"]:
+        return cik, ticker, None, ""
+    return cik, ticker, p, ""
+
+
+def build_site(
+    out: Path,
+    client: Any,
+    companies: Iterable[dict[str, Any]],
+    featured: list[dict[str, Any]],
+    as_of: date | None = None,
+    demo: bool = False,
+    web_dir: Path | None = None,
+    workers: int = 1,
+    progress: Callable[[int, int], None] | None = None,
+) -> BuildStats:
+    """Write the static site into `out`. `companies` rows need ticker, cik and name (sector optional).
+
+    Every ticker of a company gets its own file (share classes share a CIK); the profile is
+    worked out once per CIK. Companies with no 10-K history are left out of search.
+    """
+    out, as_of = Path(out), as_of or date.today()
+    data = out / "data"
+    if web_dir is not None:
+        if not (Path(web_dir) / "index.html").exists():
+            raise FileNotFoundError(f"{web_dir} has no index.html: run `npm run build:static` in web/ first")
+        shutil.copytree(web_dir, out, dirs_exist_ok=True)
+    if (data / "company").exists():
+        shutil.rmtree(data / "company")
+
+    by_cik: dict[int, list[dict[str, Any]]] = {}
+    for c in companies:
+        t = c["ticker"].upper()
+        if _SAFE_TICKER.match(t):
+            by_cik.setdefault(int(c["cik"]), []).append({**c, "ticker": t})
+    jobs = [(cik, rows[0]["ticker"], rows[0].get("name", ""), rows[0].get("sector", ""))
+            for cik, rows in by_cik.items()]
+
+    stats, search = BuildStats(), []
+    if workers > 1:
+        pool = ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(client, as_of, demo))
+        results = pool.map(_profile_one, jobs, chunksize=16)
+    else:
+        pool = None
+        _init_worker(client, as_of, demo)
+        results = map(_profile_one, jobs)
+    try:
+        for i, (cik, _, p, err) in enumerate(results, 1):
+            if progress:
+                progress(i, len(jobs))
+            if p is None:
+                stats.skipped += 1
+                if err:
+                    stats.errors.append(err)
+                continue
+            for row in by_cik[cik]:
+                try:
+                    _dump(data / "company" / f"{row['ticker']}.json", {**p, "ticker": row["ticker"]})
+                except ValueError as e:  # e.g. a NaN that slipped through
+                    stats.errors.append(f"{row['ticker']} ({cik}): {e}")
+                    continue
+                search.append([row["ticker"], row.get("name") or p["name"], cik])
+                stats.written += 1
+    finally:
+        if pool:
+            pool.shutdown()
+
+    have = {s[0] for s in search}
+    search.sort(key=lambda s: s[0])
+    _dump(data / "search.json", {"companies": search})
+    _dump(data / "featured.json", {"companies": [f for f in featured if f["ticker"] in have]})
+    _dump(data / "meta.json", {
+        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "as_of": as_of.isoformat(),
+        "companies": len(search),
+        "demo": demo,
+        "version": __version__,
+    })
+    return stats
+
+
+def demo_inputs() -> tuple[Any, list[dict[str, Any]], list[dict[str, Any]]]:
+    from .demo import DemoClient
+
+    client = DemoClient()
+    rows = [{"ticker": c.ticker, "name": c.name, "cik": c.cik, "sector": c.sector} for c in client.companies]
+    featured = [{"ticker": c.ticker, "name": c.name, "cik": c.cik, "sector": c.sector, "story": c.story}
+                for c in client.companies]
+    return client, rows, featured
+
+
+def live_featured(client: BulkClient, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_t = {r["ticker"]: r for r in rows}
+    out = []
+    for t in FEATURED_LIVE:
+        r = by_t.get(t)
+        if not r:
+            continue
+        try:
+            desc = client.submissions(r["cik"]).get("sicDescription", "")
+        except EdgarError:
+            desc = ""
+        out.append({"ticker": t, "name": r["name"], "cik": r["cik"], "sector": "", "story": desc})
+    return out
+
+
+def default_workers() -> int:
+    return max(1, min(8, (os.cpu_count() or 2) - 1))

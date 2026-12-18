@@ -12,3 +12,8 @@ web/node_modules/
 web/dist/
 zscreen/static/
 data/cache/
+
+# static site build
+/site/
+/sec/
+web/dist-static/

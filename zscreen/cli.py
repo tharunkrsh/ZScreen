@@ -138,6 +138,49 @@ def serve(demo, offline, host, port, no_browser):
     uvicorn.run(app, host=host, port=port, log_level="warning")
 
 
+@main.command("build-site")
+@click.argument("out", type=click.Path(path_type=Path))
+@click.option("--demo", is_flag=True, help="Build from the fictional demo companies (no SEC files needed).")
+@click.option("--facts-zip", type=click.Path(exists=True, path_type=Path),
+              help="SEC companyfacts.zip (bulk XBRL facts).")
+@click.option("--submissions-zip", type=click.Path(exists=True, path_type=Path),
+              help="SEC submissions.zip (company details, SIC).")
+@click.option("--tickers-json", type=click.Path(exists=True, path_type=Path),
+              help="SEC company_tickers.json (ticker list).")
+@click.option("--web", "web_dir", type=click.Path(exists=True, file_okay=False, path_type=Path),
+              help="Static frontend build to copy in (web/dist-static).")
+@click.option("--limit", type=int, help="Only the first N companies (for testing).")
+@click.option("--workers", type=int, default=None, help="Worker processes (default: CPUs - 1, max 8).")
+def build_site_cmd(out, demo, facts_zip, submissions_zip, tickers_json, web_dir, limit, workers):
+    """Build the static website (no server) into OUT."""
+    from . import site
+
+    if demo:
+        client, rows, featured = site.demo_inputs()
+        workers = 1
+    else:
+        if not (facts_zip and submissions_zip and tickers_json):
+            raise click.UsageError("Live builds need --facts-zip, --submissions-zip and --tickers-json (or use --demo).")
+        client = site.BulkClient(facts_zip, submissions_zip, tickers_json)
+        rows = [r for r in client.company_list() if client.has_facts(r["cik"])]
+        featured = site.live_featured(client, rows)
+    if limit:
+        keep = {r["cik"] for r in rows[:limit]}
+        rows = [r for r in rows if r["cik"] in keep]
+    workers = workers or site.default_workers()
+
+    def progress(i, n):
+        if i == n or i % 250 == 0:
+            click.echo(f"  {i}/{n} companies", err=True)
+
+    stats = site.build_site(out, client, rows, featured, demo=demo, web_dir=web_dir,
+                            workers=workers, progress=progress)
+    click.echo(f"Wrote {stats.written} company pages to {out} ({stats.skipped} skipped, "
+               f"{len(stats.errors)} errors).")
+    for e in stats.errors[:20]:
+        click.echo(f"  error: {e}", err=True)
+
+
 @main.command("sanity")
 @click.option("--no-prices", "no_prices_flag", is_flag=True)
 @click.option("--offline", is_flag=True)

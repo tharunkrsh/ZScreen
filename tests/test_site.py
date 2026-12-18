@@ -1,0 +1,102 @@
+"""Static site builder: demo build, and the bulk-archive client on a small fake archive."""
+
+import json
+import zipfile
+
+from click.testing import CliRunner
+
+from zscreen import site
+from zscreen.cli import main
+from zscreen.demo import DemoClient
+
+
+def _read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_demo_build_writes_every_file(tmp_path):
+    client, rows, featured = site.demo_inputs()
+    stats = site.build_site(tmp_path, client, rows, featured, demo=True)
+    data = tmp_path / "data"
+    assert stats.written == 8 and not stats.errors
+    search = _read(data / "search.json")["companies"]
+    assert [s[0] for s in search] == sorted(s[0] for s in search)
+    assert {s[0] for s in search} == {p.stem for p in (data / "company").iterdir()}
+    meta = _read(data / "meta.json")
+    assert meta["demo"] is True and meta["companies"] == 8
+    assert len(_read(data / "featured.json")["companies"]) == 8
+
+
+def test_static_profiles_use_public_float(tmp_path):
+    client, rows, featured = site.demo_inputs()
+    site.build_site(tmp_path, client, rows, featured, demo=True)
+    p = _read(tmp_path / "data" / "company" / "ZHAL.json")
+    assert p["altman"]["market_equity_source"].startswith("public float")
+    assert p["years"][-1]["price"] is None and p["snapshot"]["risk_profile"]["label"]
+
+
+def test_share_classes_get_own_files_and_bad_tickers_dropped(tmp_path):
+    client, rows, featured = site.demo_inputs()
+    zhal = next(r for r in rows if r["ticker"] == "ZHAL")
+    rows += [{**zhal, "ticker": "ZHAL-B"}, {**zhal, "ticker": "../EVIL"}]
+    site.build_site(tmp_path, client, rows, featured, demo=True)
+    comp = tmp_path / "data" / "company"
+    assert _read(comp / "ZHAL-B.json")["ticker"] == "ZHAL-B"
+    assert not any("EVIL" in p.name for p in tmp_path.rglob("*"))
+
+
+def test_web_dir_copied_and_required(tmp_path):
+    web = tmp_path / "web"
+    web.mkdir()
+    (web / "index.html").write_text("<html></html>")
+    client, rows, featured = site.demo_inputs()
+    site.build_site(tmp_path / "out", client, rows[:1], featured, demo=True, web_dir=web)
+    assert (tmp_path / "out" / "index.html").exists()
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    try:
+        site.build_site(tmp_path / "x", client, rows[:1], featured, demo=True, web_dir=empty)
+    except FileNotFoundError as e:
+        assert "build:static" in str(e)
+    else:
+        raise AssertionError("expected FileNotFoundError")
+
+
+def _fake_bulk(tmp_path):
+    demo = DemoClient()
+    co = next(c for c in demo.companies if c.ticker == "ZQRY")
+    facts, subs = tmp_path / "companyfacts.zip", tmp_path / "submissions.zip"
+    with zipfile.ZipFile(facts, "w") as z:
+        z.writestr(f"CIK{co.cik:010d}.json", json.dumps(demo.company_facts(co.cik)))
+    with zipfile.ZipFile(subs, "w") as z:
+        z.writestr(f"CIK{co.cik:010d}.json", json.dumps(demo.submissions(co.cik)))
+    tickers = tmp_path / "company_tickers.json"
+    tickers.write_text(json.dumps({
+        "0": {"cik_str": co.cik, "ticker": "zqry", "title": co.name},
+        "1": {"cik_str": 1234567, "ticker": "NOFX", "title": "No Facts Inc"},
+    }))
+    return facts, subs, tickers
+
+
+def test_bulk_client_reads_archives(tmp_path):
+    c = site.BulkClient(*_fake_bulk(tmp_path))
+    rows = c.company_list()
+    assert rows[0]["ticker"] == "ZQRY"
+    assert c.has_facts(rows[0]["cik"]) and not c.has_facts(1234567)
+    assert c.sic(rows[0]["cik"]) == 1400 and c.sic(1234567) is None
+
+
+def test_cli_live_build_from_bulk_files(tmp_path):
+    facts, subs, tickers = _fake_bulk(tmp_path)
+    out = tmp_path / "site"
+    res = CliRunner().invoke(main, ["build-site", str(out), "--facts-zip", str(facts), "--submissions-zip",
+                                    str(subs), "--tickers-json", str(tickers), "--workers", "2"])
+    assert res.exit_code == 0, res.output
+    assert "Wrote 1 company pages" in res.output
+    assert _read(out / "data" / "meta.json")["demo"] is False
+    assert _read(out / "data" / "company" / "ZQRY.json")["name"]
+
+
+def test_cli_live_build_needs_all_files(tmp_path):
+    res = CliRunner().invoke(main, ["build-site", str(tmp_path / "s")])
+    assert res.exit_code != 0 and "--facts-zip" in res.output

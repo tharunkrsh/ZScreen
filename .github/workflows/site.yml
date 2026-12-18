@@ -1,0 +1,88 @@
+# Nightly: rebuild the static ZScreen site from SEC's bulk files and deploy it to Cloudflare Pages.
+#
+# One-time setup (repository Settings -> Secrets and variables -> Actions):
+#   secrets.ZSCREEN_USER_AGENT     "ZScreen <your name> <your email>"  (SEC requires a contact)
+#   secrets.CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit" permission
+#   secrets.CLOUDFLARE_ACCOUNT_ID  your Cloudflare account id
+#   vars.CF_PAGES_PROJECT          Pages project name (default: zscreen)
+#   vars.WAITLIST_URL              optional: link for the "AI credit notes" waitlist
+#
+# SEC republishes the bulk archives nightly at about 3:00 a.m. ET; this runs after that.
+
+name: site
+
+on:
+  schedule:
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install zscreen
+        run: pip install -e .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the static frontend
+        working-directory: web
+        env:
+          VITE_WAITLIST_URL: ${{ vars.WAITLIST_URL }}
+        run: |
+          npm ci
+          npm run build:static
+
+      - name: Download SEC bulk files
+        env:
+          UA: ${{ secrets.ZSCREEN_USER_AGENT }}
+        run: |
+          if [[ "$UA" != *@* ]]; then
+            echo "::error::Set the ZSCREEN_USER_AGENT secret to a name and email (SEC requirement)."
+            exit 1
+          fi
+          mkdir -p sec
+          curl -fsSL --retry 3 -A "$UA" -o sec/company_tickers.json https://www.sec.gov/files/company_tickers.json
+          sleep 1
+          curl -fsSL --retry 3 -A "$UA" -o sec/companyfacts.zip https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip
+          sleep 1
+          curl -fsSL --retry 3 -A "$UA" -o sec/submissions.zip https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip
+          ls -lh sec
+
+      - name: Build the site
+        run: |
+          zscreen build-site site \
+            --facts-zip sec/companyfacts.zip \
+            --submissions-zip sec/submissions.zip \
+            --tickers-json sec/company_tickers.json \
+            --web web/dist-static
+          files=$(find site -type f | wc -l)
+          echo "Site has $files files"
+          # Cloudflare Pages' free plan allows 20,000 files per site.
+          if [ "$files" -gt 19500 ]; then
+            echo "::error::$files files is over the Cloudflare Pages free limit."
+            exit 1
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT || 'zscreen' }} --branch=main
