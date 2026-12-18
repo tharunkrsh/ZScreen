@@ -4,7 +4,7 @@ Type a ticker and get a lender's view of the company: an overall credit snapshot
 
 Built first for people preparing for credit-role interviews (credit analyst, leveraged finance, ratings, private credit) who need to build a credit view on a real US company quickly, with every number traceable. It works for anyone who wants a first read on a borrower before opening the filings.
 
-> **Status:** built and tested on demo data (eight fictional companies). Live SEC data uses the same code path; checks against real 10-Ks are in progress and recorded in [docs/verification.md](docs/verification.md).
+> **Status:** checked against the 10-Ks of 100 real companies ([docs/verification.md](docs/verification.md)): 96 match, 4 are [known issues](KNOWN_ISSUES.md) shown with a warning on their pages. A full build on SEC's bulk data covers 5,020 US companies with 0 errors.
 
 ## Quick start
 
