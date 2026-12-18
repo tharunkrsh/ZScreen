@@ -124,3 +124,29 @@ def test_ebit_from_pretax_adds_back_cash_interest_when_no_expense_tagged():
     ex = extract(b.doc, AS_OF)
     assert ex.values["ebit"] == 1_000 and "cash interest paid" in ex.sources["ebit"]
     assert not any("no interest expense found" in n for n in ex.notes)
+
+
+def test_chevron_refinanced_short_term_debt_not_double_counted():
+    # DebtCurrent is tagged before $9,941m is reclassified into long-term debt.
+    b = _b(DebtCurrent=10_918, ShortTermDebtRefinancedAmount=9_941, LongTermDebtAndCapitalLeaseObligations=39_781)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["total_debt"] == 40_758 and ex.values["debt_current"] == 977
+
+
+def test_deere_partial_debt_dropped_when_interest_implies_it_is_incomplete():
+    # Only DebtCurrent and SecuredDebt are tagged; long-term borrowings use a company tag.
+    b = _dur(_b(DebtCurrent=15_102, SecuredDebt=5_503), InterestExpense=2_849)
+    ex = extract(b.doc, AS_OF)
+    assert "total_debt" not in ex.values
+    assert any("look incomplete" in n and "14%" in n for n in ex.notes)
+
+
+def test_partial_debt_kept_when_interest_rate_is_plausible():
+    b = _dur(_b(NotesPayable=25_032, SecuredDebt=38, CommercialPaper=517), InterestPaidNet=1_072)
+    assert extract(b.doc, AS_OF).values["total_debt"] == 25_587
+
+
+def test_utility_total_operating_revenue():
+    # Duke: the statement total is tagged RegulatedAndUnregulatedOperatingRevenue; contract revenue is smaller.
+    b = _dur(_b(), RegulatedAndUnregulatedOperatingRevenue=32_237, RevenueFromContractWithCustomerIncludingAssessedTax=31_741)
+    assert extract(b.doc, AS_OF).values["sales"] == 32_237

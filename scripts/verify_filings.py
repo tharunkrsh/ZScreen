@@ -34,7 +34,7 @@ from zscreen.prices import no_prices, yfinance_close  # noqa: E402
 OUT = Path("data/cache/verify")
 FIELDS = ["sales", "ebit", "total_assets", "cash", "operating_cash_flow", "interest_expense",
           "total_debt", "current_assets", "current_liabilities", "total_liabilities", "book_equity"]
-DEBT_WORDS = re.compile(r"debt|borrowing|notes payable|loans payable|notes and loans|commercial paper|term loan|credit facilit|senior notes", re.I)
+DEBT_WORDS = re.compile(r"debt|long-term obligations|borrowing|notes payable|loans payable|notes and loans|commercial paper|term loan|credit facilit|senior notes", re.I)
 DEBT_EXCLUDE = re.compile(r"securities|deferred|issuance|repayment|proceeds|payments? (of|on)|extinguishment|discount", re.I)
 
 _last = [0.0]
@@ -63,6 +63,11 @@ def _num(text: str) -> float | None:
 
 def _scale(header: str) -> float:
     h = header.lower()
+    m = re.search(r"\$\s*in\s*(billions|millions|thousands)", h)
+    if m:
+        return {"billions": 1e9, "millions": 1e6, "thousands": 1e3}[m.group(1)]
+    if "shares in" in h:  # "shares in Millions" scales share counts, not dollars
+        return 1.0
     if "in billions" in h:
         return 1e9
     if "in millions" in h:

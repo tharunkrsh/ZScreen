@@ -37,6 +37,7 @@ DURATION_TAGS: dict[str, list[str]] = {
     "ebit": ["OperatingIncomeLoss"],
     "sales": [
         "Revenues",
+        "RegulatedAndUnregulatedOperatingRevenue",  # utilities' total operating revenues
         "RevenueFromContractWithCustomerExcludingAssessedTax",
         "SalesRevenueNet",
         "RevenueFromContractWithCustomerIncludingAssessedTax",
@@ -96,6 +97,11 @@ TOTAL_LTD_TAGS = ["LongTermDebt"]  # includes the current portion
 # Next-12-month principal from the maturity table: the current portion when no balance-sheet tag has it.
 LTD_NEXT_YEAR_TAGS = ["LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths"]
 # Single all-in totals some companies tag instead of the parts.
+# Short-term debt reclassified as long-term because it will be refinanced.
+REFINANCED_TAGS = ["ShortTermDebtRefinancedAmount"]
+# Debt pieced together from partial tags is dropped when interest implies a rate above this:
+# the figure is clearly missing borrowings (Deere: $20.6bn found, $61.2bn on the balance sheet).
+MAX_IMPLIED_RATE = 0.12
 # Separate debt instruments (common at REITs), each group read once to avoid counting overlaps.
 INSTRUMENT_DEBT_GROUPS = [["NotesPayable", "SeniorNotes", "UnsecuredDebt"], ["SecuredDebt"],
                           ["LongTermLineOfCredit", "LineOfCredit"]]
@@ -275,13 +281,13 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
         hit = first(tags, duration=True)
         if hit:
             ex.values[name], ex.sources[name] = hit
-    _debt(ex, first)
     if "interest_expense" not in ex.values:
         hit = first(INTEREST_PAID_TAGS, duration=True)
         if hit:
             ex.values["interest_expense"] = abs(hit[0])
             ex.sources["interest_expense"] = f"{hit[1]} (cash interest paid)"
             ex.notes.append("interest expense isn't tagged: cash interest paid is used instead")
+    _debt(ex, first)
 
     # Fallback: total liabilities = (liabilities + equity) - total equity.
     if "total_liabilities" not in ex.values:
@@ -309,6 +315,17 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
     return ex
 
 
+def _implausible(ex: Extraction, total: float) -> bool:
+    """True (and noted) when partial debt tags clearly miss borrowings: interest expense implies
+    a rate above MAX_IMPLIED_RATE. The debt figure is then left out rather than shown too low."""
+    ie = ex.values.get("interest_expense")
+    if not ie or total <= 0 or ie / total <= MAX_IMPLIED_RATE:
+        return False
+    ex.notes.append(f"the tagged debt figures look incomplete (interest is {ie / total:.0%} of them), "
+                    "so total debt and debt ratios aren't worked out; check the balance sheet")
+    return True
+
+
 def _debt(ex: Extraction, first) -> None:
     """Total debt and its current part, assembled from whichever tags were filed.
 
@@ -334,6 +351,11 @@ def _debt(ex: Extraction, first) -> None:
         if nxt:
             cur_ltd = (nxt[0], f"{nxt[1]} (maturity table)")
 
+    refinanced = first(REFINANCED_TAGS, duration=False) or first(REFINANCED_TAGS, duration=True)
+    if cur_total and refinanced and 0 < refinanced[0] < cur_total[0]:
+        # Short-term debt the company can refinance is moved into long-term debt on the balance
+        # sheet, but DebtCurrent is tagged before the move (Chevron, 2025).
+        cur_total = (cur_total[0] - refinanced[0], f"{cur_total[1]} - {refinanced[1]}")
     if cur_total:
         cur, cur_src = cur_total
     elif cur_ltd or short:
@@ -378,10 +400,14 @@ def _debt(ex: Extraction, first) -> None:
         # lines) plus short-term borrowings. Facilities under company-specific tags are missed.
         total = sum(v for v, _ in parts) + (cur or 0.0)
         total_src = " + ".join(s for _, s in parts) + (f" + ({cur_src})" if cur is not None else "")
+        if _implausible(ex, total):
+            return
         ex.notes.append("total debt is added up from separate debt instruments and may be understated "
                         "if some facilities use company-specific tags; check the balance sheet")
     elif cur is not None:
         total, total_src = cur, cur_src
+        if _implausible(ex, total):
+            return
         ex.notes.append("only short-term debt is tagged; check the balance sheet for long-term borrowings")
     else:
         ex.notes.append("total debt isn't tagged as a single figure (often because debt is reported only "
