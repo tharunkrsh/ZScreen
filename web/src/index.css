@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, .terminal, .terminal *));
 
 /*
   ZScreen palette: cool "ledger" paper, slate ink, petrol accent.
@@ -64,9 +64,63 @@
   color-scheme: dark;
 }
 
+/* Terminal: near-black, amber accent, green/yellow/red ratings, monospaced and dense. */
+.terminal {
+  --paper: #07080a;
+  --surface: #0e1013;
+  --surface-2: #14171b;
+  --ink: #ece6d6;
+  --ink-2: #b9b19c;
+  --ink-3: #847d6b;
+  --rule: #23272d;
+  --rule-strong: #363c44;
+  --accent: #ffa31a;
+  --accent-ink: #07080a;
+  --accent-soft: #3a2604;
+
+  --strong: #3fd27f;
+  --strong-soft: #0c2617;
+  --strong-band: #12402a;
+  --adequate: #e9cc4c;
+  --adequate-soft: #2a2408;
+  --adequate-band: #4a3f0e;
+  --weak: #ff5f56;
+  --weak-soft: #2e0f0d;
+  --weak-band: #571b17;
+  --na: #8a8f96;
+  --na-soft: #1b1e22;
+
+  --shadow: none;
+  --f-sans: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --f-serif: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: dark;
+  font-size: 87.5%;
+}
+.terminal .panel {
+  border-radius: 2px;
+}
+.terminal .btn {
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+}
+.terminal h1,
+.terminal h2,
+.terminal h3 {
+  letter-spacing: -0.01em;
+}
+.terminal h2,
+.terminal h3 {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+
 @theme inline {
-  --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: var(--f-sans, 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif);
+  --font-serif: var(--f-serif, 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif);
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --color-paper: var(--paper);
