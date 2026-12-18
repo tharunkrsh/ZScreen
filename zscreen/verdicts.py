@@ -146,6 +146,92 @@ class Snapshot:
     group_ratings: dict[str, str]
     counts: dict[str, int]
     method: str
+    risk_profile: dict | None = None
+
+
+# Six-level financial risk scale, modelled on the leverage tables rating agencies publish.
+# Level n applies when debt/EBITDA is below DEBT_EBITDA_MAX[n-1] (level 6 above the last),
+# and when operating cash flow/debt is above CFO_DEBT_MIN[n-1] (level 6 below the last).
+RISK_LEVELS = [
+    ("minimal", "Minimal"),
+    ("modest", "Modest"),
+    ("intermediate", "Intermediate"),
+    ("significant", "Significant"),
+    ("aggressive", "Aggressive"),
+    ("highly_leveraged", "Highly leveraged"),
+]
+DEBT_EBITDA_MAX = [1.5, 2.0, 3.0, 4.0, 5.0]
+CFO_DEBT_MIN = [0.60, 0.45, 0.30, 0.20, 0.12]
+RISK_METHOD = (
+    "Financial risk profile only: business risk (industry, market position, scale) is not "
+    "assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables "
+    "rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate "
+    "2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash "
+    "flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, "
+    "20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker "
+    "level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one "
+    "for tight liquidity (liquidity group weak), and an Altman score in the Distress zone means "
+    "no better than aggressive. This is not a credit rating."
+)
+
+
+def _level_debt_ebitda(debt: float, ebitda: float) -> int:
+    if debt <= 0:
+        return 1
+    if ebitda <= 0:
+        return 6
+    r = debt / ebitda
+    return next((i + 1 for i, cap in enumerate(DEBT_EBITDA_MAX) if r < cap), 6)
+
+
+def _level_cfo_debt(cfo: float, debt: float) -> int:
+    if debt <= 0:
+        return 1
+    r = cfo / debt
+    return next((i + 1 for i, floor in enumerate(CFO_DEBT_MIN) if r > floor), 6)
+
+
+def risk_profile(values: dict[str, float], verdicts: dict[str, Verdict],
+                 group_ratings: dict[str, str], altman_zone: Zone | None) -> dict | None:
+    """Six-level financial risk profile from the latest year's figures, or None if the
+    core ratios can't be measured (no debt tagged, or neither EBITDA nor cash flow)."""
+    from .metrics import ebitda as _ebitda
+
+    debt = values.get("total_debt")
+    if debt is None:
+        return None
+    e, cfo = _ebitda(values), values.get("operating_cash_flow")
+    basis = []
+    if e is not None:
+        lvl = _level_debt_ebitda(debt, e)
+        shown = "no debt" if debt <= 0 else "negative EBITDA" if e <= 0 else f"{debt / e:.1f}x"
+        basis.append({"label": "Debt / EBITDA", "display": shown, "level": lvl, "key": RISK_LEVELS[lvl - 1][0]})
+    if cfo is not None:
+        lvl = _level_cfo_debt(cfo, debt)
+        shown = "no debt" if debt <= 0 else f"{cfo / debt * 100:.0f}%"
+        basis.append({"label": "Operating cash flow / debt", "display": shown, "level": lvl,
+                      "key": RISK_LEVELS[lvl - 1][0]})
+    if not basis:
+        return None
+
+    base = -(-sum(b["level"] for b in basis) // len(basis))  # mean, rounded to the weaker level
+    level, adjustments = base, []
+    if verdicts.get("ebitda_interest") and verdicts["ebitda_interest"].rating == WEAK and level < 6:
+        level += 1
+        adjustments.append("One level weaker: thin interest cover.")
+    if group_ratings.get("Liquidity") == WEAK and level < 6:
+        level += 1
+        adjustments.append("One level weaker: tight liquidity.")
+    if altman_zone is Zone.DISTRESS and level < 5:
+        level = 5
+        adjustments.append("Set to aggressive: Altman score in the Distress zone.")
+    key, label = RISK_LEVELS[level - 1]
+    return {"level": level, "key": key, "label": label, "base_level": base,
+            "basis": basis, "adjustments": adjustments, "method": RISK_METHOD}
+
+
+def _overall_from_level(level: int) -> str:
+    return STRONG if level <= 2 else ADEQUATE if level <= 4 else WEAK
 
 
 METHOD = (
@@ -162,7 +248,14 @@ def _avg_to_rating(x: float) -> str:
     return STRONG if x >= 1.4 else ADEQUATE if x >= 0.7 else WEAK
 
 
-def snapshot(verdicts: dict[str, Verdict], altman_zone: Zone | None) -> Snapshot:
+def snapshot(verdicts: dict[str, Verdict], altman_zone: Zone | None,
+             values: dict[str, float] | None = None) -> Snapshot:
+    """Group ratings, key points and the overall view.
+
+    With the latest year's values, the overall view is the six-level financial risk
+    profile (and `overall` its strong/adequate/weak colour). Without them, or when the
+    core ratios can't be measured, it falls back to the weighted group average.
+    """
     group_scores: dict[str, float] = {}
     for g in GROUPS:
         pts = [_POINTS[verdicts[m.key].rating] for m in METRICS
@@ -195,7 +288,13 @@ def snapshot(verdicts: dict[str, Verdict], altman_zone: Zone | None) -> Snapshot
                       WEAK: "weak cash generation"},
     }
     parts = [words[g][group_ratings[g]] for g in GROUPS if g in group_ratings][:4]
-    if overall == NA:
+    rp = risk_profile(values, verdicts, group_ratings, altman_zone) if values is not None else None
+    method = METHOD
+    if rp is not None:
+        overall = _overall_from_level(rp["level"])
+        method = rp["method"]
+        headline = f"{rp['label']} financial risk profile" + (": " + ", ".join(parts) if parts else "") + "."
+    elif overall == NA:
         headline = "Not enough tagged data for a credit view."
     else:
         headline = f"{overall.capitalize()} credit profile" + (": " + ", ".join(parts) if parts else "") + "."
@@ -224,7 +323,7 @@ def snapshot(verdicts: dict[str, Verdict], altman_zone: Zone | None) -> Snapshot
         points.append(v.reading)
         if len(points) == 3:
             break
-    return Snapshot(overall, headline, points, group_ratings, counts, METHOD)
+    return Snapshot(overall, headline, points, group_ratings, counts, method, rp)
 
 
 def altman_reading(model: str, score: float, zone_: Zone, history: list[float | None]) -> str:

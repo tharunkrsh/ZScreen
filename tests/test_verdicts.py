@@ -92,3 +92,49 @@ def test_key_points_lead_with_weak_and_worsening():
 def test_altman_reading():
     text = altman_reading("Z''", 2.0, Zone.GREY, [3.0, 2.5, 2.0])
     assert text == "Z'' of 2.00 sits in the Grey zone (between 1.10 and 2.60), down 1.00 over 2 years."
+
+
+# --- six-level financial risk profile ---
+from zscreen.verdicts import Verdict, risk_profile  # noqa: E402
+
+
+def _v(rating):
+    return Verdict("ebitda_interest", rating, "stable", "")
+
+
+@pytest.mark.parametrize("ratio,level", [(1.0, 1), (1.5, 2), (1.99, 2), (2.0, 3), (3.5, 4), (4.5, 5), (5.0, 6)])
+def test_debt_ebitda_scale(ratio, level):
+    vals = {"total_debt": ratio * 100, "ebit": 100, "d_and_a": 0}
+    assert risk_profile(vals, {}, {}, None)["basis"][0]["level"] == level
+
+
+@pytest.mark.parametrize("ratio,level", [(0.7, 1), (0.5, 2), (0.4, 3), (0.25, 4), (0.15, 5), (0.12, 6), (-0.1, 6)])
+def test_cfo_debt_scale(ratio, level):
+    vals = {"total_debt": 100, "operating_cash_flow": ratio * 100}
+    assert risk_profile(vals, {}, {}, None)["basis"][0]["level"] == level
+
+
+def test_risk_profile_rounds_to_weaker_and_adjusts():
+    vals = {"total_debt": 250, "ebit": 100, "d_and_a": 0, "operating_cash_flow": 50}  # 2.5x -> 3, 20% -> 5
+    rp = risk_profile(vals, {"ebitda_interest": _v("weak")}, {"Liquidity": "weak"}, None)
+    assert rp["base_level"] == 4 and rp["level"] == 6 and rp["key"] == "highly_leveraged"
+    assert len(rp["adjustments"]) == 2
+
+
+def test_risk_profile_no_adjustment_listed_at_floor():
+    vals = {"total_debt": 900, "ebit": 100, "d_and_a": 0, "operating_cash_flow": 10}
+    rp = risk_profile(vals, {"ebitda_interest": _v("weak")}, {"Liquidity": "weak"}, None)
+    assert rp["level"] == 6 and rp["adjustments"] == []
+
+
+def test_risk_profile_distress_floor_and_no_debt():
+    from zscreen.altman import Zone
+
+    vals = {"total_debt": 0, "ebit": 100, "d_and_a": 0, "operating_cash_flow": 50}
+    assert risk_profile(vals, {}, {}, None)["level"] == 1
+    rp = risk_profile(vals, {}, {}, Zone.DISTRESS)
+    assert rp["level"] == 5 and "Distress" in rp["adjustments"][0]
+
+
+def test_risk_profile_needs_debt_figure():
+    assert risk_profile({"ebit": 1, "d_and_a": 1, "operating_cash_flow": 1}, {}, {}, None) is None

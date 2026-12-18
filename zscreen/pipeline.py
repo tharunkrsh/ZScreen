@@ -17,13 +17,20 @@ from .edgar import EdgarClient, EdgarError
 from .extract import Extraction, extract, extract_history
 from .prices import PriceFn
 
-FINANCIAL_SIC = range(6000, 6800)  # finance, insurance and real estate
-FINANCIAL_SECTORS = {"Financials", "Real Estate"}
+REIT_SIC = 6798
+# Banks, lenders, brokers, insurers (6000-6499) and holding/investment offices other than REITs.
+FINANCIAL_SIC = set(range(6000, 6500)) | (set(range(6700, 6800)) - {REIT_SIC})
+FINANCIAL_SECTORS = {"Financials"}
 FINANCIAL_CAVEAT = (
-    "This looks like a bank, insurer, REIT or other financial company. Altman Z and the "
+    "This looks like a bank, insurer or other financial company. Altman Z and the "
     "leverage and liquidity ratios here are built for operating companies: deposits, policy "
     "reserves and funding debt make them read as distress when they aren't. Use the figures "
     "for reference only."
+)
+REIT_NOTE = (
+    "Real estate investment trust: REITs carry more debt than most companies by design and pay "
+    "out most of their income, so leverage reads high and retained earnings low. The ratings "
+    "apply, but compare them with other REITs rather than with companies in general."
 )
 
 
@@ -240,6 +247,7 @@ def build_profile(
 
     history = extract_history(doc, as_of, years)
     financial = (sic in FINANCIAL_SIC) if sic is not None else sector in FINANCIAL_SECTORS
+    reit = sic == REIT_SIC if sic is not None else sector == "Real Estate"
     profile: dict[str, Any] = {
         "ticker": ticker,
         "cik": cik,
@@ -252,6 +260,8 @@ def build_profile(
         "demo": demo,
         "financial_company": financial,
         "caveat": FINANCIAL_CAVEAT if financial else None,
+        "reit": reit,
+        "sector_note": REIT_NOTE if reit else None,
         "years": [],
         "metrics": [],
         "altman": None,
@@ -348,9 +358,10 @@ def build_profile(
                           if model == "Z" else
                           "Non-manufacturer, or no market value: Z'' (no sales/assets term, book equity)."),
         }
-    snap = verdicts.snapshot(vds, zone)
+    snap = verdicts.snapshot(vds, zone, latest_ex.values)
     if financial:
         snap.overall = verdicts.NA
+        snap.risk_profile = None
         snap.headline = "Not rated: operating-company credit ratios don't apply to financial companies."
     profile["snapshot"] = {
         "overall": snap.overall,
@@ -359,5 +370,6 @@ def build_profile(
         "group_ratings": snap.group_ratings,
         "counts": snap.counts,
         "method": snap.method,
+        "risk_profile": snap.risk_profile,
     }
     return profile
