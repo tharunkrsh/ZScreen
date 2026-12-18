@@ -100,3 +100,33 @@ def test_cli_live_build_from_bulk_files(tmp_path):
 def test_cli_live_build_needs_all_files(tmp_path):
     res = CliRunner().invoke(main, ["build-site", str(tmp_path / "s")])
     assert res.exit_code != 0 and "--facts-zip" in res.output
+
+
+# --- foreign filers ---
+from zscreen.pipeline import foreign_annual_form  # noqa: E402
+
+
+def _sub(*forms):
+    return {"filings": {"recent": {"form": list(forms)}}}
+
+
+def test_foreign_annual_form():
+    assert foreign_annual_form(_sub("6-K", "20-F", "20-F/A")) == "20-F"
+    assert foreign_annual_form(_sub("40-F", "6-K")) == "40-F"
+    assert foreign_annual_form(_sub("10-K", "20-F")) is None  # switched to 10-K: covered
+    assert foreign_annual_form(_sub("10-Q", "8-K")) is None
+    assert foreign_annual_form({}) is None
+
+
+def test_foreign_filer_gets_searchable_not_covered_page(tmp_path):
+    facts, subs, tickers = _fake_bulk(tmp_path)
+    with zipfile.ZipFile(subs, "a") as z:
+        z.writestr("CIK0001234567.json", json.dumps({"name": "No Facts Inc", **_sub("20-F", "6-K")}))
+    out = tmp_path / "site"
+    res = CliRunner().invoke(main, ["build-site", str(out), "--facts-zip", str(facts), "--submissions-zip",
+                                    str(subs), "--tickers-json", str(tickers), "--workers", "1"])
+    assert res.exit_code == 0, res.output
+    assert "1 of them foreign filers" in res.output
+    stub = _read(out / "data" / "company" / "NOFX.json")
+    assert stub["status"] == "not_covered" and "20-F" in stub["reason"] and stub["years"] == []
+    assert ["NOFX", "No Facts Inc", 1234567] in _read(out / "data" / "search.json")["companies"]

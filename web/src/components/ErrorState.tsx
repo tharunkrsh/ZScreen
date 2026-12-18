@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom';
 import { describeError } from '../lib/api';
+import { ApiError } from '../lib/apiError';
 import { IconAlert } from './Icons';
 
-export function ErrorState({ error, onRetry, compact = false }: { error: unknown; onRetry?: () => void; compact?: boolean }) {
+export function ErrorState({ error, onRetry: retry, compact = false }: { error: unknown; onRetry?: () => void; compact?: boolean }) {
   const { title, message, hint } = describeError(error);
+  // Retrying can't help when the company doesn't exist or isn't covered.
+  const final = error instanceof ApiError && (error.code === 'not_found' || error.code === 'not_covered');
+  const onRetry = final ? undefined : retry;
   return (
     <div role="alert" className={`panel flex gap-4 ${compact ? 'p-4' : 'p-6 sm:p-8'}`}>
       <span className="mt-1 shrink-0 text-weak">

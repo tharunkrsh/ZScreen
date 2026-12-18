@@ -147,7 +147,8 @@ def create_app(demo: bool = False, offline: bool = False, client: Any = None,
         except EdgarError as e:
             raise _edgar_http_error(e) from e
         if not p["years"]:
-            raise _err(404, "not_found", p["reason"] or "No 10-K filings found for this company.")
+            code = "not_covered" if p["status"] == "not_covered" else "not_found"
+            raise _err(404, code, p["reason"] or "No 10-K filings found for this company.")
         with state.lock:
             state.profiles[key] = p
             while len(state.profiles) > 64:

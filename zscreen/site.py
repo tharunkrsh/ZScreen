@@ -27,7 +27,7 @@ from typing import Any, Callable, Iterable
 
 from . import __version__
 from .edgar import EdgarError
-from .pipeline import build_profile
+from .pipeline import build_profile, foreign_annual_form, not_covered_reason
 from .prices import no_prices
 
 FEATURED_LIVE = ["AAPL", "MSFT", "KO", "F", "BA", "INTC", "T", "NKE"]
@@ -87,6 +87,7 @@ class BulkClient:
 @dataclass
 class BuildStats:
     written: int = 0
+    not_covered: int = 0
     skipped: int = 0
     errors: list[str] = field(default_factory=list)
 
@@ -104,14 +105,31 @@ def _init_worker(client: Any, as_of: date, demo: bool) -> None:
     _W.update(client=client, as_of=as_of, demo=demo)
 
 
+def _not_covered_stub(cik: int, ticker: str, name: str, form: str) -> dict[str, Any]:
+    """A small page for a foreign filer: findable in search, opens to 'not covered yet'."""
+    return {"ticker": ticker, "cik": cik, "name": name, "status": "not_covered",
+            "reason": not_covered_reason(form), "form": form, "years": []}
+
+
 def _profile_one(job: tuple[int, str, str, str]) -> tuple[int, str, dict[str, Any] | None, str]:
-    """(cik, ticker, profile or None, error) for one company."""
+    """(cik, ticker, profile or None, error) for one company. Foreign filers get a stub."""
     cik, ticker, name, sector = job
+    client = _W["client"]
+    has_facts = getattr(client, "has_facts", None)
+    if has_facts is not None and not has_facts(cik):
+        try:
+            form = foreign_annual_form(client.submissions(cik))
+        except EdgarError:
+            form = None
+        return cik, ticker, (_not_covered_stub(cik, ticker, name, form) if form else None), ""
     try:
-        p = build_profile(_W["client"], ticker, cik, no_prices, as_of=_W["as_of"], name=name,
+        p = build_profile(client, ticker, cik, no_prices, as_of=_W["as_of"], name=name,
                           sector=sector, demo=_W["demo"])
     except (EdgarError, ValueError, KeyError, TypeError, ZeroDivisionError) as e:
         return cik, ticker, None, f"{ticker} ({cik}): {type(e).__name__}: {e}"
+    if p["status"] == "not_covered":
+        form = foreign_annual_form(client.submissions(cik)) or "20-F"
+        return cik, ticker, _not_covered_stub(cik, ticker, name or p["name"], form), ""
     if not p["years"]:
         return cik, ticker, None, ""
     return cik, ticker, p, ""
@@ -175,6 +193,7 @@ def build_site(
                     continue
                 search.append([row["ticker"], row.get("name") or p["name"], cik])
                 stats.written += 1
+                stats.not_covered += p.get("status") == "not_covered"
     finally:
         if pool:
             pool.shutdown()

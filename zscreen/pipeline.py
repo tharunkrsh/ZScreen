@@ -273,7 +273,11 @@ def build_profile(
         "talking_points": None,
     }
     if not history:
-        profile["reason"] = f"no 10-K balance sheet filed on or before {as_of}"
+        form = foreign_annual_form(sub)
+        if form:
+            profile["status"], profile["reason"] = "not_covered", not_covered_reason(form)
+        else:
+            profile["reason"] = f"no 10-K balance sheet filed on or before {as_of}"
         return profile
 
     year_scores: list[YearScore] = []
@@ -375,6 +379,23 @@ def build_profile(
     }
     profile["talking_points"] = None if financial else talking_points(profile)
     return profile
+
+
+FOREIGN_ANNUAL_FORMS = ("20-F", "40-F")
+
+
+def foreign_annual_form(submissions: dict[str, Any]) -> str | None:
+    """'20-F' or '40-F' when a filer reports annually on a foreign form and has never filed a
+    10-K in its recent history; None otherwise."""
+    forms = ((submissions or {}).get("filings") or {}).get("recent", {}).get("form") or []
+    base = {f.split("/")[0] for f in forms}
+    if base & {"10-K", "10-KT"}:
+        return None
+    return next((f for f in FOREIGN_ANNUAL_FORMS if f in base), None)
+
+
+def not_covered_reason(form: str) -> str:
+    return f"Files a {form} with the SEC, not a 10-K. Foreign filers are not covered yet."
 
 
 def talking_points(profile: dict[str, Any]) -> dict[str, Any]:

@@ -79,3 +79,29 @@ def test_live_mode_with_injected_client():
     app = create_app(client=FakeClient({1234: acme()}, {1234: 3711}), price_fn=lambda t, d: 16.0)
     r = TestClient(app).get("/api/company/ACME", params={"cik": 1234, "as_of": "2024-06-01"})
     assert r.status_code == 200 and r.json()["altman"]["primary_model"] == "Z"
+
+
+def test_foreign_filer_is_not_covered(monkeypatch):
+    from zscreen import api as api_mod
+
+    class Foreign:
+        user_agent = "Z z@example.com"
+
+        def company_facts(self, cik):
+            return {"entityName": "Abroad SA", "facts": {}}
+
+        def sic(self, cik):
+            return 3711
+
+        def submissions(self, cik):
+            return {"name": "Abroad SA", "filings": {"recent": {"form": ["20-F", "6-K"]}}}
+
+        def company_list(self):
+            return [{"ticker": "ABRD", "cik": 77, "name": "Abroad SA"}]
+
+    from fastapi.testclient import TestClient
+
+    app = api_mod.create_app(demo=False, client=Foreign(), price_fn=lambda t, d: None)
+    r = TestClient(app).get("/api/company/ABRD")
+    assert r.status_code == 404
+    assert r.json()["detail"]["code"] == "not_covered" and "20-F" in r.json()["detail"]["message"]

@@ -60,3 +60,18 @@ describe('static file reads', () => {
     await expect(read(new Response('{"a":1}', { status: 200, headers: { 'content-type': 'application/json' } }))).resolves.toEqual({ a: 1 });
   });
 });
+
+describe('foreign filers', () => {
+  it('turns a not_covered page into a not_covered error with its reason', async () => {
+    const { staticCompany } = await import('./staticApi');
+    const stub = { ticker: 'ABRD', cik: 77, name: 'Abroad SA', status: 'not_covered',
+      reason: 'Files a 20-F with the SEC, not a 10-K. Foreign filers are not covered yet.', form: '20-F', years: [] };
+    const orig = globalThis.fetch;
+    globalThis.fetch = (async () => new Response(JSON.stringify(stub), { status: 200, headers: { 'content-type': 'application/json' } })) as typeof fetch;
+    try {
+      await expect(staticCompany('abrd')).rejects.toMatchObject({ code: 'not_covered', message: stub.reason });
+    } finally {
+      globalThis.fetch = orig;
+    }
+  });
+});

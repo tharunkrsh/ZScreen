@@ -118,10 +118,13 @@ export function staticFeatured(): Promise<FeaturedResponse> {
   return getStatic<FeaturedResponse>('featured.json', 'No featured companies are available.');
 }
 
-export function staticCompany(ticker: string): Promise<CompanyProfile> {
+export async function staticCompany(ticker: string): Promise<CompanyProfile> {
   const t = ticker.trim().toUpperCase();
-  return getStatic<CompanyProfile>(
+  const p = await getStatic<CompanyProfile>(
     `company/${encodeURIComponent(t)}.json`,
     `ZScreen has no data for ${t}. It may not file 10-Ks with the SEC, or it isn't in this build yet.`,
   );
+  // Foreign filers (20-F / 40-F) have a small page so search finds them; it says why there's no data.
+  if (p.status === 'not_covered') throw new ApiError('not_covered', p.reason, 404);
+  return p;
 }

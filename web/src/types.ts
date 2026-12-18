@@ -296,7 +296,7 @@ export interface FigureCheck {
   unmatched: string[];
 }
 
-export type ApiErrorCode = 'not_found' | 'offline_not_cached' | 'user_agent_missing' | 'edgar_error' | (string & {});
+export type ApiErrorCode = 'not_found' | 'not_covered' | 'offline_not_cached' | 'user_agent_missing' | 'edgar_error' | (string & {});
 
 export interface ApiErrorBody {
   detail: { code: ApiErrorCode; message: string } | string;

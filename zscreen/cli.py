@@ -162,7 +162,7 @@ def build_site_cmd(out, demo, facts_zip, submissions_zip, tickers_json, web_dir,
         if not (facts_zip and submissions_zip and tickers_json):
             raise click.UsageError("Live builds need --facts-zip, --submissions-zip and --tickers-json (or use --demo).")
         client = site.BulkClient(facts_zip, submissions_zip, tickers_json)
-        rows = [r for r in client.company_list() if client.has_facts(r["cik"])]
+        rows = client.company_list()  # companies without XBRL facts are kept only if they file 20-F/40-F
         featured = site.live_featured(client, rows)
     if limit:
         keep = {r["cik"] for r in rows[:limit]}
@@ -175,8 +175,8 @@ def build_site_cmd(out, demo, facts_zip, submissions_zip, tickers_json, web_dir,
 
     stats = site.build_site(out, client, rows, featured, demo=demo, web_dir=web_dir,
                             workers=workers, progress=progress)
-    click.echo(f"Wrote {stats.written} company pages to {out} ({stats.skipped} skipped, "
-               f"{len(stats.errors)} errors).")
+    click.echo(f"Wrote {stats.written} company pages to {out} ({stats.not_covered} of them foreign filers "
+               f"marked not covered; {stats.skipped} skipped, {len(stats.errors)} errors).")
     for e in stats.errors[:20]:
         click.echo(f"  error: {e}", err=True)
 

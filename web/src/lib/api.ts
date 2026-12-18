@@ -100,6 +100,12 @@ export function describeError(err: unknown): { title: string; message: string; h
           message: err.message,
           hint: 'Check the ticker, or search by company name instead.',
         };
+      case 'not_covered':
+        return {
+          title: 'Not covered yet',
+          message: err.message,
+          hint: 'ZScreen reads US annual reports (Form 10-K). Companies that report on Form 20-F or 40-F, usually foreign companies listed in the US, are not covered yet.',
+        };
       case 'offline_not_cached':
         return {
           title: 'Not available offline',
