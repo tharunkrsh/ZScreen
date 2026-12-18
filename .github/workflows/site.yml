@@ -4,7 +4,7 @@
 #   secrets.ZSCREEN_USER_AGENT     "ZScreen <your name> <your email>"  (SEC requires a contact)
 #   secrets.CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit" permission
 #   secrets.CLOUDFLARE_ACCOUNT_ID  your Cloudflare account id
-#   vars.CF_PAGES_PROJECT          Pages project name (default: zscreen)
+#   vars.CF_PAGES_PROJECT          Pages project name (default: zscreen; created on the first run)
 #   vars.WAITLIST_URL              optional: link for the "AI credit notes" waitlist
 #
 # SEC republishes the bulk archives nightly at about 3:00 a.m. ET; this runs after that.
@@ -85,4 +85,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The first run creates the Pages project; later runs skip that step.
+          preCommands: |
+            npx wrangler pages project create ${{ vars.CF_PAGES_PROJECT || 'zscreen' }} --production-branch=main || true
           command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT || 'zscreen' }} --branch=main
