@@ -60,6 +60,12 @@ class EdgarClient:
         data = self._get_json(TICKERS_URL, "company_tickers.json")
         return {row["ticker"].upper(): int(row["cik_str"]) for row in data.values()}
 
+    def company_list(self) -> list[dict[str, Any]]:
+        """Every SEC-listed ticker with its CIK and company name."""
+        data = self._get_json(TICKERS_URL, "company_tickers.json")
+        return [{"ticker": r["ticker"].upper(), "cik": int(r["cik_str"]), "name": r.get("title", "")}
+                for r in data.values()]
+
     # -- internals --------------------------------------------------------
     def _get_json(self, url: str, cache_name: str) -> dict[str, Any]:
         path = self.cache_dir / cache_name

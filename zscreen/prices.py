@@ -6,6 +6,7 @@ Kept behind a small function so tests and offline runs can pass their own.
 from __future__ import annotations
 
 from datetime import date, timedelta
+from functools import lru_cache
 from typing import Callable
 
 PriceFn = Callable[[str, date], "float | None"]
@@ -16,25 +17,38 @@ def yahoo_symbol(ticker: str) -> str:
     return ticker.replace(".", "-").upper()
 
 
-def yfinance_close(ticker: str, on: date) -> float | None:
-    """Last close on or before `on`, looking back up to 10 days for holidays."""
+@lru_cache(maxsize=256)
+def _history(symbol: str):
+    """Full daily history and split record for one symbol, fetched once per process.
+
+    A 10-year company profile needs ten year-end prices; one download beats ten.
+    """
     try:
         import yfinance as yf
     except ImportError:  # pragma: no cover
-        return None
+        return None, None
     try:
-        hist = yf.Ticker(yahoo_symbol(ticker)).history(
-            start=on - timedelta(days=10), end=on + timedelta(days=1), auto_adjust=False
-        )
+        t = yf.Ticker(symbol)
+        hist = t.history(period="max", auto_adjust=False)
     except Exception:
-        return None
-    if hist is None or hist.empty:
-        return None
-    close = float(hist["Close"].iloc[-1])
+        return None, None
     try:
-        splits = yf.Ticker(yahoo_symbol(ticker)).splits
+        splits = t.splits
     except Exception:
         splits = None
+    return hist, splits
+
+
+def yfinance_close(ticker: str, on: date) -> float | None:
+    """Last close on or before `on`, looking back up to 10 days for holidays."""
+    hist, splits = _history(yahoo_symbol(ticker))
+    if hist is None or hist.empty:
+        return None
+    window = [(ts, c) for ts, c in hist["Close"].items()
+              if on - timedelta(days=10) <= ts.date() <= on and c == c]
+    if not window:
+        return None
+    close = float(window[-1][1])
     return unadjust_for_splits(close, on, splits)
 
 

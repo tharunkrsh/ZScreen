@@ -1,0 +1,2132 @@
+{
+ "ticker": "ZQRY",
+ "cik": 9900004,
+ "name": "Quarry Ridge Materials Co",
+ "sic": 1400,
+ "sic_description": "Mining & quarrying of nonmetallic minerals",
+ "sector": "Materials",
+ "exchange": "Demo",
+ "as_of": "2025-06-30",
+ "demo": true,
+ "financial_company": false,
+ "caveat": null,
+ "years": [
+  {
+   "period_end": "2015-12-31",
+   "fiscal_year": 2015,
+   "filed": "2016-02-24",
+   "accession": "0009900004-16-000100",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1725806452.0,
+    "current_liabilities": 1060080645.0,
+    "total_assets": 8064516129.0,
+    "total_liabilities": 4193548387.0,
+    "retained_earnings": 3225806452.0,
+    "book_equity": 3870967742.0,
+    "ebit": 950000000.0,
+    "sales": 5000000000.0,
+    "cash": 483870968.0,
+    "receivables": 600000000.0,
+    "inventory": 400000000.0,
+    "interest_expense": 101250000.0,
+    "d_and_a": 400000000.0,
+    "net_income": 670512500.0,
+    "operating_cash_flow": 1070512500.0,
+    "capex": 350000000.0,
+    "gross_profit": 2000000000.0,
+    "total_debt": 2250000000.0,
+    "debt_current": 337500000.0,
+    "ebitda": 1350000000.0,
+    "fcf": 720512500.0,
+    "net_debt": 1766129032.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 47.61904761904762,
+   "market_equity": 10000000000.0,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 3.0985692309577195,
+    "z_zone": "Safe",
+    "z2": 3.6063747698823985,
+    "z2_zone": "Safe",
+    "primary_model": "Z''",
+    "primary_score": 3.6063747698823985,
+    "primary_zone": "Safe",
+    "ratios": {
+     "x1": 0.0825500000683302,
+     "x2": 0.4000000000496,
+     "x3": 0.1178000000004712,
+     "x4_market": 2.3846153846704143,
+     "x4_book": 0.9230769231136094,
+     "x5": 0.62000000000248
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.5415280004482461,
+      "x2": 1.304000000161696,
+      "x3": 0.7916160000031663,
+      "x4": 0.96923076926929
+     },
+     "Z": {
+      "x1": 0.09906000008199624,
+      "x2": 0.56000000006944,
+      "x3": 0.3887400000015549,
+      "x4": 1.4307692308022486,
+      "x5": 0.62000000000248
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 1.6666666666666667,
+    "net_debt_to_ebitda": 1.3082437274074075,
+    "debt_to_capital": 0.36758893280244964,
+    "ebitda_interest": 13.333333333333334,
+    "ebit_interest": 9.382716049382717,
+    "current_ratio": 1.6279954361396722,
+    "quick_ratio": 1.250665652894738,
+    "cash_to_st_debt": 1.433691757037037,
+    "ebitda_margin": 0.27,
+    "operating_margin": 0.19,
+    "roa": 0.08314355000033258,
+    "revenue_growth": null,
+    "fcf_to_debt": 0.3202277777777778,
+    "fcf_margin": 0.1441025
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2016-12-31",
+   "fiscal_year": 2016,
+   "filed": "2017-02-24",
+   "accession": "0009900004-17-000101",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1751062976.0,
+    "current_liabilities": 1107315149.0,
+    "total_assets": 8303249097.0,
+    "total_liabilities": 4428399519.0,
+    "retained_earnings": 3229041316.0,
+    "book_equity": 3874849579.0,
+    "ebit": 914320988.0,
+    "sales": 5111111111.0,
+    "cash": 479743281.0,
+    "receivables": 613333333.0,
+    "inventory": 408888889.0,
+    "interest_expense": 113958848.0,
+    "d_and_a": 408888889.0,
+    "net_income": 632286091.0,
+    "operating_cash_flow": 1041174979.0,
+    "capex": 357777778.0,
+    "gross_profit": 2044444444.0,
+    "total_debt": 2441975308.0,
+    "debt_current": 366296296.0,
+    "ebitda": 1323209877.0,
+    "fcf": 683397201.0,
+    "net_debt": 1962232027.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 45.70252792475014,
+   "market_equity": 9597530864.19753,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 2.9167796297607946,
+    "z_zone": "Grey",
+    "z2": 3.4351020003203274,
+    "z2_zone": "Safe",
+    "primary_model": "Z''",
+    "primary_score": 3.4351020003203274,
+    "primary_zone": "Safe",
+    "ratios": {
+     "x1": 0.07752962960398103,
+     "x2": 0.3888888889491063,
+     "x3": 0.11011604943061966,
+     "x4_market": 2.167268518348317,
+     "x4_book": 0.8749999999717731,
+     "x5": 0.6155555555772338
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.5085943702021155,
+      "x2": 1.2677777779740864,
+      "x3": 0.739979852173764,
+      "x4": 0.9187499999703618
+     },
+     "Z": {
+      "x1": 0.09303555552477724,
+      "x2": 0.5444444445287487,
+      "x3": 0.36338296312104484,
+      "x4": 1.3003611110089903,
+      "x5": 0.6155555555772338
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 1.845493561109505,
+    "net_debt_to_ebitda": 1.482933328346067,
+    "debt_to_capital": 0.3865827138924771,
+    "ebitda_interest": 11.611295658236209,
+    "ebit_interest": 8.023255798444014,
+    "current_ratio": 1.5813591799781292,
+    "quick_ratio": 1.212097647369945,
+    "cash_to_st_debt": 1.3097137105639747,
+    "ebitda_margin": 0.2588888889838889,
+    "operating_margin": 0.17888888896041064,
+    "roa": 0.07614923792042415,
+    "revenue_growth": 0.02222222219999992,
+    "fcf_to_debt": 0.27985426337488584,
+    "fcf_margin": 0.13370814802464584
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2017-12-31",
+   "fiscal_year": 2017,
+   "filed": "2018-02-24",
+   "accession": "0009900004-18-000102",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1762879012.0,
+    "current_liabilities": 1147363992.0,
+    "total_assets": 8484444444.0,
+    "total_liabilities": 4638162963.0,
+    "retained_earnings": 3205234568.0,
+    "book_equity": 3846281481.0,
+    "ebit": 869917421.0,
+    "sales": 5184938272.0,
+    "cash": 471358025.0,
+    "receivables": 622192593.0,
+    "inventory": 414795062.0,
+    "interest_expense": 126694927.0,
+    "d_and_a": 414795062.0,
+    "net_income": 587145770.0,
+    "operating_cash_flow": 1001940832.0,
+    "capex": 362945679.0,
+    "gross_profit": 2073975309.0,
+    "total_debt": 2621274348.0,
+    "debt_current": 393191152.0,
+    "ebitda": 1284712483.0,
+    "fcf": 638995153.0,
+    "net_debt": 2149916323.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 43.34498660918414,
+   "market_equity": 9102447187.928669,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 2.74291418248058,
+    "z_zone": "Grey",
+    "z2": 3.2671983734869494,
+    "z2_zone": "Safe",
+    "primary_model": "Z''",
+    "primary_score": 3.2671983734869494,
+    "primary_zone": "Safe",
+    "ratios": {
+     "x1": 0.07254629623219205,
+     "x2": 0.37777777780920785,
+     "x3": 0.10253086418818914,
+     "x4_market": 1.9625112917639131,
+     "x4_book": 0.8292682925724962,
+     "x5": 0.6111111111896863
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.4759037032831798,
+      "x2": 1.2315555556580176,
+      "x3": 0.6890074073446311,
+      "x4": 0.870731707201121
+     },
+     "Z": {
+      "x1": 0.08705555547863046,
+      "x2": 0.528888888932891,
+      "x3": 0.3383518518210242,
+      "x4": 1.1775067750583479,
+      "x5": 0.6111111111896863
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 2.0403587438326465,
+    "net_debt_to_ebitda": 1.673461067319605,
+    "debt_to_capital": 0.40529597537394524,
+    "ebitda_interest": 10.140204611349592,
+    "ebit_interest": 6.86623720143112,
+    "current_ratio": 1.5364601157886084,
+    "quick_ratio": 1.1749400882366194,
+    "cash_to_st_debt": 1.1988012003891684,
+    "ebitda_margin": 0.2477777777872068,
+    "operating_margin": 0.16777777774091887,
+    "roa": 0.06920261825925629,
+    "revenue_growth": 0.014444444543792345,
+    "fcf_to_debt": 0.243772710585424,
+    "fcf_margin": 0.12324064810004356
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2018-12-31",
+   "fiscal_year": 2018,
+   "filed": "2019-02-24",
+   "accession": "0009900004-19-000103",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1760865813.0,
+    "current_liabilities": 1179263880.0,
+    "total_assets": 8603578890.0,
+    "total_liabilities": 4818004179.0,
+    "retained_earnings": 3154645593.0,
+    "book_equity": 3785574712.0,
+    "ebit": 817722376.0,
+    "sales": 5219504527.0,
+    "cash": 458857541.0,
+    "receivables": 626340543.0,
+    "inventory": 417560362.0,
+    "interest_expense": 139186787.0,
+    "d_and_a": 417560362.0,
+    "net_income": 536043115.0,
+    "operating_cash_flow": 953603477.0,
+    "capex": 365365317.0,
+    "gross_profit": 2087801811.0,
+    "total_debt": 2783735747.0,
+    "debt_current": 417560362.0,
+    "ebitda": 1235282738.0,
+    "fcf": 588238160.0,
+    "net_debt": 2324878206.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 40.59614631915866,
+   "market_equity": 8525190727.023319,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 2.5764333333466065,
+    "z_zone": "Grey",
+    "z2": 3.10248800014154,
+    "z2_zone": "Safe",
+    "primary_model": "Z''",
+    "primary_score": 3.10248800014154,
+    "primary_zone": "Safe",
+    "ratios": {
+     "x1": 0.0676000000041843,
+     "x2": 0.36666666666666664,
+     "x3": 0.09504444446373875,
+     "x4_market": 1.7694444442745925,
+     "x4_book": 0.7857142856994603,
+     "x5": 0.6066666667131589
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.44345600002744895,
+      "x2": 1.1953333333333331,
+      "x3": 0.6386986667963244,
+      "x4": 0.8249999999844334
+     },
+     "Z": {
+      "x1": 0.08112000000502116,
+      "x2": 0.5133333333333333,
+      "x3": 0.31364666673033786,
+      "x4": 1.0616666665647554,
+      "x5": 0.6066666667131589
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 2.2535211262702837,
+    "net_debt_to_ebitda": 1.8820615997307006,
+    "debt_to_capital": 0.42374854474814216,
+    "ebitda_interest": 8.875000024247992,
+    "ebit_interest": 5.875000017063401,
+    "current_ratio": 1.4931906614489032,
+    "quick_ratio": 1.1391050584878424,
+    "cash_to_st_debt": 1.0989010997169315,
+    "ebitda_margin": 0.23666666665580996,
+    "operating_margin": 0.1566666666864642,
+    "roa": 0.06230466668040281,
+    "revenue_growth": 0.00666666663837967,
+    "fcf_to_debt": 0.21131249998637172,
+    "fcf_margin": 0.11269999996304247
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2019-12-31",
+   "fiscal_year": 2019,
+   "filed": "2020-02-24",
+   "accession": "0009900004-20-000104",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1744955906.0,
+    "current_liabilities": 1202214338.0,
+    "total_assets": 8657443855.0,
+    "total_liabilities": 4963601144.0,
+    "retained_earnings": 3078202260.0,
+    "book_equity": 3693842712.0,
+    "ebit": 758883739.0,
+    "sales": 5213705077.0,
+    "cash": 442491575.0,
+    "receivables": 625644609.0,
+    "inventory": 417096406.0,
+    "interest_expense": 151149172.0,
+    "d_and_a": 417096406.0,
+    "net_income": 480110308.0,
+    "operating_cash_flow": 897206714.0,
+    "capex": 364959355.0,
+    "gross_profit": 2085482031.0,
+    "total_debt": 2925467849.0,
+    "debt_current": 438820177.0,
+    "ebitda": 1175980145.0,
+    "fcf": 532247359.0,
+    "net_debt": 2482976274.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 37.51660796345892,
+   "market_equity": 7878487672.326372,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 2.4168477174532192,
+    "z_zone": "Grey",
+    "z2": 2.9408113488963545,
+    "z2_zone": "Safe",
+    "primary_model": "Z''",
+    "primary_score": 2.9408113488963545,
+    "primary_zone": "Safe",
+    "ratios": {
+     "x1": 0.06269074071864136,
+     "x2": 0.3555555556068922,
+     "x3": 0.08765679012307034,
+     "x4_market": 1.5872523685449396,
+     "x4_book": 0.74418604654911,
+     "x5": 0.6022222222081046
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.41125125911428734,
+      "x2": 1.1591111112784687,
+      "x3": 0.5890536296270327,
+      "x4": 0.7813953488765656
+     },
+     "Z": {
+      "x1": 0.07522888886236963,
+      "x2": 0.4977777778496491,
+      "x3": 0.2892674074061321,
+      "x4": 0.9523514211269637,
+      "x5": 0.6022222222081046
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 2.48768472957509,
+    "net_debt_to_ebitda": 2.1114100306514954,
+    "debt_to_capital": 0.44195960017897096,
+    "ebitda_interest": 7.780261905768164,
+    "ebit_interest": 5.020760146803847,
+    "current_ratio": 1.4514515846674256,
+    "quick_ratio": 1.1045114486065961,
+    "cash_to_st_debt": 1.008366520484768,
+    "ebitda_margin": 0.22555555552763767,
+    "operating_margin": 0.14555555555832603,
+    "roa": 0.05545635825552807,
+    "revenue_growth": -0.0011111112118018518,
+    "fcf_to_debt": 0.18193580872267517,
+    "fcf_margin": 0.10208620379161504
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2020-12-31",
+   "fiscal_year": 2020,
+   "filed": "2021-02-24",
+   "accession": "0009900004-21-000105",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1715410187.0,
+    "current_liabilities": 1215610477.0,
+    "total_assets": 8644284255.0,
+    "total_liabilities": 5071313429.0,
+    "retained_earnings": 2977475688.0,
+    "book_equity": 3572970825.0,
+    "ebit": 694722983.0,
+    "sales": 5167361032.0,
+    "cash": 422609452.0,
+    "receivables": 620083324.0,
+    "inventory": 413388883.0,
+    "interest_expense": 162293413.0,
+    "d_and_a": 413388883.0,
+    "net_income": 420619360.0,
+    "operating_cash_flow": 834008243.0,
+    "capex": 361715272.0,
+    "gross_profit": 2066944413.0,
+    "total_debt": 3043001497.0,
+    "debt_current": 456450225.0,
+    "ebitda": 1108111866.0,
+    "fcf": 472292971.0,
+    "net_debt": 2620392045.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 34.17566820200711,
+   "market_equity": 7176890322.421493,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 2.263712457947313,
+    "z_zone": "Grey",
+    "z2": 2.7820233943617256,
+    "z2_zone": "Safe",
+    "primary_model": "Z''",
+    "primary_score": 2.7820233943617256,
+    "primary_zone": "Safe",
+    "ratios": {
+     "x1": 0.057818518602151175,
+     "x2": 0.344444444463725,
+     "x3": 0.08036790120571989,
+     "x4_market": 1.4151936027816538,
+     "x4_book": 0.7045454545499361,
+     "x5": 0.5977777777276483
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.3792894820301117,
+      "x2": 1.1228888889517434,
+      "x3": 0.5400722961024377,
+      "x4": 0.7397727272774329
+     },
+     "Z": {
+      "x1": 0.06938222232258141,
+      "x2": 0.482222222249215,
+      "x3": 0.26521407397887564,
+      "x4": 0.8491161616689923,
+      "x5": 0.5977777777276483
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 2.7461139893614317,
+    "net_debt_to_ebitda": 2.364736021155467,
+    "debt_to_capital": 0.4599477369155777,
+    "ebitda_interest": 6.827830196657458,
+    "ebit_interest": 4.280660380221346,
+    "current_ratio": 1.4111512030016833,
+    "quick_ratio": 1.0710843058980972,
+    "cash_to_st_debt": 0.9258609785984879,
+    "ebitda_margin": 0.21444444449261002,
+    "operating_margin": 0.13444444440746017,
+    "roa": 0.04865866827050564,
+    "revenue_growth": -0.008888888864167721,
+    "fcf_to_debt": 0.15520628940393846,
+    "fcf_margin": 0.09139925932699955
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2021-12-31",
+   "fiscal_year": 2021,
+   "filed": "2022-02-24",
+   "accession": "0009900004-22-000106",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1672812175.0,
+    "current_liabilities": 1219069009.0,
+    "total_assets": 8563884857.0,
+    "total_liabilities": 5138330914.0,
+    "retained_earnings": 2854628286.0,
+    "book_equity": 3425553943.0,
+    "ebit": 626686063.0,
+    "sales": 5081238348.0,
+    "cash": 399647960.0,
+    "receivables": 609748602.0,
+    "inventory": 406499068.0,
+    "interest_expense": 172338667.0,
+    "d_and_a": 406499068.0,
+    "net_income": 358934443.0,
+    "operating_cash_flow": 765433510.0,
+    "capex": 355686684.0,
+    "gross_profit": 2032495339.0,
+    "total_debt": 3133430315.0,
+    "debt_current": 470014547.0,
+    "ebitda": 1033185131.0,
+    "fcf": 409746826.0,
+    "net_debt": 2733782355.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 30.64873924355997,
+   "market_equity": 6436235241.1475935,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 2.1166222222245032,
+    "z_zone": "Grey",
+    "z2": 2.625992000205536,
+    "z2_zone": "Safe",
+    "primary_model": "Z''",
+    "primary_score": 2.625992000205536,
+    "primary_zone": "Safe",
+    "ratios": {
+     "x1": 0.05298333333254903,
+     "x2": 0.33333333337225646,
+     "x3": 0.07317777778011057,
+     "x4_market": 1.252592592589025,
+     "x4_book": 0.6666666667315386,
+     "x5": 0.5933333332765055
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.34757066666152164,
+      "x2": 1.086666666793556,
+      "x3": 0.491754666682343,
+      "x4": 0.7000000000681156
+     },
+     "Z": {
+      "x1": 0.06357999999905883,
+      "x2": 0.46666666672115903,
+      "x3": 0.24148666667436489,
+      "x4": 0.7515555555534149,
+      "x5": 0.5933333332765055
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 3.0327868849285635,
+    "net_debt_to_ebitda": 2.645975317467088,
+    "debt_to_capital": 0.4777310314745994,
+    "ebitda_interest": 5.995086007018958,
+    "ebit_interest": 3.63636364322117,
+    "current_ratio": 1.3722046599906634,
+    "quick_ratio": 1.0387542441413995,
+    "cash_to_st_debt": 0.8502884911772741,
+    "ebitda_margin": 0.20333333338056592,
+    "operating_margin": 0.12333333334907752,
+    "roa": 0.04191257227222199,
+    "revenue_growth": -0.016666666692469634,
+    "fcf_to_debt": 0.1307662161939606,
+    "fcf_margin": 0.0806391666632364
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2022-12-31",
+   "fiscal_year": 2022,
+   "filed": "2023-02-24",
+   "accession": "0009900004-23-000107",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1618049513.0,
+    "current_liabilities": 1212445965.0,
+    "total_assets": 8417598622.0,
+    "total_liabilities": 5162793822.0,
+    "retained_earnings": 2712337334.0,
+    "book_equity": 3254804801.0,
+    "ebit": 556288956.0,
+    "sales": 4957030300.0,
+    "cash": 374115494.0,
+    "receivables": 594843636.0,
+    "inventory": 396562424.0,
+    "interest_expense": 181023403.0,
+    "d_and_a": 396562424.0,
+    "net_income": 296459787.0,
+    "operating_cash_flow": 693022211.0,
+    "capex": 346992121.0,
+    "gross_profit": 1982812120.0,
+    "total_debt": 3194530638.0,
+    "debt_current": 479179596.0,
+    "ebitda": 952851380.0,
+    "fcf": 346030090.0,
+    "net_debt": 2820415144.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 27.014503750020484,
+   "market_equity": 5673045787.504302,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 1.9752069243558443,
+    "z_zone": "Grey",
+    "z2": 2.4725965216678096,
+    "z2_zone": "Grey",
+    "primary_model": "Z''",
+    "primary_score": 2.4725965216678096,
+    "primary_zone": "Grey",
+    "ratios": {
+     "x1": 0.04818518513580891,
+     "x2": 0.3222222222512619,
+     "x3": 0.06608641977132276,
+     "x4_market": 1.0988325281032891,
+     "x4_book": 0.6304347826423815,
+     "x5": 0.5888888889337685
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.31609481449090643,
+      "x2": 1.0504444445391137,
+      "x3": 0.44410074086328893,
+      "x4": 0.6619565217745006
+     },
+     "Z": {
+      "x1": 0.05782222216297069,
+      "x2": 0.4511111111517666,
+      "x3": 0.2180851852453651,
+      "x4": 0.6592995168619734,
+      "x5": 0.5888888889337685
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 3.3526011559116387,
+    "net_debt_to_ebitda": 2.959973825089071,
+    "debt_to_capital": 0.4953271028022892,
+    "ebitda_interest": 5.2636916785836805,
+    "ebit_interest": 3.0730223097176004,
+    "current_ratio": 1.3345332985622993,
+    "quick_ratio": 1.0074569294310778,
+    "cash_to_st_debt": 0.7807417033675198,
+    "ebitda_margin": 0.1922222222446371,
+    "operating_margin": 0.11222222224463707,
+    "roa": 0.03521904527797049,
+    "revenue_growth": -0.024444444344731253,
+    "fcf_to_debt": 0.10831954024289436,
+    "fcf_margin": 0.06980592593916564
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2023-12-31",
+   "fiscal_year": 2023,
+   "filed": "2024-02-24",
+   "accession": "0009900004-24-000108",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1552283463.0,
+    "current_liabilities": 1195845009.0,
+    "total_assets": 8208314432.0,
+    "total_liabilities": 5143877044.0,
+    "retained_earnings": 2553697823.0,
+    "book_equity": 3064437388.0,
+    "ebit": 485060714.0,
+    "sales": 4797303768.0,
+    "cash": 346573276.0,
+    "receivables": 575676452.0,
+    "inventory": 383784301.0,
+    "interest_expense": 188116495.0,
+    "d_and_a": 383784301.0,
+    "net_income": 234585933.0,
+    "operating_cash_flow": 618370235.0,
+    "capex": 335811264.0,
+    "gross_profit": 1918921507.0,
+    "total_debt": 3224854200.0,
+    "debt_current": 483728130.0,
+    "ebitda": 868845015.0,
+    "fcf": 282558971.0,
+    "net_debt": 2878280924.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 23.351954848938956,
+   "market_equity": 4903910518.277181,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 1.8391279745988802,
+    "z_zone": "Grey",
+    "z2": 2.3217265812631664,
+    "z2_zone": "Grey",
+    "primary_model": "Z''",
+    "primary_score": 2.3217265812631664,
+    "primary_zone": "Grey",
+    "ratios": {
+     "x1": 0.043424074084007995,
+     "x2": 0.31111111107591644,
+     "x3": 0.05909382712107099,
+     "x4_market": 0.9533490937535677,
+     "x4_book": 0.595744680867609,
+     "x5": 0.5844444444401128
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.28486192599109245,
+      "x2": 1.0142222221074875,
+      "x3": 0.397110518253597,
+      "x4": 0.6255319149109895
+     },
+     "Z": {
+      "x1": 0.05210888890080959,
+      "x2": 0.435555555506283,
+      "x3": 0.19500962949953424,
+      "x4": 0.5720094562521406,
+      "x5": 0.5844444444401128
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 3.7116564454248495,
+    "net_debt_to_ebitda": 3.31276680456065,
+    "debt_to_capital": 0.5127531701905884,
+    "ebitda_interest": 4.618654068586595,
+    "ebit_interest": 2.5785123946733113,
+    "current_ratio": 1.298064089675019,
+    "quick_ratio": 0.9771326160211453,
+    "cash_to_st_debt": 0.7164629354922981,
+    "ebitda_margin": 0.18111111095268878,
+    "operating_margin": 0.10111111104440698,
+    "roa": 0.02857906272272782,
+    "revenue_growth": -0.03222222224463711,
+    "fcf_to_debt": 0.08761914600666287,
+    "fcf_margin": 0.05889953704511797
+   },
+   "warnings": []
+  },
+  {
+   "period_end": "2024-12-31",
+   "fiscal_year": 2024,
+   "filed": "2025-02-24",
+   "accession": "0009900004-25-000109",
+   "filing_url": null,
+   "values": {
+    "current_assets": 1476907863.0,
+    "current_liabilities": 1169615743.0,
+    "total_assets": 7940364857.0,
+    "total_liabilities": 5081833509.0,
+    "retained_earnings": 2382109457.0,
+    "book_equity": 2858531349.0,
+    "ebit": 414487046.0,
+    "sales": 4605411617.0,
+    "cash": 317614594.0,
+    "receivables": 552649394.0,
+    "inventory": 368432929.0,
+    "interest_expense": 193427288.0,
+    "d_and_a": 368432929.0,
+    "net_income": 174637209.0,
+    "operating_cash_flow": 543070138.0,
+    "capex": 322378813.0,
+    "gross_profit": 1842164647.0,
+    "total_debt": 3223788132.0,
+    "debt_current": 483568220.0,
+    "ebitda": 782919975.0,
+    "fcf": 220691325.0,
+    "net_debt": 2906173538.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent",
+    "total_assets": "Assets",
+    "total_liabilities": "Liabilities",
+    "retained_earnings": "RetainedEarningsAccumulatedDeficit",
+    "book_equity": "StockholdersEquity",
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "receivables": "AccountsReceivableNetCurrent",
+    "inventory": "InventoryNet",
+    "interest_expense": "InterestExpense",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "net_income": "NetIncomeLoss",
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "gross_profit": "GrossProfit",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "shares_outstanding": 210000000.0,
+   "price": 19.7374783592771,
+   "market_equity": 4144870455.448191,
+   "market_equity_source": "shares x close on period end",
+   "altman": {
+    "z": 1.7080750001340979,
+    "z_zone": "Distress",
+    "z2": 2.1732810004190517,
+    "z2_zone": "Grey",
+    "primary_model": "Z''",
+    "primary_score": 2.1732810004190517,
+    "primary_zone": "Grey",
+    "ratios": {
+     "x1": 0.038700000004294514,
+     "x2": 0.2999999999874061,
+     "x3": 0.052200000058511165,
+     "x4_market": 0.8156249999350759,
+     "x4_book": 0.5625000000368962,
+     "x5": 0.5799999999924437
+    },
+    "contributions": {
+     "Z''": {
+      "x1": 0.253872000028172,
+      "x2": 0.9779999999589439,
+      "x3": 0.350784000393195,
+      "x4": 0.590625000038741
+     },
+     "Z": {
+      "x1": 0.046440000005153415,
+      "x2": 0.41999999998236853,
+      "x3": 0.17226000019308682,
+      "x4": 0.4893749999610455,
+      "x5": 0.5799999999924437
+     }
+    }
+   },
+   "altman_status": "scored",
+   "altman_reason": "",
+   "metrics": {
+    "debt_to_ebitda": 4.117647058372729,
+    "net_debt_to_ebitda": 3.711967545597492,
+    "debt_to_capital": 0.5300261096232278,
+    "ebitda_interest": 4.047619046388118,
+    "ebit_interest": 2.1428571443342577,
+    "current_ratio": 1.262729124363368,
+    "quick_ratio": 0.9477257301246842,
+    "cash_to_st_debt": 0.6568144490553991,
+    "ebitda_margin": 0.17000000002388493,
+    "operating_margin": 0.09000000010205385,
+    "roa": 0.021993600060587242,
+    "revenue_growth": -0.040000000058366125,
+    "fcf_to_debt": 0.06845714295222177,
+    "fcf_margin": 0.047920000068041695
+   },
+   "warnings": []
+  }
+ ],
+ "metrics": [
+  {
+   "key": "debt_to_ebitda",
+   "label": "Debt / EBITDA",
+   "group": "Leverage",
+   "unit": "x",
+   "value": 4.117647058372729,
+   "display": "4.1x",
+   "note": "",
+   "rating": "weak",
+   "trend": "deteriorating",
+   "reading": "Debt is 4.1x EBITDA: high leverage, worsening over 3 years.",
+   "formula": "Total debt / (EBIT + D&A)",
+   "higher_is_better": false,
+   "thresholds": {
+    "strong": 2.0,
+    "weak": 4.0
+   },
+   "inputs": {
+    "total_debt": 3223788132.0,
+    "ebit": 414487046.0,
+    "d_and_a": 368432929.0
+   },
+   "sources": {
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "ebit": "OperatingIncomeLoss",
+    "d_and_a": "DepreciationDepletionAndAmortization"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 1.6666666666666667
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 1.845493561109505
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 2.0403587438326465
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 2.2535211262702837
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 2.48768472957509
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 2.7461139893614317
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 3.0327868849285635
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 3.3526011559116387
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 3.7116564454248495
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 4.117647058372729
+    }
+   ]
+  },
+  {
+   "key": "net_debt_to_ebitda",
+   "label": "Net debt / EBITDA",
+   "group": "Leverage",
+   "unit": "x",
+   "value": 3.711967545597492,
+   "display": "3.7x",
+   "note": "",
+   "rating": "weak",
+   "trend": "deteriorating",
+   "reading": "Net debt is 3.7x EBITDA: high net leverage, worsening over 3 years.",
+   "formula": "(Total debt - cash - short-term investments) / EBITDA",
+   "higher_is_better": false,
+   "thresholds": {
+    "strong": 1.5,
+    "weak": 3.5
+   },
+   "inputs": {
+    "total_debt": 3223788132.0,
+    "cash": 317614594.0,
+    "short_term_investments": null,
+    "ebit": 414487046.0,
+    "d_and_a": 368432929.0
+   },
+   "sources": {
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "ebit": "OperatingIncomeLoss",
+    "d_and_a": "DepreciationDepletionAndAmortization"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 1.3082437274074075
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 1.482933328346067
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 1.673461067319605
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 1.8820615997307006
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 2.1114100306514954
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 2.364736021155467
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 2.645975317467088
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 2.959973825089071
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 3.31276680456065
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 3.711967545597492
+    }
+   ]
+  },
+  {
+   "key": "debt_to_capital",
+   "label": "Debt / capital",
+   "group": "Leverage",
+   "unit": "%",
+   "value": 0.5300261096232278,
+   "display": "53.0%",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "Debt funds 53.0% of capital: balanced capital structure, worsening over 3 years.",
+   "formula": "Total debt / (total debt + book equity)",
+   "higher_is_better": false,
+   "thresholds": {
+    "strong": 0.4,
+    "weak": 0.65
+   },
+   "inputs": {
+    "total_debt": 3223788132.0,
+    "book_equity": 2858531349.0
+   },
+   "sources": {
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)",
+    "book_equity": "StockholdersEquity"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 0.36758893280244964
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 0.3865827138924771
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 0.40529597537394524
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 0.42374854474814216
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 0.44195960017897096
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 0.4599477369155777
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 0.4777310314745994
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 0.4953271028022892
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.5127531701905884
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.5300261096232278
+    }
+   ]
+  },
+  {
+   "key": "ebitda_interest",
+   "label": "EBITDA / interest",
+   "group": "Coverage",
+   "unit": "x",
+   "value": 4.047619046388118,
+   "display": "4.0x",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "EBITDA covers interest 4.0x: adequate interest cover, worsening over 3 years.",
+   "formula": "EBITDA / interest expense",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 8.0,
+    "weak": 3.0
+   },
+   "inputs": {
+    "ebit": 414487046.0,
+    "d_and_a": 368432929.0,
+    "interest_expense": 193427288.0
+   },
+   "sources": {
+    "ebit": "OperatingIncomeLoss",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "interest_expense": "InterestExpense"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 13.333333333333334
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 11.611295658236209
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 10.140204611349592
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 8.875000024247992
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 7.780261905768164
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 6.827830196657458
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 5.995086007018958
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 5.2636916785836805
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 4.618654068586595
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 4.047619046388118
+    }
+   ]
+  },
+  {
+   "key": "ebit_interest",
+   "label": "EBIT / interest",
+   "group": "Coverage",
+   "unit": "x",
+   "value": 2.1428571443342577,
+   "display": "2.1x",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "EBIT covers interest 2.1x: adequate interest cover, worsening over 3 years.",
+   "formula": "EBIT / interest expense",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 6.0,
+    "weak": 2.0
+   },
+   "inputs": {
+    "ebit": 414487046.0,
+    "interest_expense": 193427288.0
+   },
+   "sources": {
+    "ebit": "OperatingIncomeLoss",
+    "interest_expense": "InterestExpense"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 9.382716049382717
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 8.023255798444014
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 6.86623720143112
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 5.875000017063401
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 5.020760146803847
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 4.280660380221346
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 3.63636364322117
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 3.0730223097176004
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 2.5785123946733113
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 2.1428571443342577
+    }
+   ]
+  },
+  {
+   "key": "current_ratio",
+   "label": "Current ratio",
+   "group": "Liquidity",
+   "unit": "x",
+   "value": 1.262729124363368,
+   "display": "1.3x",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "Current assets are 1.3x current liabilities: adequate liquidity, worsening over 3 years.",
+   "formula": "Current assets / current liabilities",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 1.5,
+    "weak": 1.0
+   },
+   "inputs": {
+    "current_assets": 1476907863.0,
+    "current_liabilities": 1169615743.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "current_liabilities": "LiabilitiesCurrent"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 1.6279954361396722
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 1.5813591799781292
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 1.5364601157886084
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 1.4931906614489032
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 1.4514515846674256
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 1.4111512030016833
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 1.3722046599906634
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 1.3345332985622993
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 1.298064089675019
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 1.262729124363368
+    }
+   ]
+  },
+  {
+   "key": "quick_ratio",
+   "label": "Quick ratio",
+   "group": "Liquidity",
+   "unit": "x",
+   "value": 0.9477257301246842,
+   "display": "0.9x",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "Quick assets are 0.9x current liabilities: adequate, worsening over 3 years.",
+   "formula": "(Current assets - inventory) / current liabilities",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 1.0,
+    "weak": 0.7
+   },
+   "inputs": {
+    "current_assets": 1476907863.0,
+    "inventory": 368432929.0,
+    "current_liabilities": 1169615743.0
+   },
+   "sources": {
+    "current_assets": "AssetsCurrent",
+    "inventory": "InventoryNet",
+    "current_liabilities": "LiabilitiesCurrent"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 1.250665652894738
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 1.212097647369945
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 1.1749400882366194
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 1.1391050584878424
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 1.1045114486065961
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 1.0710843058980972
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 1.0387542441413995
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 1.0074569294310778
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.9771326160211453
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.9477257301246842
+    }
+   ]
+  },
+  {
+   "key": "cash_to_st_debt",
+   "label": "Cash / short-term debt",
+   "group": "Liquidity",
+   "unit": "x",
+   "value": 0.6568144490553991,
+   "display": "0.7x",
+   "note": "",
+   "rating": "weak",
+   "trend": "deteriorating",
+   "reading": "Cash covers debt due within a year 0.7x: refinancing needed for near-term maturities, worsening over 3 years.",
+   "formula": "(Cash + short-term investments) / debt due within a year",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 1.5,
+    "weak": 0.75
+   },
+   "inputs": {
+    "cash": 317614594.0,
+    "short_term_investments": null,
+    "debt_current": 483568220.0
+   },
+   "sources": {
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "debt_current": "LongTermDebtCurrent"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 1.433691757037037
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 1.3097137105639747
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 1.1988012003891684
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 1.0989010997169315
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 1.008366520484768
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 0.9258609785984879
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 0.8502884911772741
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 0.7807417033675198
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.7164629354922981
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.6568144490553991
+    }
+   ]
+  },
+  {
+   "key": "ebitda_margin",
+   "label": "EBITDA margin",
+   "group": "Profitability",
+   "unit": "%",
+   "value": 0.17000000002388493,
+   "display": "17.0%",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "EBITDA margin of 17.0%: moderate, worsening over 3 years.",
+   "formula": "EBITDA / sales",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 0.2,
+    "weak": 0.08
+   },
+   "inputs": {
+    "ebit": 414487046.0,
+    "d_and_a": 368432929.0,
+    "sales": 4605411617.0
+   },
+   "sources": {
+    "ebit": "OperatingIncomeLoss",
+    "d_and_a": "DepreciationDepletionAndAmortization",
+    "sales": "Revenues"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 0.27
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 0.2588888889838889
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 0.2477777777872068
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 0.23666666665580996
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 0.22555555552763767
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 0.21444444449261002
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 0.20333333338056592
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 0.1922222222446371
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.18111111095268878
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.17000000002388493
+    }
+   ]
+  },
+  {
+   "key": "operating_margin",
+   "label": "Operating margin",
+   "group": "Profitability",
+   "unit": "%",
+   "value": 0.09000000010205385,
+   "display": "9.0%",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "Operating margin of 9.0%: moderate, worsening over 3 years.",
+   "formula": "EBIT / sales",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 0.12,
+    "weak": 0.04
+   },
+   "inputs": {
+    "ebit": 414487046.0,
+    "sales": 4605411617.0
+   },
+   "sources": {
+    "ebit": "OperatingIncomeLoss",
+    "sales": "Revenues"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 0.19
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 0.17888888896041064
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 0.16777777774091887
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 0.1566666666864642
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 0.14555555555832603
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 0.13444444440746017
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 0.12333333334907752
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 0.11222222224463707
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.10111111104440698
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.09000000010205385
+    }
+   ]
+  },
+  {
+   "key": "roa",
+   "label": "Return on assets",
+   "group": "Profitability",
+   "unit": "%",
+   "value": 0.021993600060587242,
+   "display": "2.2%",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "Return on assets of 2.2%: moderate, worsening over 3 years.",
+   "formula": "Net income / total assets",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 0.06,
+    "weak": 0.02
+   },
+   "inputs": {
+    "net_income": 174637209.0,
+    "total_assets": 7940364857.0
+   },
+   "sources": {
+    "net_income": "NetIncomeLoss",
+    "total_assets": "Assets"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 0.08314355000033258
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 0.07614923792042415
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 0.06920261825925629
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 0.06230466668040281
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 0.05545635825552807
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 0.04865866827050564
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 0.04191257227222199
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 0.03521904527797049
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.02857906272272782
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.021993600060587242
+    }
+   ]
+  },
+  {
+   "key": "revenue_growth",
+   "label": "Revenue growth",
+   "group": "Profitability",
+   "unit": "%",
+   "value": -0.040000000058366125,
+   "display": "-4.0%",
+   "note": "",
+   "rating": "weak",
+   "trend": "deteriorating",
+   "reading": "Revenue fell 4.0% on the prior year, growth slowing.",
+   "formula": "Sales / prior-year sales - 1",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 0.05,
+    "weak": -0.03
+   },
+   "inputs": {
+    "sales": 4605411617.0
+   },
+   "sources": {
+    "sales": "Revenues"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": null
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 0.02222222219999992
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 0.014444444543792345
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 0.00666666663837967
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": -0.0011111112118018518
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": -0.008888888864167721
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": -0.016666666692469634
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": -0.024444444344731253
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": -0.03222222224463711
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": -0.040000000058366125
+    }
+   ]
+  },
+  {
+   "key": "fcf_to_debt",
+   "label": "FCF / debt",
+   "group": "Cash flow",
+   "unit": "%",
+   "value": 0.06845714295222177,
+   "display": "6.8%",
+   "note": "",
+   "rating": "weak",
+   "trend": "deteriorating",
+   "reading": "Free cash flow is 6.8% of debt: little cash left to reduce debt, worsening over 3 years.",
+   "formula": "(Operating cash flow - capex) / total debt",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 0.25,
+    "weak": 0.1
+   },
+   "inputs": {
+    "operating_cash_flow": 543070138.0,
+    "capex": 322378813.0,
+    "total_debt": 3223788132.0
+   },
+   "sources": {
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "total_debt": "LongTermDebtNoncurrent + (LongTermDebtCurrent)"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 0.3202277777777778
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 0.27985426337488584
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 0.243772710585424
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 0.21131249998637172
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 0.18193580872267517
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 0.15520628940393846
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 0.1307662161939606
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 0.10831954024289436
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.08761914600666287
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.06845714295222177
+    }
+   ]
+  },
+  {
+   "key": "fcf_margin",
+   "label": "FCF margin",
+   "group": "Cash flow",
+   "unit": "%",
+   "value": 0.047920000068041695,
+   "display": "4.8%",
+   "note": "",
+   "rating": "adequate",
+   "trend": "deteriorating",
+   "reading": "Free cash flow margin of 4.8%: moderate cash conversion, worsening over 3 years.",
+   "formula": "(Operating cash flow - capex) / sales",
+   "higher_is_better": true,
+   "thresholds": {
+    "strong": 0.08,
+    "weak": 0.02
+   },
+   "inputs": {
+    "operating_cash_flow": 543070138.0,
+    "capex": 322378813.0,
+    "sales": 4605411617.0
+   },
+   "sources": {
+    "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+    "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "sales": "Revenues"
+   },
+   "history": [
+    {
+     "period_end": "2015-12-31",
+     "value": 0.1441025
+    },
+    {
+     "period_end": "2016-12-31",
+     "value": 0.13370814802464584
+    },
+    {
+     "period_end": "2017-12-31",
+     "value": 0.12324064810004356
+    },
+    {
+     "period_end": "2018-12-31",
+     "value": 0.11269999996304247
+    },
+    {
+     "period_end": "2019-12-31",
+     "value": 0.10208620379161504
+    },
+    {
+     "period_end": "2020-12-31",
+     "value": 0.09139925932699955
+    },
+    {
+     "period_end": "2021-12-31",
+     "value": 0.0806391666632364
+    },
+    {
+     "period_end": "2022-12-31",
+     "value": 0.06980592593916564
+    },
+    {
+     "period_end": "2023-12-31",
+     "value": 0.05889953704511797
+    },
+    {
+     "period_end": "2024-12-31",
+     "value": 0.047920000068041695
+    }
+   ]
+  }
+ ],
+ "altman": {
+  "z": 1.7080750001340979,
+  "z_zone": "Distress",
+  "z2": 2.1732810004190517,
+  "z2_zone": "Grey",
+  "primary_model": "Z''",
+  "primary_score": 2.1732810004190517,
+  "primary_zone": "Grey",
+  "ratios": {
+   "x1": 0.038700000004294514,
+   "x2": 0.2999999999874061,
+   "x3": 0.052200000058511165,
+   "x4_market": 0.8156249999350759,
+   "x4_book": 0.5625000000368962,
+   "x5": 0.5799999999924437
+  },
+  "contributions": {
+   "Z''": {
+    "x1": 0.253872000028172,
+    "x2": 0.9779999999589439,
+    "x3": 0.350784000393195,
+    "x4": 0.590625000038741
+   },
+   "Z": {
+    "x1": 0.046440000005153415,
+    "x2": 0.41999999998236853,
+    "x3": 0.17226000019308682,
+    "x4": 0.4893749999610455,
+    "x5": 0.5799999999924437
+   }
+  },
+  "reading": "Z'' of 2.17 sits in the Grey zone (between 1.10 and 2.60), down 0.30 over 2 years.",
+  "cutoffs": {
+   "Z": [
+    1.81,
+    2.99
+   ],
+   "Z''": [
+    1.1,
+    2.6
+   ]
+  },
+  "market_equity_source": "shares x close on period end",
+  "why_model": "Non-manufacturer, or no market value: Z'' (no sales/assets term, book equity)."
+ },
+ "snapshot": {
+  "overall": "weak",
+  "headline": "Weak credit profile: high leverage, adequate interest cover, tight liquidity, moderate profitability.",
+  "key_points": [
+   "Debt is 4.1x EBITDA: high leverage, worsening over 3 years.",
+   "Cash covers debt due within a year 0.7x: refinancing needed for near-term maturities, worsening over 3 years.",
+   "Revenue fell 4.0% on the prior year, growth slowing."
+  ],
+  "group_ratings": {
+   "Leverage": "weak",
+   "Coverage": "adequate",
+   "Liquidity": "weak",
+   "Profitability": "adequate",
+   "Cash flow": "weak"
+  },
+  "counts": {
+   "strong": 0,
+   "adequate": 9,
+   "weak": 5,
+   "n/a": 0
+  },
+  "method": "Each metric is rated strong / adequate / weak against fixed rules of thumb for a non-financial company. Ratings are averaged within each group (leverage, coverage, liquidity, profitability, cash flow), then across groups, with leverage and coverage counting 1.5x. A Distress-zone Altman score caps the overall view at adequate, and a Distress zone with weak leverage or coverage sets it to weak."
+ },
+ "warnings": [],
+ "status": "scored",
+ "reason": "",
+ "latest": {
+  "period_end": "2024-12-31",
+  "filed": "2025-02-24",
+  "accession": "0009900004-25-000109",
+  "filing_url": null
+ }
+}

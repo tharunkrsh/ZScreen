@@ -1,4 +1,4 @@
-"""Command line: zscreen universe | run | company | sanity"""
+"""Command line: zscreen serve | universe | run | company | sanity"""
 
 from __future__ import annotations
 
@@ -28,7 +28,13 @@ def _client(offline: bool) -> EdgarClient:
 
 @click.group()
 def main():
-    """ZScreen: Altman Z-score credit screen from SEC EDGAR filings."""
+    """ZScreen: credit analysis from SEC EDGAR filings."""
+    try:  # API key and SEC User-Agent can live in a .env file in the working folder
+        from dotenv import load_dotenv
+
+        load_dotenv(Path(".env"))
+    except ImportError:  # pragma: no cover
+        pass
 
 
 @main.command("universe")
@@ -104,6 +110,32 @@ def company(ticker, cik, as_of, no_prices_flag, offline):
         click.echo(f"Status: {res.status} ({res.reason})")
     for w in res.warnings:
         click.echo(f"Warning: {w}")
+
+
+@main.command()
+@click.option("--demo", is_flag=True, help="Fictional demo companies; no network needed.")
+@click.option("--offline", is_flag=True, help="Live mode, but use cached EDGAR files only.")
+@click.option("--host", default="127.0.0.1", show_default=True)
+@click.option("--port", type=int, default=8000, show_default=True)
+@click.option("--no-browser", is_flag=True, help="Don't open a browser tab.")
+def serve(demo, offline, host, port, no_browser):
+    """Start the web app (http://127.0.0.1:8000)."""
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    from .api import create_app
+
+    app = create_app(demo=demo, offline=offline)
+    url = f"http://{host}:{port}"
+    mode = "demo data (fictional companies)" if demo else ("cached SEC data only" if offline else "live SEC data")
+    click.echo(f"ZScreen on {url}  [{mode}]  Ctrl+C to stop.")
+    if not demo and "@" not in os.environ.get("ZSCREEN_USER_AGENT", ""):
+        click.echo('Note: set ZSCREEN_USER_AGENT="ZScreen Your Name you@example.com" in .env to fetch from SEC.')
+    if not no_browser:
+        threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+    uvicorn.run(app, host=host, port=port, log_level="warning")
 
 
 @main.command("sanity")
