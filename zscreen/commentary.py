@@ -81,7 +81,9 @@ FIN_FIELDS = [
 def payload(profile: dict[str, Any], years: int = 5) -> dict[str, Any]:
     """The compact, pre-formatted view of a profile that Claude is given."""
     recent = profile["years"][-years:]
-    fy = [str(y["fiscal_year"]) for y in recent]
+    fy = [f"FY{y['fiscal_year']}" for y in recent]
+    if len(set(fy)) < len(fy):  # labels must be unique dict keys; fall back to year-end dates
+        fy = [y["period_end"] for y in recent]
     financials = {}
     for key, label in FIN_FIELDS:
         row = {f: _money_m(y["values"].get(key)) for f, y in zip(fy, recent)}
@@ -119,35 +121,49 @@ def payload(profile: dict[str, Any], years: int = 5) -> dict[str, Any]:
 
 
 # -- grounding check ------------------------------------------------------
-_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
-# "24 months", "3 years": spans of time, not figures from the filings
+# A figure: optional sign, optional $, number, optional unit.
+_FIG = re.compile(
+    r"(?<![\w.,])([-−–]\s?)?(\$)?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(bn|m|x|%)?(?![\w])", re.I)
+# "24 months", "3 years", "a 12-month view": spans of time, not figures from the filings
 _DURATION = re.compile(r"\d+\s*(?:-\s*)?(?:month|year|day|week|quarter)s?\b", re.I)
 
 
-def _numbers(text: str) -> set[str]:
-    return {n.replace(",", "") for n in _NUM.findall(text)}
+def _figures(text: str) -> list[tuple[str, float, str, bool]]:
+    """(as written, value, unit, explicitly negative) for each figure in the text."""
+    out = []
+    for m in _FIG.finditer(text):
+        sign, dollar, num, unit = m.groups()
+        unit = (unit or "").lower()
+        if dollar and not unit:
+            unit = "$"
+        out.append((m.group(0).strip(), float(num.replace(",", "")), unit, bool(sign)))
+    return out
 
 
 def check_figures(note: Note, source: dict[str, Any]) -> dict[str, Any]:
-    """Every figure in the draft should be one in the payload.
+    """Every figure in the draft should be one in the payload, with the same unit.
 
-    Small integers (counts), calendar years and durations ("24 months") are
-    skipped; a decimal equal to one in the payload (2.0 vs 2) is accepted.
+    Skipped: calendar years (four digits, no comma, no unit), durations
+    ("24 months") and bare counts up to 10 with no unit ("three of five").
+    A negative figure must be negative in the payload too; an unsigned one may
+    describe a negative payload figure in words ("a loss of $40m").
     """
-    known = _numbers(json.dumps(source))
-    known_f = {float(k) for k in known}
+    known: dict[tuple[float, str], set[bool]] = {}
+    for _, val, unit, neg in _figures(json.dumps(source, ensure_ascii=False)):
+        known.setdefault((val, unit), set()).add(neg)
+        known.setdefault((val, ""), set()).add(neg)
     text = " ".join([note.summary, note.trend, *note.strengths, *note.risks, *note.questions])
     text = _DURATION.sub(" ", text)
     checked, unmatched = 0, []
-    for n in sorted(_numbers(text)):
-        x = float(n)
-        if ("." not in n and x <= 10) or (n.isdigit() and 1990 <= x <= 2100):
+    for raw, val, unit, neg in _figures(text):
+        digits = raw.lstrip("-−– $")
+        if not unit and "," not in digits and "." not in digits and (val <= 10 or 1990 <= val <= 2100):
             continue
         checked += 1
-        if n in known or x in known_f:
-            continue
-        unmatched.append(n)
-    return {"checked": checked, "unmatched": unmatched}
+        signs = known.get((val, unit))
+        if signs is None or (neg and True not in signs):
+            unmatched.append(raw)
+    return {"checked": checked, "unmatched": sorted(set(unmatched))}
 
 
 # -- rule-based fallback --------------------------------------------------
@@ -236,13 +252,15 @@ def generate(profile: dict[str, Any], refresh: bool = False, client: Any = None,
         return cached
 
     try:
-        note = _ask_claude(src, model, client)
+        note, served_by = _ask_claude(src, model, client)
     except Exception as e:  # noqa: BLE001 - any failure falls back to the rule-based note
         return _result(rules_note(profile), "rules", None, error=_explain(e),
                        notice="The AI draft failed, so this is a rule-based summary.")
-    out = _result(note, "claude", model, figure_check=check_figures(note, src))
+    out = _result(note, "claude", served_by, figure_check=check_figures(note, src))
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, indent=1))
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(out, indent=1))
+    os.replace(tmp, path)
     return out
 
 
@@ -250,7 +268,8 @@ class Refused(RuntimeError):
     pass
 
 
-def _ask_claude(src: dict[str, Any], model: str, client: Any = None) -> Note:
+def _ask_claude(src: dict[str, Any], model: str, client: Any = None) -> tuple[Note, str]:
+    """The note, and the model that actually wrote it (a refusal fallback may switch models)."""
     import anthropic
 
     client = client or anthropic.Anthropic(timeout=120.0)
@@ -271,7 +290,8 @@ def _ask_claude(src: dict[str, Any], model: str, client: Any = None) -> Note:
         raise Refused("the model declined to write this note")
     if response.stop_reason == "max_tokens" or response.parsed_output is None:
         raise RuntimeError("the response was cut off or could not be parsed")
-    return response.parsed_output
+    served_by = getattr(response, "model", None)
+    return response.parsed_output, served_by if isinstance(served_by, str) else model
 
 
 def _explain(e: Exception) -> str:

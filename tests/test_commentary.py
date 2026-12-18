@@ -50,7 +50,7 @@ def test_payload_is_compact_and_preformatted(prof):
     assert p["company"] == "Quarry Ridge Materials Co"
     assert len(next(iter(p["financials_usd_millions"].values()))) == 5
     assert all("by_year" in m and "latest" in m for m in p["metrics"])
-    assert p["financials_usd_millions"]["Sales"]["2024"].startswith("$")
+    assert p["financials_usd_millions"]["Sales"]["FY2024"].startswith("$")
 
 
 def test_no_key_gives_rules_note_with_notice(prof):
@@ -75,7 +75,7 @@ def test_claude_call_shape_and_grounding(prof):
 def test_invented_figure_is_flagged(prof):
     note = _good_note(prof)
     note.risks.append("Debt will reach 9.7x next year.")
-    assert check_figures(note, payload(prof))["unmatched"] == ["9.7"]
+    assert check_figures(note, payload(prof))["unmatched"] == ["9.7x"]
 
 
 def test_second_call_is_cached_and_refresh_bypasses(prof):

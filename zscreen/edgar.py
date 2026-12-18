@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -80,7 +81,9 @@ class EdgarClient:
             )
         data = self._request(url)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data))
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(data))
+        os.replace(tmp, path)  # atomic: a concurrent reader never sees half a file
         return data
 
     def _request(self, url: str, retries: int = 3) -> dict[str, Any]:
@@ -89,11 +92,20 @@ class EdgarClient:
             if wait > 0:
                 time.sleep(wait)
             self._last_request = time.monotonic()
-            resp = self.session.get(
-                url, headers={"User-Agent": self.user_agent, "Accept-Encoding": "gzip, deflate"}, timeout=30
-            )
+            try:
+                resp = self.session.get(
+                    url, headers={"User-Agent": self.user_agent, "Accept-Encoding": "gzip, deflate"}, timeout=30
+                )
+            except requests.RequestException as e:
+                if attempt < retries:
+                    time.sleep(2**attempt)
+                    continue
+                raise EdgarError(f"network error reaching SEC ({type(e).__name__})") from e
             if resp.status_code == 200:
-                return resp.json()
+                try:
+                    return resp.json()
+                except ValueError as e:
+                    raise EdgarError(f"SEC returned something that isn't JSON for {url}") from e
             if resp.status_code == 404:
                 raise EdgarError(f"404 Not Found: {url}")
             if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries:

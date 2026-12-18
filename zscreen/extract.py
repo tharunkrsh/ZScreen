@@ -113,7 +113,10 @@ class Extraction:
     values: dict[str, float] = field(default_factory=dict)
     sources: dict[str, str] = field(default_factory=dict)  # field -> tag or formula
     shares_outstanding: float | None = None
+    shares_date: date | None = None  # cover-page date the share count is measured at
     public_float: float | None = None
+    fiscal_year: int | None = None  # the company's own label (dei fy), else inferred
+    form: str = ""  # 10-K, 10-KT ...
     notes: list[str] = field(default_factory=list)
 
     @property
@@ -208,14 +211,35 @@ def extract_history(doc: dict[str, Any], as_of: date | None = None, years: int =
     restatements in later 10-Ks replace the originally reported figures.
     """
     as_of = as_of or date.today()
-    periods = find_periods(doc, as_of)[:years]
-    return [extract_period(doc, p, as_of) for p in reversed(periods)]
+    out: list[Extraction] = []
+    for p in find_periods(doc, as_of):
+        ex = extract_period(doc, p, as_of)
+        # A transition-period report (10-KT) covering only a few months has no
+        # full-year income figures; it would break growth and trend comparisons.
+        if ex.form.startswith("10-KT") and "sales" not in ex.values:
+            continue
+        out.append(ex)
+        if len(out) == years:
+            break
+    return list(reversed(out))
+
+
+def infer_fiscal_year(period_end: date) -> int:
+    """Fallback label: the calendar year the year ends in, except Jan-Mar year ends
+    (mostly retailers), which conventionally take the prior year's label."""
+    return period_end.year if period_end.month >= 4 else period_end.year - 1
 
 
 def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: date) -> Extraction:
     ex = Extraction(cik=int(doc.get("cik", 0)), name=doc.get("entityName", ""))
     ex.period_end, ex.accession, ex.filed = period
     pe = ex.period_end
+    own = [f for f in _facts(doc, "us-gaap", "Assets", "USD")
+           if f.get("accn") == ex.accession and f.get("end") == pe.isoformat()]
+    ex.form = own[0].get("form", "") if own else ""
+    fy = own[0].get("fy") if own else None
+    ex.fiscal_year = int(fy) if isinstance(fy, int) or (isinstance(fy, str) and fy.isdigit()) \
+        else infer_fiscal_year(pe)
 
     def first(tags: list[str], duration: bool) -> tuple[float, str] | None:
         for tag in tags:
@@ -282,22 +306,37 @@ def _debt(ex: Extraction, first) -> None:
     cur_total = first(DEBT_CURRENT_TOTAL_TAGS, duration=False)
     cur_ltd = first(CURRENT_LTD_TAGS, duration=False)
     short = first(SHORT_BORROWING_TAGS, duration=False)
+    noncur = first(NONCURRENT_DEBT_TAGS, duration=False)
+    total_ltd = first(TOTAL_LTD_TAGS, duration=False)
+
     if cur_total:
         cur, cur_src = cur_total
     elif cur_ltd or short:
         parts = [p for p in (cur_ltd, short) if p]
         cur, cur_src = sum(p[0] for p in parts), " + ".join(p[1] for p in parts)
+    elif noncur and total_ltd and total_ltd[0] > noncur[0]:
+        # Current portion only implied: LongTermDebt includes it, the non-current tag doesn't.
+        cur, cur_src = total_ltd[0] - noncur[0], f"{total_ltd[1]} - {noncur[1]}"
     else:
         cur, cur_src = None, ""
 
-    noncur = first(NONCURRENT_DEBT_TAGS, duration=False)
-    total_ltd = first(TOTAL_LTD_TAGS, duration=False)
     if noncur:
         total = noncur[0] + (cur or 0.0)
         total_src = noncur[1] + (f" + ({cur_src})" if cur is not None else "")
     elif total_ltd:
-        total = total_ltd[0] + (short[0] if short else 0.0)
-        total_src = total_ltd[1] + (f" + {short[1]}" if short else "")
+        # LongTermDebt already includes the current portion of long-term debt;
+        # add only short-term borrowings on top.
+        if short:
+            extra, extra_src = short
+        elif cur_total and cur_ltd:
+            extra, extra_src = cur_total[0] - cur_ltd[0], f"({cur_total[1]} - {cur_ltd[1]})"
+        else:
+            extra, extra_src = 0.0, ""
+            if cur_total:
+                ex.notes.append("short-term borrowings can't be separated from DebtCurrent; "
+                                "total debt may be understated")
+        total = total_ltd[0] + max(extra, 0.0)
+        total_src = total_ltd[1] + (f" + {extra_src}" if extra_src else "")
         if cur is None and short:
             cur, cur_src = short
     elif cur is not None:
@@ -310,9 +349,11 @@ def _debt(ex: Extraction, first) -> None:
         ex.values["debt_current"], ex.sources["debt_current"] = cur, cur_src
 
 
-def _cover_value(doc: dict[str, Any], tag: str, unit: str, ex: Extraction, as_of: date) -> float | None:
+def _cover_fact(doc: dict[str, Any], tag: str, unit: str, ex: Extraction,
+                as_of: date) -> tuple[float, date] | None:
     """dei cover-page items are dated near the filing date, not the period end,
-    so match on the accession number, falling back to the nearest annual filing."""
+    so match on the accession number, falling back to the nearest annual filing.
+    Returns (value, the date the value is measured at)."""
     facts = _annual_known_by(_facts(doc, "dei", tag, unit), as_of)
     same = [f for f in facts if f.get("accn") == ex.accession]
     if same:
@@ -321,20 +362,28 @@ def _cover_value(doc: dict[str, Any], tag: str, unit: str, ex: Extraction, as_of
         if len(vals) > 1 and tag == "EntityCommonStockSharesOutstanding":
             # Multi-class companies report one count per class on the cover.
             ex.notes.append(f"{len(vals)} share classes summed; check against the 10-K cover")
-            return sum(vals)
-        return max(vals)
+            return sum(vals), _d(last_end)
+        return max(vals), _d(last_end)
     after = [f for f in facts if ex.period_end and _d(f["end"]) >= ex.period_end]
     if after:
-        return float(min(after, key=lambda f: f["end"])["val"])
+        f = min(after, key=lambda f: f["end"])
+        return float(f["val"]), _d(f["end"])
     return None
 
 
+def _cover_value(doc: dict[str, Any], tag: str, unit: str, ex: Extraction, as_of: date) -> float | None:
+    hit = _cover_fact(doc, tag, unit, ex, as_of)
+    return None if hit is None else hit[0]
+
+
 def _shares(doc: dict[str, Any], ex: Extraction, as_of: date) -> float | None:
-    v = _cover_value(doc, "EntityCommonStockSharesOutstanding", "shares", ex, as_of)
-    if v is not None:
-        return v
+    hit = _cover_fact(doc, "EntityCommonStockSharesOutstanding", "shares", ex, as_of)
+    if hit is not None:
+        ex.shares_date = hit[1]
+        return hit[0]
     v = _pick(_facts(doc, "us-gaap", "CommonStockSharesOutstanding", "shares"), ex.period_end, False, as_of)
     if v is not None:
+        ex.shares_date = ex.period_end
         ex.notes.append("shares from balance sheet (CommonStockSharesOutstanding)")
     return v
 

@@ -35,6 +35,8 @@ def trend(m: Metric, history: list[float | None]) -> str:
     A move smaller than 10% of the strong-to-weak gap counts as stable, so
     noise around a level doesn't read as a trend.
     """
+    if not history or history[-1] is None:
+        return NA  # no trend from older points when the latest year can't be measured
     pts = [v for v in history[-TREND_YEARS:] if v is not None]
     if len(pts) < 2:
         return NA

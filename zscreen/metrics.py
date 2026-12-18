@@ -100,6 +100,8 @@ def _debt_to_capital(v: Values, _p: Values | None) -> MetricValue:
     debt, eq = v.get("total_debt"), v.get("book_equity")
     if debt is None or eq is None:
         return MetricValue(None, "no debt tagged" if debt is None else "equity not tagged")
+    if debt == 0:
+        return MetricValue(0.0, "no debt")
     if debt + eq <= 0:
         return MetricValue(None, "book equity is negative and larger than debt", "weak")
     note = "book equity is negative (often buybacks)" if eq < 0 else ""
@@ -112,7 +114,7 @@ def _coverage(numerator: float | None, v: Values, what: str) -> MetricValue:
     if numerator is None:
         return MetricValue(None, f"{what} not available")
     if ie is None or ie <= 0:
-        if v.get("total_debt", 0) == 0:
+        if v.get("total_debt") == 0:
             return MetricValue(None, "no debt and no interest expense")
         return MetricValue(None, "interest expense not tagged")
     if numerator <= 0:
@@ -140,7 +142,11 @@ def _quick_ratio(v: Values, _p: Values | None) -> MetricValue:
     if cl == 0:
         return MetricValue(None, "denominator is zero")
     inv = v.get("inventory")
-    return MetricValue((ca - (inv or 0.0)) / cl, "" if inv is not None else "no inventory tagged")
+    if inv is None:
+        # Could be a company with no stock, or one using another inventory tag:
+        # show the number but don't rate it, as it may simply equal the current ratio.
+        return MetricValue(ca / cl, "no inventory tagged, so not rated", "n/a")
+    return MetricValue((ca - inv) / cl)
 
 
 def _cash_to_st_debt(v: Values, _p: Values | None) -> MetricValue:

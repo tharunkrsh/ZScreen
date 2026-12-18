@@ -6,6 +6,7 @@ build_profile: up to 10 years with credit metrics and verdicts (used by the web 
 
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -86,6 +87,20 @@ class YearScore:
     warnings: list[str] = field(default_factory=list)
 
 
+def _price(price_fn: PriceFn, ticker: str, on: date, basis: date | None) -> float | None:
+    """Close on the year end, on the split basis of the share-count date when the
+    price function supports it (a split between year end and the 10-K cover date
+    would otherwise put pre-split prices against post-split shares)."""
+    if basis is not None and basis != on:
+        try:
+            params = inspect.signature(price_fn).parameters
+        except (TypeError, ValueError):
+            params = {}
+        if "basis" in params:
+            return price_fn(ticker, on, basis=basis)
+    return price_fn(ticker, on)
+
+
 def score_extraction(ex: Extraction, sic: int | None, ticker: str, price_fn: PriceFn) -> YearScore:
     """Checks, market value and Altman score for one fiscal year's extraction."""
     ys = YearScore()
@@ -104,7 +119,7 @@ def score_extraction(ex: Extraction, sic: int | None, ticker: str, price_fn: Pri
         return ys
 
     if ex.shares_outstanding:
-        ys.price = price_fn(ticker, ex.period_end)
+        ys.price = _price(price_fn, ticker, ex.period_end, ex.shares_date)
         if ys.price is not None:
             ys.market_equity = ex.shares_outstanding * ys.price
             ys.market_equity_source = "shares x close on period end"
@@ -261,7 +276,7 @@ def build_profile(
             metric_hist[k].append(v)
         profile["years"].append({
             "period_end": ex.period_end.isoformat(),
-            "fiscal_year": ex.period_end.year if ex.period_end.month > 6 else ex.period_end.year - 1,
+            "fiscal_year": ex.fiscal_year,
             "filed": ex.filed.isoformat() if ex.filed else None,
             "accession": ex.accession,
             "filing_url": None if demo else filing_url(cik, ex.accession),
