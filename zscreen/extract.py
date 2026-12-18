@@ -281,6 +281,8 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
         hit = first(tags, duration=True)
         if hit:
             ex.values[name], ex.sources[name] = hit
+    if "interest_expense" in ex.values:
+        ex.values["interest_expense"] = abs(ex.values["interest_expense"])  # a cost, whatever sign was filed (Disney)
     if "interest_expense" not in ex.values:
         hit = first(INTEREST_PAID_TAGS, duration=True)
         if hit:
@@ -356,6 +358,9 @@ def _debt(ex: Extraction, first) -> None:
         # Short-term debt the company can refinance is moved into long-term debt on the balance
         # sheet, but DebtCurrent is tagged before the move (Chevron, 2025).
         cur_total = (cur_total[0] - refinanced[0], f"{cur_total[1]} - {refinanced[1]}")
+    if cur_ltd and short and abs(cur_ltd[0] - short[0]) <= 0.005 * max(abs(cur_ltd[0]), 1.0):
+        # One balance-sheet line tagged twice (IBM's "short-term debt"): count it once.
+        short = None
     if cur_total:
         cur, cur_src = cur_total
     elif cur_ltd or short:
@@ -380,10 +385,16 @@ def _debt(ex: Extraction, first) -> None:
     elif total_ltd:
         # LongTermDebt already includes the current portion of long-term debt;
         # add only short-term borrowings on top.
+        carrying = first(["DebtInstrumentCarryingAmount"], duration=False)
         if short:
             extra, extra_src = short
         elif cur_total and cur_ltd:
             extra, extra_src = cur_total[0] - cur_ltd[0], f"({cur_total[1]} - {cur_ltd[1]})"
+        elif cur_total and carrying and \
+                abs(total_ltd[0] + cur_total[0] - carrying[0]) < abs(total_ltd[0] - carrying[0]):
+            # LongTermDebt should include the current part, but here it doesn't: the tagged total
+            # of debt instruments is much closer with DebtCurrent added (Tesla, 2025).
+            extra, extra_src = cur_total[0], f"{cur_total[1]} (LongTermDebt excludes it; checked against {carrying[1]})"
         else:
             extra, extra_src = 0.0, ""
             if cur_total:
@@ -410,8 +421,9 @@ def _debt(ex: Extraction, first) -> None:
             return
         ex.notes.append("only short-term debt is tagged; check the balance sheet for long-term borrowings")
     else:
-        ex.notes.append("total debt isn't tagged as a single figure (often because debt is reported only "
-                        "by business segment, such as a finance arm), so debt ratios can't be worked out")
+        ex.notes.append("total debt isn't tagged as a single figure, so debt ratios can't be worked out. "
+                        "Companies with no borrowings often tag none; others report debt only by business "
+                        "segment (such as a finance arm) or under their own tags. Check the balance sheet")
         return
     ex.values["total_debt"], ex.sources["total_debt"] = total, total_src
     if cur is not None:

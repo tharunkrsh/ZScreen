@@ -55,7 +55,7 @@ def test_ford_segment_only_debt_is_missing_not_zero():
     ex = extract(_b().doc, AS_OF)
     assert "total_debt" not in ex.values
     note = next(n for n in ex.notes if "total debt" in n)
-    assert "segment" in note and "no borrowings" not in note
+    assert "segment" in note and "may have no borrowings" not in note
 
 
 def test_boeing_interest_and_debt_expense():
@@ -150,3 +150,24 @@ def test_utility_total_operating_revenue():
     # Duke: the statement total is tagged RegulatedAndUnregulatedOperatingRevenue; contract revenue is smaller.
     b = _dur(_b(), RegulatedAndUnregulatedOperatingRevenue=32_237, RevenueFromContractWithCustomerIncludingAssessedTax=31_741)
     assert extract(b.doc, AS_OF).values["sales"] == 32_237
+
+
+def test_ibm_one_line_tagged_twice_counted_once():
+    b = _b(LongTermDebtNoncurrent=54_836, LongTermDebtAndCapitalLeaseObligationsCurrent=6_424, ShortTermBorrowings=6_424)
+    assert extract(b.doc, AS_OF).values["total_debt"] == 61_260
+
+
+def test_tesla_long_term_debt_tag_without_current_part():
+    b = _b(LongTermDebt=6_584, DebtCurrent=1_569, DebtInstrumentCarryingAmount=8_177)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["total_debt"] == 8_153 and "excludes it" in ex.sources["total_debt"]
+
+
+def test_long_term_debt_with_current_part_left_alone():
+    b = _b(LongTermDebt=8_100, DebtCurrent=1_500, DebtInstrumentCarryingAmount=8_177)
+    assert extract(b.doc, AS_OF).values["total_debt"] == 8_100
+
+
+def test_disney_negative_interest_expense_taken_as_a_cost():
+    b = _dur(_b(), InterestExpense=-1_906)
+    assert extract(b.doc, AS_OF).values["interest_expense"] == 1_906

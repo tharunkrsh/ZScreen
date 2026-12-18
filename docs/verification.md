@@ -5,8 +5,8 @@ sec.gov: revenue, operating income, total assets, total debt, cash, interest exp
 cash flow. The risk profile and ratings are read for sense. Both market-value paths are checked:
 the Yahoo price (local app) and the 10-K public float (public site).
 
-Status: **first 30 checked (18 Dec 2026).** 28 pass (6 after fixes), 2 known issues listed in
-[KNOWN_ISSUES.md](../KNOWN_ISSUES.md). Run the checker with `python scripts/verify_filings.py TICKER ...`.
+Status: **all 100 checked (18 Dec 2026).** 96 pass (16 after fixes) and 4 are known issues listed in
+[KNOWN_ISSUES.md](../KNOWN_ISSUES.md) (Ford, Paccar, Deere, Realty Income); the limit was 10. Run the checker with `python scripts/verify_filings.py TICKER ...`.
 
 Figures compared for each company: revenue, operating income (EBIT), total assets, cash,
 operating cash flow, interest expense, total debt, current assets and liabilities, total
@@ -61,4 +61,31 @@ shows them (market value from 10-K public float).
 
 ## Next 70
 
-Chosen after the first 30, weighted toward the sectors and tagging patterns that caused problems.
+Weighted toward the patterns the first 30 exposed: manufacturers with finance arms, REITs,
+utilities, airlines and cruise lines, retailers, telecoms, plus foreign filers, an insurer and a
+business development company to test the "not covered" and "not rated" pages.
+
+| Group | Companies | Result |
+|---|---|---|
+| Pass | HOG, CMCSA, LUV, JBLU, RCL, NCLH, TGT, COST, HD, LOW, BBY, GAP, DLTR, MGM, WBD, OXY, SLB, UNH, CVS, CI, ABBV, BMY, MRK, LLY, CZR, EQIX, SPG, PLD, VICI, META, ORCL, CSCO, DELL, HPQ, PEP, PM, MO, KHC, GIS, CL, GE, HON, MMM, LMT, RTX, UPS, FDX, DOW, URI, HTZ | Every figure matched, or the difference is explained (interest only in the notes; EBIT worked out where there is no operating-income line; REITs and Hertz have no Altman score because their balance sheets aren't split into current and non-current) |
+| Pass after fix | CVX, DUK, NEE, SO, COP, IBM, TSLA, DIS, AMZN, TMUS, UAL, AMT, DG | See fixes below. Amazon, T-Mobile, American Tower and Dollar General were already right; the checker's word list or a duplicated breakdown hid the match. United and Tesla differ only by finance leases (excluded by design) |
+| Not covered | TM, TSM, BABA | Foreign filers (20-F): searchable, open to "not covered yet" |
+| Not rated | AIG, ARCC | Insurer and business development company: financial companies, no overall view |
+| Known issue | DE, PCAR | Debt under company-specific or segment-only tags: debt ratios n/a with the reason (see KNOWN_ISSUES.md) |
+
+### Fixes these checks led to
+- Utilities' total revenue is read from their regulated-and-unregulated revenue tag (Duke, NextEra).
+- Short-term debt moved into long-term debt because it will be refinanced is not counted twice (Chevron, $9.9bn).
+- One balance-sheet line tagged twice is counted once (IBM, $6.4bn).
+- A long-term debt tag that leaves out the current part is detected against the tagged total of debt instruments (Tesla).
+- Negative interest expense is read as a cost (Disney).
+- Debt pieced together from partial tags is dropped, with the reason, when interest implies a rate above 12% (Deere: $20.6bn found against $61.2bn on the balance sheet).
+
+## Full build on real data (18 Dec 2026)
+
+`zscreen build-site` on SEC's bulk files: 7,941 companies processed in about 4 minutes on 8
+cores, 0 errors. 8,056 pages (5,020 US companies with full pages, 1,235 foreign filers marked not
+covered, extra tickers for share classes), 8,085 files in all (Cloudflare's free limit is
+20,000), 224 MB. Of the 4,019 non-financial companies, 2,399 have a risk profile; 1,614 have no
+tagged debt figure, mostly small companies with no borrowings, and show the strong / adequate /
+weak view instead. 1,001 financial companies are not rated.
