@@ -1,0 +1,257 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  ZScreen palette: cool "ledger" paper, slate ink, petrol accent.
+  Ratings: strong green, adequate amber, weak red, n/a grey.
+*/
+:root {
+  --paper: #f3f4f1;
+  --surface: #ffffff;
+  --surface-2: #f8f9f7;
+  --ink: #18212c;
+  --ink-2: #4d5866;
+  --ink-3: #737d89;
+  --rule: #dcdfe1;
+  --rule-strong: #c3c8cc;
+  --accent: #1d5566;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2eef1;
+
+  --strong: #1b7349;
+  --strong-soft: #e3f2e9;
+  --strong-band: #cfe8da;
+  --adequate: #915c0c;
+  --adequate-soft: #fbf0da;
+  --adequate-band: #f3e0b6;
+  --weak: #b02e26;
+  --weak-soft: #fbe6e3;
+  --weak-band: #f2cdc8;
+  --na: #636c76;
+  --na-soft: #eceef0;
+
+  --shadow: 0 1px 0 rgb(24 33 44 / 0.04), 0 1px 3px rgb(24 33 44 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #11161b;
+  --surface: #182028;
+  --surface-2: #1d262f;
+  --ink: #e5e9ed;
+  --ink-2: #a7b1bc;
+  --ink-3: #808b97;
+  --rule: #2a343e;
+  --rule-strong: #3a4652;
+  --accent: #7cc0d0;
+  --accent-ink: #0e1a1f;
+  --accent-soft: #1b3640;
+
+  --strong: #5cc58f;
+  --strong-soft: #173126;
+  --strong-band: #1d4a35;
+  --adequate: #e6ae52;
+  --adequate-soft: #352a15;
+  --adequate-band: #54401a;
+  --weak: #f27d72;
+  --weak-soft: #3a1d1b;
+  --weak-band: #5a2723;
+  --na: #9aa3ad;
+  --na-soft: #242d36;
+
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-strong: var(--strong);
+  --color-strong-soft: var(--strong-soft);
+  --color-strong-band: var(--strong-band);
+  --color-adequate: var(--adequate);
+  --color-adequate-soft: var(--adequate-soft);
+  --color-adequate-band: var(--adequate-band);
+  --color-weak: var(--weak);
+  --color-weak-soft: var(--weak-soft);
+  --color-weak-band: var(--weak-band);
+  --color-na: var(--na);
+  --color-na-soft: var(--na-soft);
+  --shadow-panel: var(--shadow);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100vh;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+@layer components {
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--na-soft) 0%, var(--surface-2) 50%, var(--na-soft) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 7px;
+    padding: 0.45rem 0.85rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .btn:hover {
+    background: var(--surface-2);
+    border-color: var(--ink-3);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+    border-color: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  }
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Print: a clean, light, 1–3 page summary ---------- */
+@media print {
+  :root,
+  .dark {
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --ink: #111820;
+    --ink-2: #39434e;
+    --ink-3: #5d6772;
+    --rule: #cfd3d6;
+    --rule-strong: #aab1b7;
+    --accent: #1d5566;
+    --accent-soft: #e2eef1;
+    --strong: #1b7349;
+    --strong-soft: #e3f2e9;
+    --strong-band: #cfe8da;
+    --adequate: #8a5708;
+    --adequate-soft: #fbf0da;
+    --adequate-band: #f3e0b6;
+    --weak: #a92a22;
+    --weak-soft: #fbe6e3;
+    --weak-band: #f2cdc8;
+    --na: #5d6670;
+    --na-soft: #eceef0;
+    --shadow: none;
+    color-scheme: light;
+  }
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  html,
+  body {
+    font-size: 9.5pt;
+    background: #fff !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .panel {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+}

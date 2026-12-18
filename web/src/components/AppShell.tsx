@@ -1,0 +1,73 @@
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { useHealth } from '../lib/health';
+import { SearchBox } from './SearchBox';
+import { ThemeToggle } from './ThemeToggle';
+
+function Wordmark() {
+  return (
+    <Link to="/" className="flex shrink-0 items-center gap-2 rounded-md text-ink" aria-label="ZScreen home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="var(--accent)" />
+        <path d="M9 10h14l-14 12h14" fill="none" stroke="var(--accent-ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="hidden font-serif text-xl font-semibold tracking-tight min-[480px]:inline">ZScreen</span>
+    </Link>
+  );
+}
+
+export function AppShell() {
+  const health = useHealth();
+  const { pathname } = useLocation();
+  const onHome = pathname === '/';
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-lg"
+      >
+        Skip to content
+      </a>
+      {health?.mode === 'demo' && (
+        <div className="no-print border-b border-adequate/30 bg-adequate-soft text-center text-[0.8125rem] text-ink">
+          <p className="mx-auto max-w-6xl px-4 py-1.5">
+            <span className="font-semibold">Demo data: fictional companies.</span>{' '}
+            <span className="text-ink-2">Figures are generated to illustrate credit stories, not taken from real filings.</span>
+          </p>
+        </div>
+      )}
+      {health?.mode === 'live' && health.offline && (
+        <div className="no-print border-b border-rule bg-na-soft text-center text-[0.8125rem] text-ink-2">
+          <p className="mx-auto max-w-6xl px-4 py-1.5">Offline: showing companies saved on this computer only.</p>
+        </div>
+      )}
+      <header className="no-print border-b border-rule bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
+        <nav aria-label="Main" className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
+          <Wordmark />
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+            {!onHome && (
+              <div className="w-full max-w-xs">
+                <SearchBox size="sm" />
+              </div>
+            )}
+            <ThemeToggle />
+          </div>
+        </nav>
+      </header>
+
+      <main id="main" className="flex-1">
+        <Outlet />
+      </main>
+
+      <footer className="mt-16 border-t border-rule">
+        <div className="mx-auto max-w-6xl px-4 py-6 text-[0.8125rem] leading-relaxed text-ink-3 sm:px-6">
+          <p className="max-w-3xl">
+            Ratings use generic rules of thumb, not rating-agency criteria. Altman Z is a distress signal, not a probability of default.
+            Figures come from company 10-K filings via SEC EDGAR XBRL data; check anything you rely on against the filing.
+          </p>
+          {health?.version && <p className="no-print mt-2">ZScreen {health.version}</p>}
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -101,7 +101,7 @@ SPECS: list[Spec] = [
          "Consumer Discretionary", "Distressed parts supplier: shrinking, loss-making, over-borrowed.",
          sales0=6.5e9, growth=(-0.01, -0.14), ebit_margin=(0.065, -0.045), asset_turnover=(1.15, 1.05),
          equity_pct=(0.28, 0.03), re_pct=(0.18, -0.22), debt_pct_sales=(0.30, 0.68),
-         cash_pct_assets=(0.06, 0.02), ps_ratio=(0.55, 0.05), da_pct=0.045, capex_pct=0.035,
+         cash_pct_assets=(0.06, 0.02), ps_ratio=(0.55, 0.05), da_pct=0.038, capex_pct=0.035,
          inv_pct=0.11, st_debt_share=0.28, rate=(0.055, 0.105), wc_drag=(0.0, 0.015), shares=90e6),
     Spec("ZPIN", "Pinecrest Brands Inc", 9900006, 2080, "Beverages",
          "Consumer Staples", "Highly profitable brand owner whose buybacks pushed book equity negative.",

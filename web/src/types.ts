@@ -1,0 +1,245 @@
+// Types for the ZScreen API. Shapes follow the frozen samples in src/fixtures.
+
+export type Rating = 'strong' | 'adequate' | 'weak' | 'n/a';
+export type Trend = 'improving' | 'stable' | 'deteriorating' | 'n/a';
+export type Zone = 'Safe' | 'Grey' | 'Distress';
+export type AltmanModel = 'Z' | "Z''";
+export type MetricUnit = 'x' | '%';
+
+export const METRIC_GROUPS = ['Leverage', 'Coverage', 'Liquidity', 'Profitability', 'Cash flow'] as const;
+export type MetricGroup = (typeof METRIC_GROUPS)[number];
+
+export type MetricKey =
+  | 'debt_to_ebitda'
+  | 'net_debt_to_ebitda'
+  | 'debt_to_capital'
+  | 'ebitda_interest'
+  | 'ebit_interest'
+  | 'current_ratio'
+  | 'quick_ratio'
+  | 'cash_to_st_debt'
+  | 'ebitda_margin'
+  | 'operating_margin'
+  | 'roa'
+  | 'revenue_growth'
+  | 'fcf_to_debt'
+  | 'fcf_margin';
+
+/** Financial statement fields. Derived ones (ebitda, fcf, net_debt) have no XBRL source. */
+export type FieldKey =
+  | 'sales'
+  | 'gross_profit'
+  | 'ebit'
+  | 'ebitda'
+  | 'd_and_a'
+  | 'net_income'
+  | 'interest_expense'
+  | 'operating_cash_flow'
+  | 'capex'
+  | 'fcf'
+  | 'total_assets'
+  | 'total_liabilities'
+  | 'book_equity'
+  | 'retained_earnings'
+  | 'current_assets'
+  | 'current_liabilities'
+  | 'cash'
+  | 'short_term_investments'
+  | 'receivables'
+  | 'inventory'
+  | 'total_debt'
+  | 'debt_current'
+  | 'net_debt';
+
+/** Values present for a year. Missing fields are simply absent. */
+export type FieldValues = Partial<Record<FieldKey, number>>;
+/** XBRL tag (or tag formula such as "A + (B)") for each field that came from the filing. */
+export type FieldSources = Partial<Record<FieldKey, string>>;
+
+export type AltmanTerm = 'x1' | 'x2' | 'x3' | 'x4' | 'x5';
+
+export interface AltmanRatios {
+  x1: number | null;
+  x2: number | null;
+  x3: number | null;
+  x4_market: number | null;
+  x4_book: number | null;
+  x5: number | null;
+}
+
+/** Altman scores for one fiscal year. Z needs a market value, so it may be missing. */
+export interface AltmanScores {
+  z: number | null;
+  z_zone: Zone | null;
+  z2: number | null;
+  z2_zone: Zone | null;
+  primary_model: AltmanModel;
+  primary_score: number;
+  primary_zone: Zone;
+  ratios: AltmanRatios;
+  /** Weighted contribution of each ratio to each model's score. Z'' has no x5. */
+  contributions: Partial<Record<AltmanModel, Partial<Record<AltmanTerm, number>>>>;
+}
+
+/** Latest-year Altman plus explanation. */
+export interface AltmanLatest extends AltmanScores {
+  reading: string;
+  /** [distress_below, safe_above] for each model. */
+  cutoffs: Record<AltmanModel, [number, number]>;
+  market_equity_source: string;
+  why_model: string;
+}
+
+export type MetricValues = Record<MetricKey, number | null>;
+
+export interface YearRecord {
+  period_end: string;
+  fiscal_year: number;
+  filed: string;
+  accession: string;
+  filing_url: string | null;
+  values: FieldValues;
+  sources: FieldSources;
+  shares_outstanding: number | null;
+  price: number | null;
+  market_equity: number | null;
+  market_equity_source: string;
+  altman: AltmanScores | null;
+  /** "scored" or "excluded" in the samples. */
+  altman_status: string;
+  altman_reason: string;
+  metrics: MetricValues;
+  warnings: string[];
+}
+
+export interface HistoryPoint {
+  period_end: string;
+  value: number | null;
+}
+
+export interface Metric {
+  key: MetricKey;
+  label: string;
+  group: MetricGroup;
+  unit: MetricUnit;
+  value: number | null;
+  display: string;
+  note: string;
+  rating: Rating;
+  trend: Trend;
+  reading: string;
+  formula: string;
+  higher_is_better: boolean;
+  thresholds: { strong: number; weak: number };
+  inputs: Partial<Record<FieldKey, number | null>>;
+  sources: FieldSources;
+  /** Oldest first. */
+  history: HistoryPoint[];
+}
+
+export interface Snapshot {
+  overall: Rating;
+  headline: string;
+  key_points: string[];
+  /** Groups with no rateable metric may be absent. */
+  group_ratings: Partial<Record<MetricGroup, Rating>>;
+  counts: Record<Rating, number>;
+  method: string;
+}
+
+export interface FilingRef {
+  period_end: string;
+  filed: string;
+  accession: string;
+  filing_url: string | null;
+}
+
+export interface CompanyProfile {
+  ticker: string;
+  cik: number;
+  name: string;
+  sic: number | null;
+  sic_description: string;
+  sector: string;
+  exchange: string;
+  as_of: string;
+  demo: boolean;
+  financial_company: boolean;
+  caveat: string | null;
+  /** Oldest first. */
+  years: YearRecord[];
+  metrics: Metric[];
+  altman: AltmanLatest | null;
+  snapshot: Snapshot;
+  warnings: string[];
+  status: string;
+  reason: string;
+  latest: FilingRef;
+}
+
+// ---- Other endpoints ----
+
+export interface Health {
+  mode: 'demo' | 'live';
+  offline: boolean;
+  ai: { available: boolean; model: string | null };
+  user_agent_set: boolean;
+  version: string;
+}
+
+export interface SearchResult {
+  ticker: string;
+  name: string;
+  cik: number;
+  demo: boolean;
+}
+
+export interface SearchResponse {
+  results: SearchResult[];
+}
+
+export interface FeaturedCompany {
+  ticker: string;
+  name: string;
+  cik: number;
+  sector: string;
+  story: string;
+}
+
+export interface FeaturedResponse {
+  companies: FeaturedCompany[];
+}
+
+export interface CommentaryRequest {
+  as_of?: string;
+  refresh?: boolean;
+}
+
+export interface Commentary {
+  source: 'claude' | 'rules';
+  model: string | null;
+  generated_at: string;
+  cached: boolean;
+  summary: string;
+  strengths: string[];
+  risks: string[];
+  trend: string;
+  questions: string[];
+  notice: string | null;
+  error: string | null;
+  /** Short reminder shown under the draft, e.g. "Drafted from the filing figures above. Review before use." */
+  review_note: string;
+  /** Figures quoted in the draft checked against the filing data. Null for rule-based notes. */
+  figure_check: FigureCheck | null;
+}
+
+export interface FigureCheck {
+  checked: number;
+  unmatched: string[];
+}
+
+export type ApiErrorCode = 'not_found' | 'offline_not_cached' | 'user_agent_missing' | 'edgar_error' | (string & {});
+
+export interface ApiErrorBody {
+  detail: { code: ApiErrorCode; message: string } | string;
+}

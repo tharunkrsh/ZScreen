@@ -1,0 +1,110 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { formatDate } from '../lib/format';
+import type { CompanyProfile } from '../types';
+import { IconExternal, IconPrint } from './Icons';
+
+interface Props {
+  profile: CompanyProfile;
+  /** The as_of query parameter, if the user set one. */
+  asOfParam: string | null;
+  onAsOfChange: (date: string | null) => void;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function Fact({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <dt className="text-xs text-ink-3">{label}</dt>
+      <dd className="num mt-0.5 text-sm text-ink">{children}</dd>
+    </div>
+  );
+}
+
+export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
+  const latestYear = profile.years[profile.years.length - 1];
+  const [draft, setDraft] = useState(asOfParam ?? profile.as_of ?? '');
+
+  useEffect(() => {
+    setDraft(asOfParam ?? profile.as_of ?? '');
+  }, [asOfParam, profile.as_of]);
+
+  const industry = profile.sic_description
+    ? `${profile.sic_description}${profile.sic ? ` (SIC ${profile.sic})` : ''}`
+    : profile.sic
+      ? `SIC ${profile.sic}`
+      : '—';
+
+  return (
+    <header className="pb-6 pt-8">
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.5rem]">
+            {profile.name}
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-2">
+            <span className="num rounded-md bg-ink px-2 py-0.5 text-sm font-semibold tracking-wide text-paper">{profile.ticker}</span>
+            <span className="text-sm">{profile.exchange}</span>
+            <span className="num text-sm text-ink-3">CIK {profile.cik}</span>
+          </p>
+        </div>
+
+        <div className="no-print flex flex-wrap items-end gap-3">
+          <div>
+            <label htmlFor="as-of" className="block text-xs text-ink-3">
+              Data as of
+            </label>
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                id="as-of"
+                type="date"
+                value={draft}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setDraft(v);
+                  if (v === '') onAsOfChange(null);
+                  else if (ISO_DATE.test(v) && v !== (asOfParam ?? profile.as_of)) onAsOfChange(v);
+                }}
+                aria-describedby="as-of-help"
+                className="num h-9 rounded-md border border-rule-strong bg-surface px-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+              {asOfParam && (
+                <button type="button" className="text-sm text-accent hover:underline" onClick={() => onAsOfChange(null)}>
+                  Use latest
+                </button>
+              )}
+            </div>
+            <p id="as-of-help" className="sr-only">
+              Shows the filings that were available on this date.
+            </p>
+          </div>
+          <button type="button" className="btn h-9" onClick={() => window.print()}>
+            <IconPrint width={16} height={16} />
+            Print
+          </button>
+        </div>
+      </div>
+
+      <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-3 border-t border-rule pt-4 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-5">
+        <Fact label="Industry">{industry}</Fact>
+        <Fact label="Sector">{profile.sector || '—'}</Fact>
+        <Fact label="Latest fiscal year">
+          {latestYear ? `FY${latestYear.fiscal_year}, ended ${formatDate(profile.latest.period_end)}` : '—'}
+        </Fact>
+        <Fact label="10-K filed">
+          {profile.latest.filing_url ? (
+            <a href={profile.latest.filing_url} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1">
+              {formatDate(profile.latest.filed)}
+              <IconExternal width={13} height={13} />
+              <span className="sr-only">(opens the 10-K on SEC EDGAR)</span>
+            </a>
+          ) : (
+            formatDate(profile.latest.filed)
+          )}
+        </Fact>
+        <Fact label="Data as of" className="hidden print:block">{formatDate(profile.as_of)}</Fact>
+      </dl>
+    </header>
+  );
+}
