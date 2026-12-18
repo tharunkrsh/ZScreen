@@ -1,4 +1,8 @@
-"""Score one company end to end: facts -> checks -> market value -> Altman."""
+"""Score one company end to end: facts -> checks -> market value -> Altman.
+
+score_company: the latest year, as one flat row (used by `zscreen run`).
+build_profile: up to 10 years with credit metrics and verdicts (used by the web app).
+"""
 
 from __future__ import annotations
 
@@ -6,11 +10,20 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from . import altman
+from . import altman, metrics, verdicts
 from .checks import is_hard_fail, run_checks
 from .edgar import EdgarClient, EdgarError
-from .extract import Extraction, extract
+from .extract import Extraction, extract, extract_history
 from .prices import PriceFn
+
+FINANCIAL_SIC = range(6000, 6800)  # finance, insurance and real estate
+FINANCIAL_SECTORS = {"Financials", "Real Estate"}
+FINANCIAL_CAVEAT = (
+    "This looks like a bank, insurer, REIT or other financial company. Altman Z and the "
+    "leverage and liquidity ratios here are built for operating companies: deposits, policy "
+    "reserves and funding debt make them read as distress when they aren't. Use the figures "
+    "for reference only."
+)
 
 
 @dataclass
@@ -62,6 +75,65 @@ class Result:
         return r
 
 
+@dataclass
+class YearScore:
+    status: str = "excluded"
+    reason: str = ""
+    score: altman.Score | None = None
+    price: float | None = None
+    market_equity: float | None = None
+    market_equity_source: str = ""
+    warnings: list[str] = field(default_factory=list)
+
+
+def score_extraction(ex: Extraction, sic: int | None, ticker: str, price_fn: PriceFn) -> YearScore:
+    """Checks, market value and Altman score for one fiscal year's extraction."""
+    ys = YearScore()
+    if ex.period_end is None:
+        ys.reason = "; ".join(ex.notes)
+        return ys
+    if ex.missing:
+        ys.reason = "missing " + ", ".join(ex.missing)
+        return ys
+
+    fails = run_checks(ex)
+    hard = [f for f in fails if is_hard_fail(f)]
+    ys.warnings.extend(f for f in fails if not is_hard_fail(f))
+    if hard:
+        ys.reason = "failed checks: " + "; ".join(hard)
+        return ys
+
+    if ex.shares_outstanding:
+        ys.price = price_fn(ticker, ex.period_end)
+        if ys.price is not None:
+            ys.market_equity = ex.shares_outstanding * ys.price
+            ys.market_equity_source = "shares x close on period end"
+    if ys.market_equity is None and ex.public_float:
+        ys.market_equity = ex.public_float
+        ys.market_equity_source = "public float (10-K cover; excludes affiliates, mid-year date)"
+        ys.warnings.append("market value from public float")
+
+    v = ex.values
+    fin = altman.Financials(
+        current_assets=v["current_assets"],
+        current_liabilities=v["current_liabilities"],
+        total_assets=v["total_assets"],
+        total_liabilities=v["total_liabilities"],
+        retained_earnings=v["retained_earnings"],
+        ebit=v["ebit"],
+        sales=v["sales"],
+        book_equity=v["book_equity"],
+        market_equity=ys.market_equity,
+    )
+    ys.score = altman.score(fin, sic)
+    ys.status = "scored" if ys.market_equity is not None else "partial"
+    if ys.market_equity is None:
+        ys.reason = "no market value: original Z not computed"
+    if v["retained_earnings"] < 0 or v["book_equity"] < 0:
+        ys.warnings.append("negative retained earnings or book equity (often buybacks): read X2/X4 with care")
+    return ys
+
+
 def score_company(
     client: EdgarClient,
     ticker: str,
@@ -83,47 +155,194 @@ def score_company(
     res.extraction = ex
     res.name = res.name or ex.name
     res.warnings.extend(n for n in ex.notes if not n.startswith("missing "))
-    if ex.period_end is None:
-        res.reason = "; ".join(ex.notes)
-        return res
-    if ex.missing:
-        res.reason = "missing " + ", ".join(ex.missing)
-        return res
-
-    fails = run_checks(ex)
-    hard = [f for f in fails if is_hard_fail(f)]
-    res.warnings.extend(f for f in fails if not is_hard_fail(f))
-    if hard:
-        res.reason = "failed checks: " + "; ".join(hard)
-        return res
-
-    market_equity = None
-    if ex.shares_outstanding:
-        res.price = price_fn(ticker, ex.period_end)
-        if res.price is not None:
-            market_equity = ex.shares_outstanding * res.price
-            res.market_equity_source = "shares x close on period end"
-    if market_equity is None and ex.public_float:
-        market_equity = ex.public_float
-        res.market_equity_source = "public float (10-K cover; excludes affiliates, mid-year date)"
-        res.warnings.append("market value from public float")
-
-    v = ex.values
-    fin = altman.Financials(
-        current_assets=v["current_assets"],
-        current_liabilities=v["current_liabilities"],
-        total_assets=v["total_assets"],
-        total_liabilities=v["total_liabilities"],
-        retained_earnings=v["retained_earnings"],
-        ebit=v["ebit"],
-        sales=v["sales"],
-        book_equity=v["book_equity"],
-        market_equity=market_equity,
-    )
-    res.score = altman.score(fin, res.sic)
-    res.status = "scored" if market_equity is not None else "partial"
-    if market_equity is None:
-        res.reason = "no market value: original Z not computed"
-    if v["retained_earnings"] < 0 or v["book_equity"] < 0:
-        res.warnings.append("negative retained earnings or book equity (often buybacks): read X2/X4 with care")
+    ys = score_extraction(ex, res.sic, ticker, price_fn)
+    res.status, res.reason, res.score = ys.status, ys.reason, ys.score
+    res.price, res.market_equity_source = ys.price, ys.market_equity_source
+    res.warnings.extend(ys.warnings)
     return res
+
+
+# -- web profile ----------------------------------------------------------
+def _num(x: float | None) -> float | None:
+    """JSON-safe float (no NaN/inf)."""
+    if x is None:
+        return None
+    x = float(x)
+    return x if x == x and abs(x) != float("inf") else None
+
+
+def filing_url(cik: int, accession: str | None) -> str | None:
+    if not accession or "-" not in accession:
+        return None
+    return f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{accession}-index.htm"
+
+
+def _altman_dict(s: altman.Score) -> dict[str, Any]:
+    r = s.ratios
+    contrib: dict[str, dict[str, float | None]] = {
+        "Z''": {"x1": 6.56 * r.x1, "x2": 3.26 * r.x2, "x3": 6.72 * r.x3, "x4": 1.05 * r.x4_book},
+    }
+    if r.x4_market is not None:
+        contrib["Z"] = {"x1": 1.2 * r.x1, "x2": 1.4 * r.x2, "x3": 3.3 * r.x3,
+                        "x4": 0.6 * r.x4_market, "x5": 1.0 * r.x5}
+    return {
+        "z": _num(s.z),
+        "z_zone": s.z_zone.value if s.z_zone else None,
+        "z2": _num(s.z2),
+        "z2_zone": s.z2_zone.value,
+        "primary_model": s.primary_model,
+        "primary_score": _num(s.primary_score),
+        "primary_zone": s.primary_zone.value,
+        "ratios": {"x1": r.x1, "x2": r.x2, "x3": r.x3, "x4_market": _num(r.x4_market),
+                   "x4_book": r.x4_book, "x5": r.x5},
+        "contributions": {k: {kk: _num(vv) for kk, vv in d.items()} for k, d in contrib.items()},
+    }
+
+
+def build_profile(
+    client: EdgarClient,
+    ticker: str,
+    cik: int,
+    price_fn: PriceFn,
+    as_of: date | None = None,
+    name: str = "",
+    sector: str = "",
+    years: int = 10,
+    demo: bool = False,
+) -> dict[str, Any]:
+    """Everything the company page shows, as a JSON-serialisable dict.
+
+    Raises EdgarError if the filings can't be fetched.
+    """
+    as_of = as_of or date.today()
+    doc = client.company_facts(cik)
+    sic = client.sic(cik)
+    sub: dict[str, Any] = {}
+    try:
+        sub = client.submissions(cik)
+    except (EdgarError, AttributeError):
+        pass
+
+    history = extract_history(doc, as_of, years)
+    financial = (sic in FINANCIAL_SIC) if sic is not None else sector in FINANCIAL_SECTORS
+    profile: dict[str, Any] = {
+        "ticker": ticker,
+        "cik": cik,
+        "name": name or doc.get("entityName", "") or sub.get("name", ""),
+        "sic": sic,
+        "sic_description": sub.get("sicDescription", ""),
+        "sector": sector,
+        "exchange": (sub.get("exchanges") or [""])[0] or "",
+        "as_of": as_of.isoformat(),
+        "demo": demo,
+        "financial_company": financial,
+        "caveat": FINANCIAL_CAVEAT if financial else None,
+        "years": [],
+        "metrics": [],
+        "altman": None,
+        "snapshot": None,
+        "warnings": [],
+        "status": "excluded",
+        "reason": "",
+        "latest": None,
+    }
+    if not history:
+        profile["reason"] = f"no 10-K balance sheet filed on or before {as_of}"
+        return profile
+
+    year_scores: list[YearScore] = []
+    metric_hist: dict[str, list[metrics.MetricValue]] = {m.key: [] for m in metrics.METRICS}
+    prior: dict[str, float] | None = None
+    for ex in history:
+        ys = score_extraction(ex, sic, ticker, price_fn)
+        year_scores.append(ys)
+        mv = metrics.compute(ex.values, prior)
+        for k, v in mv.items():
+            metric_hist[k].append(v)
+        profile["years"].append({
+            "period_end": ex.period_end.isoformat(),
+            "fiscal_year": ex.period_end.year if ex.period_end.month > 6 else ex.period_end.year - 1,
+            "filed": ex.filed.isoformat() if ex.filed else None,
+            "accession": ex.accession,
+            "filing_url": None if demo else filing_url(cik, ex.accession),
+            "values": {k: _num(v) for k, v in {**ex.values, **metrics.derived(ex.values)}.items()},
+            "sources": dict(ex.sources),
+            "shares_outstanding": _num(ex.shares_outstanding),
+            "price": _num(ys.price),
+            "market_equity": _num(ys.market_equity),
+            "market_equity_source": ys.market_equity_source,
+            "altman": _altman_dict(ys.score) if ys.score else None,
+            "altman_status": ys.status,
+            "altman_reason": ys.reason,
+            "metrics": {k: _num(v.value) for k, v in mv.items()},
+            "warnings": [n for n in ex.notes if not n.startswith("missing ")] + ys.warnings,
+        })
+        prior = ex.values
+
+    latest_ex, latest_ys = history[-1], year_scores[-1]
+    profile["name"] = profile["name"] or latest_ex.name
+    profile["latest"] = {
+        "period_end": latest_ex.period_end.isoformat(),
+        "filed": latest_ex.filed.isoformat() if latest_ex.filed else None,
+        "accession": latest_ex.accession,
+        "filing_url": profile["years"][-1]["filing_url"],
+    }
+    profile["status"], profile["reason"] = latest_ys.status, latest_ys.reason
+    profile["warnings"] = profile["years"][-1]["warnings"]
+
+    vds: dict[str, verdicts.Verdict] = {}
+    for m in metrics.METRICS:
+        hist = metric_hist[m.key]
+        vd = verdicts.judge(m.key, hist)
+        vds[m.key] = vd
+        latest_v = hist[-1]
+        profile["metrics"].append({
+            "key": m.key,
+            "label": m.label,
+            "group": m.group,
+            "unit": m.unit,
+            "value": _num(latest_v.value),
+            "display": verdicts.fmt(m, latest_v.value),
+            "note": latest_v.note,
+            "rating": vd.rating,
+            "trend": vd.trend,
+            "reading": vd.reading,
+            "formula": m.formula,
+            "higher_is_better": m.higher_is_better,
+            "thresholds": {"strong": m.strong, "weak": m.weak},
+            "inputs": {f: _num(latest_ex.values.get(f)) for f in m.inputs},
+            "sources": {f: latest_ex.sources[f] for f in m.inputs if f in latest_ex.sources},
+            "history": [{"period_end": y["period_end"], "value": _num(h.value)}
+                        for y, h in zip(profile["years"], hist)],
+        })
+
+    zone = latest_ys.score.primary_zone if latest_ys.score else None
+    if latest_ys.score:
+        s = latest_ys.score
+        model = s.primary_model
+        hist_scores: list[float | None] = []
+        for y in profile["years"]:
+            a = y["altman"]
+            hist_scores.append(None if a is None else (a["z"] if model == "Z" else a["z2"]))
+        profile["altman"] = {
+            **_altman_dict(s),
+            "reading": verdicts.altman_reading(model, s.primary_score, s.primary_zone, hist_scores),
+            "cutoffs": {"Z": list(altman.Z_CUTOFFS), "Z''": list(altman.Z2_CUTOFFS)},
+            "market_equity_source": latest_ys.market_equity_source,
+            "why_model": ("Manufacturer (SIC 2000-3999) with a market value: original Z."
+                          if model == "Z" else
+                          "Non-manufacturer, or no market value: Z'' (no sales/assets term, book equity)."),
+        }
+    snap = verdicts.snapshot(vds, zone)
+    if financial:
+        snap.overall = verdicts.NA
+        snap.headline = "Not rated: operating-company credit ratios don't apply to financial companies."
+    profile["snapshot"] = {
+        "overall": snap.overall,
+        "headline": snap.headline,
+        "key_points": snap.key_points,
+        "group_ratings": snap.group_ratings,
+        "counts": snap.counts,
+        "method": snap.method,
+    }
+    return profile

@@ -53,6 +53,44 @@ PRETAX_TAGS = [
 ]
 INTEREST_TAGS = ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt"]
 
+# Optional credit-analysis fields. Missing ones never block the Altman score;
+# the metrics that need them are shown as n/a with the reason.
+OPTIONAL_INSTANT_TAGS: dict[str, list[str]] = {
+    "cash": [
+        "CashAndCashEquivalentsAtCarryingValue",
+        "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "Cash",
+    ],
+    "short_term_investments": [
+        "ShortTermInvestments",
+        "MarketableSecuritiesCurrent",
+        "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    ],
+    "receivables": ["AccountsReceivableNetCurrent", "ReceivablesNetCurrent"],
+    "inventory": ["InventoryNet"],
+}
+OPTIONAL_DURATION_TAGS: dict[str, list[str]] = {
+    "interest_expense": INTEREST_TAGS,
+    "d_and_a": [
+        "DepreciationDepletionAndAmortization",
+        "DepreciationAndAmortization",
+        "DepreciationAmortizationAndAccretionNet",
+    ],
+    "net_income": ["NetIncomeLoss", "ProfitLoss"],
+    "operating_cash_flow": [
+        "NetCashProvidedByUsedInOperatingActivities",
+        "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    ],
+    "capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"],
+    "gross_profit": ["GrossProfit"],
+}
+# Debt is assembled from parts; see _debt().
+DEBT_CURRENT_TOTAL_TAGS = ["DebtCurrent"]
+CURRENT_LTD_TAGS = ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"]
+SHORT_BORROWING_TAGS = ["ShortTermBorrowings", "CommercialPaper"]
+NONCURRENT_DEBT_TAGS = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
+TOTAL_LTD_TAGS = ["LongTermDebt"]  # includes the current portion
+
 REQUIRED = [
     "current_assets",
     "current_liabilities",
@@ -117,13 +155,31 @@ def _pick(facts: list[dict[str, Any]], period_end: date, duration: bool, as_of: 
     return float(max(hits, key=lambda f: f["filed"])["val"])
 
 
-def find_period(doc: dict[str, Any], as_of: date) -> tuple[date, str, date] | None:
-    """Fiscal year end of the latest 10-K filed on or before as_of.
+def find_periods(doc: dict[str, Any], as_of: date) -> list[tuple[date, str, date]]:
+    """Every fiscal year end with its own 10-K filed on or before as_of, newest first.
 
-    Returns (period_end, accession, filed). Uses Assets because every balance
-    sheet has it; within one filing, the latest 'end' is the current year (the
-    others are comparatives).
+    Returns (period_end, accession, filed) tuples. Uses Assets because every
+    balance sheet has it; within one filing, the latest 'end' is the current
+    year (the others are comparatives). If a year was covered by more than one
+    original 10-K (rare), the later filing wins.
     """
+    assets = _annual_known_by(_facts(doc, "us-gaap", "Assets", "USD"), as_of)
+    originals = [f for f in assets if f["form"] in ("10-K", "10-KT")] or assets
+    by_filing: dict[tuple[str, str], dict[str, Any]] = {}
+    for f in originals:
+        key = (f.get("accn", ""), f["filed"])
+        if key not in by_filing or f["end"] > by_filing[key]["end"]:
+            by_filing[key] = f
+    by_end: dict[str, tuple[date, str, date]] = {}
+    for (accn, filed), f in by_filing.items():
+        cur = by_end.get(f["end"])
+        if cur is None or _d(filed) > cur[2]:
+            by_end[f["end"]] = (_d(f["end"]), accn, _d(filed))
+    return sorted(by_end.values(), key=lambda p: p[0], reverse=True)
+
+
+def find_period(doc: dict[str, Any], as_of: date) -> tuple[date, str, date] | None:
+    """Fiscal year end of the latest 10-K filed on or before as_of."""
     assets = _annual_known_by(_facts(doc, "us-gaap", "Assets", "USD"), as_of)
     originals = [f for f in assets if f["form"] in ("10-K", "10-KT")] or assets
     if not originals:
@@ -135,12 +191,29 @@ def find_period(doc: dict[str, Any], as_of: date) -> tuple[date, str, date] | No
 
 
 def extract(doc: dict[str, Any], as_of: date | None = None) -> Extraction:
+    """Altman inputs (plus optional credit fields) for the latest 10-K known by as_of."""
     as_of = as_of or date.today()
-    ex = Extraction(cik=int(doc.get("cik", 0)), name=doc.get("entityName", ""))
     period = find_period(doc, as_of)
     if period is None:
+        ex = Extraction(cik=int(doc.get("cik", 0)), name=doc.get("entityName", ""))
         ex.notes.append(f"no 10-K balance sheet filed on or before {as_of}")
         return ex
+    return extract_period(doc, period, as_of)
+
+
+def extract_history(doc: dict[str, Any], as_of: date | None = None, years: int = 10) -> list[Extraction]:
+    """One Extraction per fiscal year (up to `years`), oldest first.
+
+    Each year uses the latest value filed for that period by as_of, so
+    restatements in later 10-Ks replace the originally reported figures.
+    """
+    as_of = as_of or date.today()
+    periods = find_periods(doc, as_of)[:years]
+    return [extract_period(doc, p, as_of) for p in reversed(periods)]
+
+
+def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: date) -> Extraction:
+    ex = Extraction(cik=int(doc.get("cik", 0)), name=doc.get("entityName", ""))
     ex.period_end, ex.accession, ex.filed = period
     pe = ex.period_end
 
@@ -159,6 +232,15 @@ def extract(doc: dict[str, Any], as_of: date | None = None) -> Extraction:
         hit = first(tags, duration=True)
         if hit:
             ex.values[name], ex.sources[name] = hit
+    for name, tags in OPTIONAL_INSTANT_TAGS.items():
+        hit = first(tags, duration=False)
+        if hit:
+            ex.values[name], ex.sources[name] = hit
+    for name, tags in OPTIONAL_DURATION_TAGS.items():
+        hit = first(tags, duration=True)
+        if hit:
+            ex.values[name], ex.sources[name] = hit
+    _debt(ex, first)
 
     # Fallback: total liabilities = (liabilities + equity) - total equity.
     if "total_liabilities" not in ex.values:
@@ -183,6 +265,49 @@ def extract(doc: dict[str, Any], as_of: date | None = None) -> Extraction:
     for f in ex.missing:
         ex.notes.append(f"missing {f}")
     return ex
+
+
+def _debt(ex: Extraction, first) -> None:
+    """Total debt and its current part, assembled from whichever tags were filed.
+
+    Companies split debt across several tags, and some tag only a total, so:
+    - current debt: DebtCurrent, else current portion of long-term debt plus
+      short-term borrowings / commercial paper;
+    - non-current debt: LongTermDebtNoncurrent (or the capital-lease variant);
+    - if no non-current tag, LongTermDebt (which includes the current portion)
+      plus short-term borrowings.
+    Operating lease liabilities are not counted as debt.
+    No debt tag at all leaves total_debt missing (the company may have none).
+    """
+    cur_total = first(DEBT_CURRENT_TOTAL_TAGS, duration=False)
+    cur_ltd = first(CURRENT_LTD_TAGS, duration=False)
+    short = first(SHORT_BORROWING_TAGS, duration=False)
+    if cur_total:
+        cur, cur_src = cur_total
+    elif cur_ltd or short:
+        parts = [p for p in (cur_ltd, short) if p]
+        cur, cur_src = sum(p[0] for p in parts), " + ".join(p[1] for p in parts)
+    else:
+        cur, cur_src = None, ""
+
+    noncur = first(NONCURRENT_DEBT_TAGS, duration=False)
+    total_ltd = first(TOTAL_LTD_TAGS, duration=False)
+    if noncur:
+        total = noncur[0] + (cur or 0.0)
+        total_src = noncur[1] + (f" + ({cur_src})" if cur is not None else "")
+    elif total_ltd:
+        total = total_ltd[0] + (short[0] if short else 0.0)
+        total_src = total_ltd[1] + (f" + {short[1]}" if short else "")
+        if cur is None and short:
+            cur, cur_src = short
+    elif cur is not None:
+        total, total_src = cur, cur_src
+    else:
+        ex.notes.append("no debt tags found (the company may have no borrowings)")
+        return
+    ex.values["total_debt"], ex.sources["total_debt"] = total, total_src
+    if cur is not None:
+        ex.values["debt_current"], ex.sources["debt_current"] = cur, cur_src
 
 
 def _cover_value(doc: dict[str, Any], tag: str, unit: str, ex: Extraction, as_of: date) -> float | None:

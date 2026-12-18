@@ -10,18 +10,7 @@ from typing import Any
 
 import pytest
 
-
-class FactsBuilder:
-    def __init__(self, cik: int = 1, name: str = "Acme Corp") -> None:
-        self.doc: dict[str, Any] = {"cik": cik, "entityName": name, "facts": {"us-gaap": {}, "dei": {}}}
-
-    def add(self, tag, val, end, filed, form="10-K", accn="A", start=None, unit="USD", taxonomy="us-gaap"):
-        fact = {"end": end, "val": val, "accn": accn, "form": form, "filed": filed}
-        if start:
-            fact["start"] = start
-        units = self.doc["facts"][taxonomy].setdefault(tag, {"units": {}})["units"]
-        units.setdefault(unit, []).append(fact)
-        return self
+from zscreen.demo import FactsBuilder  # noqa: F401  (re-exported for the tests)
 
 
 def acme() -> dict[str, Any]:
