@@ -5,7 +5,7 @@ sec.gov: revenue, operating income, total assets, total debt, cash, interest exp
 cash flow. The risk profile and ratings are read for sense. Both market-value paths are checked:
 the Yahoo price (local app) and the 10-K public float (public site).
 
-Status: **first 30 checked (19 Dec 2026).** 28 pass (6 after fixes), 2 known issues listed in
+Status: **first 30 checked (18 Dec 2026).** 28 pass (6 after fixes), 2 known issues listed in
 [KNOWN_ISSUES.md](../KNOWN_ISSUES.md). Run the checker with `python scripts/verify_filings.py TICKER ...`.
 
 Figures compared for each company: revenue, operating income (EBIT), total assets, cash,
