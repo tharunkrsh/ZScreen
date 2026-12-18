@@ -13,7 +13,7 @@ function SourceTag({ metric, field }: { metric: Metric; field: FieldKey }) {
 export function MetricDetail({ metric }: { metric: Metric }) {
   const inputs = Object.entries(metric.inputs) as Array<[FieldKey, number | null]>;
   return (
-    <div className="grid gap-6 px-1 pb-5 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="grid gap-6 px-1 pb-4 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="space-y-4 text-sm">
         <div>
           <h4 className="text-xs text-ink-3">Formula</h4>

@@ -4,7 +4,6 @@ export interface RecentCompany {
 }
 
 const RECENT_KEY = 'zscreen.recent';
-const THEME_KEY = 'zscreen.theme';
 const MAX_RECENT = 6;
 
 function read<T>(key: string, fallback: T): T {
@@ -40,15 +39,4 @@ export function addRecent(c: RecentCompany): void {
 
 export function clearRecent(): void {
   write(RECENT_KEY, []);
-}
-
-export type Theme = 'light' | 'dark';
-
-export function getStoredTheme(): Theme | null {
-  const t = read<unknown>(THEME_KEY, null);
-  return t === 'light' || t === 'dark' ? t : null;
-}
-
-export function storeTheme(t: Theme): void {
-  write(THEME_KEY, t);
 }

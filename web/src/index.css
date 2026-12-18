@@ -1,69 +1,9 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *, .terminal, .terminal *));
-
 /*
-  ZScreen palette: cool "ledger" paper, slate ink, petrol accent.
-  Ratings: strong green, adequate amber, weak red, n/a grey.
+  ZScreen is terminal-only: <html class="terminal"> is set in index.html.
+  Ratings: strong green, adequate yellow, weak red, n/a grey. Print switches to black on white.
 */
-:root {
-  --paper: #f3f4f1;
-  --surface: #ffffff;
-  --surface-2: #f8f9f7;
-  --ink: #18212c;
-  --ink-2: #4d5866;
-  --ink-3: #737d89;
-  --rule: #dcdfe1;
-  --rule-strong: #c3c8cc;
-  --accent: #1d5566;
-  --accent-ink: #ffffff;
-  --accent-soft: #e2eef1;
-
-  --strong: #1b7349;
-  --strong-soft: #e3f2e9;
-  --strong-band: #cfe8da;
-  --adequate: #915c0c;
-  --adequate-soft: #fbf0da;
-  --adequate-band: #f3e0b6;
-  --weak: #b02e26;
-  --weak-soft: #fbe6e3;
-  --weak-band: #f2cdc8;
-  --na: #636c76;
-  --na-soft: #eceef0;
-
-  --shadow: 0 1px 0 rgb(24 33 44 / 0.04), 0 1px 3px rgb(24 33 44 / 0.06);
-  color-scheme: light;
-}
-
-.dark {
-  --paper: #11161b;
-  --surface: #182028;
-  --surface-2: #1d262f;
-  --ink: #e5e9ed;
-  --ink-2: #a7b1bc;
-  --ink-3: #808b97;
-  --rule: #2a343e;
-  --rule-strong: #3a4652;
-  --accent: #7cc0d0;
-  --accent-ink: #0e1a1f;
-  --accent-soft: #1b3640;
-
-  --strong: #5cc58f;
-  --strong-soft: #173126;
-  --strong-band: #1d4a35;
-  --adequate: #e6ae52;
-  --adequate-soft: #352a15;
-  --adequate-band: #54401a;
-  --weak: #f27d72;
-  --weak-soft: #3a1d1b;
-  --weak-band: #5a2723;
-  --na: #9aa3ad;
-  --na-soft: #242d36;
-
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.25);
-  color-scheme: dark;
-}
-
 /* Terminal: near-black, amber accent, green/yellow/red ratings, monospaced and dense. */
 .terminal {
   --paper: #07080a;
@@ -269,8 +209,9 @@
 
 /* ---------- Print: a clean, light, 1–3 page summary ---------- */
 @media print {
+  /* Same specificity as .terminal and later in the file, so these win when printing. */
   :root,
-  .dark {
+  .terminal {
     --paper: #ffffff;
     --surface: #ffffff;
     --surface-2: #ffffff;
@@ -280,6 +221,7 @@
     --rule: #cfd3d6;
     --rule-strong: #aab1b7;
     --accent: #1d5566;
+    --accent-ink: #ffffff;
     --accent-soft: #e2eef1;
     --strong: #1b7349;
     --strong-soft: #e3f2e9;
@@ -300,6 +242,7 @@
     margin: 14mm 12mm;
   }
   html,
+  html.terminal,
   body {
     font-size: 9.5pt;
     background: #fff !important;

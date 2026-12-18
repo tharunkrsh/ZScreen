@@ -24,6 +24,12 @@ const DEMO: FeaturedCompany[] = [
   { ticker: 'ZGVB', name: 'Granite Valley Bancorp', cik: 9900008, sector: 'Financials', story: 'Regional bank: shown to illustrate the financial-company caveat.' },
 ];
 
+/** Mock-only tickers for checking the REIT note and the no-risk-profile fallback. */
+const EXTRA: FeaturedCompany[] = [
+  { ticker: 'ZREIT', name: 'Redwood Harbor Realty Trust', cik: 9900091, sector: 'Real Estate', story: 'Mock REIT (materials figures) to show the sector note.' },
+  { ticker: 'ZNOPROF', name: 'Quarry Ridge (no risk profile)', cik: 9900092, sector: 'Materials', story: 'Mock of the older strong/adequate/weak fallback.' },
+];
+
 export async function mockHealth(): Promise<Health> {
   await delay(100);
   return { mode: 'demo', offline: false, ai: { available: true, model: 'mock-model' }, user_agent_set: true, version: 'mock' };
@@ -32,7 +38,7 @@ export async function mockHealth(): Promise<Health> {
 export async function mockSearch(q: string, limit: number): Promise<SearchResponse> {
   await delay(120);
   const needle = q.trim().toLowerCase();
-  const results = DEMO.filter((c) => c.ticker.toLowerCase().startsWith(needle) || c.name.toLowerCase().includes(needle))
+  const results = [...DEMO, ...EXTRA].filter((c) => c.ticker.toLowerCase().startsWith(needle) || c.name.toLowerCase().includes(needle))
     .slice(0, limit)
     .map(({ ticker, name, cik }) => ({ ticker, name, cik, demo: true }));
   return { results };
@@ -52,7 +58,37 @@ export async function mockCompany(ticker: string, asOf?: string): Promise<Compan
   const mod = t === 'ZGVB' ? await import('../fixtures/zgvb.json') : await import('../fixtures/zqry.json');
   const profile = structuredClone(mod.default) as unknown as CompanyProfile;
   if (asOf) profile.as_of = asOf;
+  if (t === 'ZREIT') return asReit(profile);
+  if (t === 'ZNOPROF') return withoutRiskProfile(profile);
   return profile;
+}
+
+/** No demo REIT exists, so dress the materials sample up as one to show the sector note. */
+export function asReit(p: CompanyProfile): CompanyProfile {
+  return {
+    ...p,
+    ticker: 'ZREIT',
+    name: 'Redwood Harbor Realty Trust',
+    sic: 6798,
+    sic_description: 'Real estate investment trusts',
+    sector: 'Real Estate',
+    reit: true,
+    sector_note:
+      'This is a REIT. REITs pay out most of their income and fund growth with debt, so leverage runs higher than for other companies. Funds from operations (FFO) is not tagged in 10-K data, so it is not used here.',
+  };
+}
+
+/** The older fallback: no risk profile (e.g. no debt tag), rated strong/adequate/weak directly. */
+export function withoutRiskProfile(p: CompanyProfile): CompanyProfile {
+  return {
+    ...p,
+    ticker: 'ZNOPROF',
+    snapshot: {
+      ...p.snapshot,
+      risk_profile: null,
+      headline: 'Weak credit profile: high leverage, adequate interest cover, tight liquidity, moderate profitability.',
+    },
+  };
 }
 
 let draftCount = 0;

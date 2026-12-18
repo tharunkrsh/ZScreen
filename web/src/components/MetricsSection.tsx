@@ -18,10 +18,10 @@ export function MetricsSection({ profile }: { profile: CompanyProfile }) {
         </h2>
         <p className="no-print text-sm text-ink-3">Select a ratio to see its formula, sources and history.</p>
       </div>
-      <div className="mt-4 space-y-4">
+      <div className="mt-3 space-y-3">
         {groups.map(({ group, metrics }) => (
-          <section key={group} aria-labelledby={`grp-${group}`} className="panel px-4 py-3 sm:px-5">
-            <div className="flex items-center justify-between gap-3 border-b border-rule pb-2.5 pt-1">
+          <section key={group} aria-labelledby={`grp-${group}`} className="panel px-3 py-2 sm:px-4">
+            <div className="flex items-center justify-between gap-3 border-b border-rule pb-2 pt-1">
               <h3 id={`grp-${group}`} className="font-serif text-lg font-semibold text-ink">
                 {group}
               </h3>
@@ -35,7 +35,7 @@ export function MetricsSection({ profile }: { profile: CompanyProfile }) {
           </section>
         ))}
         {other.length > 0 && (
-          <section aria-label="Other ratios" className="panel px-4 py-3 sm:px-5">
+          <section aria-label="Other ratios" className="panel px-3 py-2 sm:px-4">
             <ul>
               {other.map((m) => (
                 <MetricRow key={m.key} metric={m} />

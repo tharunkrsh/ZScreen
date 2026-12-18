@@ -8,19 +8,10 @@ import type {
   SearchResponse,
 } from '../types';
 
-const MOCK = import.meta.env.VITE_MOCK === '1';
+import { ApiError } from './apiError';
+import { IS_MOCK as MOCK, IS_STATIC as STATIC } from './env';
 
-export class ApiError extends Error {
-  readonly code: string;
-  readonly status: number;
-
-  constructor(code: string, message: string, status: number) {
-    super(message);
-    this.name = 'ApiError';
-    this.code = code;
-    this.status = status;
-  }
-}
+export { ApiError };
 
 function isErrorBody(x: unknown): x is ApiErrorBody {
   return typeof x === 'object' && x !== null && 'detail' in x;
@@ -53,34 +44,45 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   throw new ApiError('http_error', `The server answered ${res.status} ${res.statusText}.`.trim(), res.status);
 }
 
+function staticData() {
+  // Static site: pre-built JSON under /data. Loaded on demand so the server build stays lean.
+  return import('./staticApi');
+}
+
 function mock() {
   // Dynamic import keeps fixtures out of the production bundle.
   return import('../mock/mockApi');
 }
 
 export async function getHealth(): Promise<Health> {
+  if (STATIC) return (await staticData()).staticHealth();
   if (MOCK) return (await mock()).mockHealth();
   return request<Health>('/api/health');
 }
 
 export async function searchCompanies(q: string, limit = 8, signal?: AbortSignal): Promise<SearchResponse> {
+  if (STATIC) return (await staticData()).staticSearch(q, limit);
   if (MOCK) return (await mock()).mockSearch(q, limit);
   const params = new URLSearchParams({ q, limit: String(limit) });
   return request<SearchResponse>(`/api/search?${params.toString()}`, signal ? { signal } : undefined);
 }
 
 export async function getFeatured(): Promise<FeaturedResponse> {
+  if (STATIC) return (await staticData()).staticFeatured();
   if (MOCK) return (await mock()).mockFeatured();
   return request<FeaturedResponse>('/api/featured');
 }
 
 export async function getCompany(ticker: string, asOf?: string): Promise<CompanyProfile> {
+  // The static site has one snapshot per company, so as_of is ignored there.
+  if (STATIC) return (await staticData()).staticCompany(ticker);
   if (MOCK) return (await mock()).mockCompany(ticker, asOf);
   const qs = asOf ? `?${new URLSearchParams({ as_of: asOf }).toString()}` : '';
   return request<CompanyProfile>(`/api/company/${encodeURIComponent(ticker)}${qs}`);
 }
 
 export async function draftCommentary(ticker: string, body: CommentaryRequest): Promise<Commentary> {
+  if (STATIC) throw new ApiError('unavailable', 'AI commentary is not available on this site.', 0);
   if (MOCK) return (await mock()).mockCommentary(ticker, body);
   return request<Commentary>(`/api/company/${encodeURIComponent(ticker)}/commentary`, {
     method: 'POST',

@@ -26,10 +26,11 @@ export function MetricRow({ metric }: { metric: Metric }) {
     <li className="print-avoid-break border-t border-rule first:border-t-0">
       <button
         type="button"
+        data-metric-row=""
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1.5 rounded-md px-1 py-3.5 text-left hover:bg-surface-2 sm:grid-cols-[minmax(0,1fr)_4.5rem_6.75rem_8.5rem_6.75rem_1rem] sm:items-center"
+        className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 rounded-md px-1 py-2 text-left hover:bg-surface-2 sm:grid-cols-[minmax(0,1fr)_4.5rem_6.75rem_8.5rem_6.75rem_1rem] sm:items-center"
       >
         <span className="min-w-0 sm:row-span-1">
           <span className="block font-semibold text-ink">{metric.label}</span>

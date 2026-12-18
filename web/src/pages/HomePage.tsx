@@ -49,8 +49,8 @@ export function HomePage() {
   const demo = health?.mode === 'demo';
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <section className="mx-auto max-w-2xl pb-12 pt-14 sm:pt-20" aria-labelledby="home-title">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="mx-auto max-w-2xl pb-9 pt-10 sm:pt-14" aria-labelledby="home-title">
         <h1 id="home-title" className="font-serif text-[2.25rem] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[2.875rem]">
           Read a company’s credit in seconds.
         </h1>
@@ -94,14 +94,14 @@ export function HomePage() {
         )}
       </section>
 
-      <section aria-labelledby="featured-title" className="border-t border-rule pt-8">
+      <section aria-labelledby="featured-title" className="border-t border-rule pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="featured-title" className="font-serif text-2xl font-semibold text-ink">
             {demo ? 'Demo companies' : 'Start with one of these'}
           </h2>
           {demo && <p className="text-sm text-ink-3">Each one shows a different credit story.</p>}
         </div>
-        <div className="mt-5">
+        <div className="mt-4">
           {featured.status === 'loading' && <FeaturedSkeleton />}
           {featured.status === 'error' && <ErrorState error={featured.error} onRetry={featured.reload} compact />}
           {featured.status === 'success' &&

@@ -3,7 +3,7 @@ import { Skeleton, SkeletonLines } from './Skeleton';
 /** Placeholder for the company page while the profile loads. */
 export function CompanySkeleton() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6" aria-busy="true" aria-live="polite">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading company data…</span>
       <Skeleton className="h-10 w-2/3 max-w-md" />
       <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">

@@ -98,6 +98,7 @@ export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
         setActive(-1);
       } else {
         setQuery('');
+        inputRef.current?.blur();
       }
     }
   };
@@ -125,6 +126,8 @@ export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
           <IconSearch className="shrink-0 text-ink-3" width={lg ? 22 : 16} height={lg ? 22 : 16} />
           <input
             ref={inputRef}
+            data-search-input=""
+            aria-keyshortcuts="/"
             id={`${id}-input`}
             type="text"
             role="combobox"

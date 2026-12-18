@@ -1,21 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="terminal">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07080a" />
     <meta name="description" content="ZScreen: credit ratios, Altman Z and filing-traced figures for US-listed companies." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ZScreen</title>
-    <script>
-      // Apply the saved or system theme before first paint to avoid a flash.
-      (function () {
-        try {
-          var t = JSON.parse(localStorage.getItem('zscreen.theme') || 'null');
-          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          if (t === 'dark') document.documentElement.classList.add('dark');
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

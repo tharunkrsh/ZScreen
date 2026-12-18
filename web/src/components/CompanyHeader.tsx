@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { formatDate } from '../lib/format';
+import { IS_STATIC } from '../lib/env';
 import type { CompanyProfile } from '../types';
 import { IconExternal, IconPrint } from './Icons';
 
@@ -36,7 +37,7 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
       : '—';
 
   return (
-    <header className="pb-6 pt-8">
+    <header className="pb-4 pt-5">
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.5rem]">
@@ -50,6 +51,7 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
         </div>
 
         <div className="no-print flex flex-wrap items-end gap-3">
+          {!IS_STATIC && (
           <div>
             <label htmlFor="as-of" className="block text-xs text-ink-3">
               Data as of
@@ -79,6 +81,7 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
               Shows the filings that were available on this date.
             </p>
           </div>
+          )}
           <button type="button" className="btn h-9" onClick={() => window.print()}>
             <IconPrint width={16} height={16} />
             Print
@@ -86,7 +89,7 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-3 border-t border-rule pt-4 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-5">
+      <dl className={`mt-3 grid grid-cols-2 gap-x-8 gap-y-2 border-t border-rule pt-3 print:grid-cols-5 ${IS_STATIC ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
         <Fact label="Industry">{industry}</Fact>
         <Fact label="Sector">{profile.sector || '—'}</Fact>
         <Fact label="Latest fiscal year">
@@ -103,7 +106,7 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
             formatDate(profile.latest.filed)
           )}
         </Fact>
-        <Fact label="Data as of" className="hidden print:block">{formatDate(profile.as_of)}</Fact>
+        <Fact label="Data as of" className={IS_STATIC ? '' : 'hidden print:block'}>{formatDate(profile.as_of)}</Fact>
       </dl>
     </header>
   );

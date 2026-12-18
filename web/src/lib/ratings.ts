@@ -70,3 +70,19 @@ export const TONE_VAR: Record<Tone, string> = {
   weak: 'var(--weak)',
   na: 'var(--na)',
 };
+
+export const RISK_LABELS = ['Minimal', 'Modest', 'Intermediate', 'Significant', 'Aggressive', 'Highly leveraged'] as const;
+
+/** Risk level to colour, matching how `overall` is derived: 1-2 strong, 3-4 adequate, 5-6 weak. */
+export function riskLevelTone(level: number): Tone {
+  if (level <= 2) return 'strong';
+  if (level <= 4) return 'adequate';
+  return 'weak';
+}
+
+export const TONE_FILL: Record<Tone, string> = {
+  strong: 'bg-strong text-paper',
+  adequate: 'bg-adequate text-paper',
+  weak: 'bg-weak text-paper',
+  na: 'bg-na text-paper',
+};

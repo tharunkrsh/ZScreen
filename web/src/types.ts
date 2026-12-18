@@ -137,14 +137,42 @@ export interface Metric {
   history: HistoryPoint[];
 }
 
+/** Six-level financial risk profile, modelled on agency leverage tables. Not a credit rating. */
+export type RiskLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type RiskKey = 'minimal' | 'modest' | 'intermediate' | 'significant' | 'aggressive' | 'highly_leveraged';
+
+export interface RiskBasis {
+  /** "Debt / EBITDA" or "Operating cash flow / debt". */
+  label: string;
+  /** e.g. "4.1x", "17%", "no debt", "negative EBITDA". */
+  display: string;
+  level: RiskLevel;
+  key: RiskKey;
+}
+
+export interface RiskProfile {
+  level: RiskLevel;
+  key: RiskKey;
+  label: string;
+  /** Level before adjustments. */
+  base_level: RiskLevel;
+  basis: RiskBasis[];
+  adjustments: string[];
+  method: string;
+}
+
 export interface Snapshot {
+  /** Derived from the risk level when there is one: 1-2 strong, 3-4 adequate, 5-6 weak. */
   overall: Rating;
   headline: string;
   key_points: string[];
   /** Groups with no rateable metric may be absent. */
   group_ratings: Partial<Record<MetricGroup, Rating>>;
   counts: Record<Rating, number>;
+  /** Equals risk_profile.method when a profile exists. */
   method: string;
+  /** Null for financial companies and when no debt figure is tagged. */
+  risk_profile: RiskProfile | null;
 }
 
 export interface FilingRef {
@@ -166,6 +194,9 @@ export interface CompanyProfile {
   demo: boolean;
   financial_company: boolean;
   caveat: string | null;
+  reit: boolean;
+  /** Informational note for REITs; the company is still rated. */
+  sector_note: string | null;
   /** Oldest first. */
   years: YearRecord[];
   metrics: Metric[];
@@ -185,6 +216,23 @@ export interface Health {
   ai: { available: boolean; model: string | null };
   user_agent_set: boolean;
   version: string;
+  /** Set by the static site build. */
+  static?: boolean;
+  /** When the static site data was built (ISO datetime). */
+  built_at?: string;
+}
+
+/** /data/meta.json in the static site. */
+export interface StaticMeta {
+  built_at: string;
+  companies: number;
+  demo: boolean;
+  version: string;
+}
+
+/** /data/search.json in the static site: [ticker, name, cik] rows. */
+export interface StaticSearchIndex {
+  companies: Array<[string, string, number]>;
 }
 
 export interface SearchResult {

@@ -8,6 +8,8 @@ output/
 .env
 .env.*
 !.env.example
+!web/.env.static
+!web/.env.mock
 web/node_modules/
 web/dist/
 zscreen/static/

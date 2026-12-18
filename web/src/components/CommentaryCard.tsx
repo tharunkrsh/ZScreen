@@ -197,7 +197,7 @@ export function CommentaryCard({ ticker, companyName, asOf }: Props) {
   const aiOff = health !== null && !health.ai.available;
 
   return (
-    <section aria-labelledby="commentary-title" className={`panel p-5 sm:p-7 ${state.status === 'done' ? '' : 'no-print'}`}>
+    <section aria-labelledby="commentary-title" className={`panel p-4 sm:p-5 ${state.status === 'done' ? '' : 'no-print'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="commentary-title" className="font-serif text-xl font-semibold text-ink">
@@ -253,7 +253,7 @@ export function CommentaryCard({ ticker, companyName, asOf }: Props) {
       </div>
 
       {(state.status === 'done' || state.status === 'loading') && (
-        <div className="mt-6 space-y-1.5 border-t border-rule pt-3">
+        <div className="mt-4 space-y-1.5 border-t border-rule pt-3">
           {state.status === 'done' && <FigureCheckLine c={state.data} />}
           <p className="text-[0.8125rem] text-ink-3">
             {state.status === 'done' ? state.data.review_note || DEFAULT_REVIEW_NOTE : DEFAULT_REVIEW_NOTE}

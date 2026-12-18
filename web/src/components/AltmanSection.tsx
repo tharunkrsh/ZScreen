@@ -194,7 +194,7 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
   const latestYear = profile.years[profile.years.length - 1];
 
   return (
-    <section aria-labelledby="altman-title" className="panel p-5 sm:p-7">
+    <section aria-labelledby="altman-title" className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="altman-title" className="font-serif text-2xl font-semibold text-ink">
           Altman <ZText text={model} /> over time
@@ -203,7 +203,7 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
       </div>
       <p className="mt-1 max-w-prose text-sm text-ink-2"><ZText text={altman.reading} /></p>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="min-w-0 print:hidden">
           {hasHistory ? (
             <ScoreChart rows={rows} model={model} cutoffs={altman.cutoffs[model]} />
@@ -221,7 +221,7 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
         </div>
       </div>
 
-      <dl className="mt-6 grid gap-x-8 gap-y-3 border-t border-rule pt-4 text-sm sm:grid-cols-2">
+      <dl className="mt-4 grid gap-x-8 gap-y-2 border-t border-rule pt-3 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-xs text-ink-3">Why this model</dt>
           <dd className="mt-0.5 text-ink"><ZText text={altman.why_model} /></dd>
