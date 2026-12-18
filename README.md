@@ -32,7 +32,7 @@ then run `zscreen serve`. Any US-listed company that files 10-Ks with SEC works,
 
 | Section | What it tells you |
 |---|---|
-| Credit snapshot | Overall view (strong / adequate / weak), a one-line headline, the three points that matter most, and the Altman zone |
+| Credit snapshot | Financial risk profile on a six-level scale (minimal to highly leveraged), a one-line headline, the three points that matter most, and the Altman zone |
 | Commentary | A Claude-drafted credit note: summary, strengths, risks, trend, questions for management. Claude only sees the computed figures, and every figure it quotes is checked against them |
 | Leverage | Debt / EBITDA, net debt / EBITDA, debt / capital |
 | Coverage | EBITDA / interest, EBIT / interest |
@@ -44,12 +44,26 @@ then run `zscreen serve`. Any US-listed company that files 10-Ks with SEC works,
 
 Click any metric for its formula, inputs, source tags, thresholds and 10-year chart. Pick an "as of" date to see the company as it looked then, using only filings published by that date. The page prints as a clean summary.
 
-**How the ratings work.** Each metric is rated against fixed rules of thumb for a non-financial company (for example Debt / EBITDA: strong at or below 2.0x, weak above 4.0x). These are not rating-agency criteria. Group ratings are averaged, with leverage and coverage weighted 1.5x. A Distress-zone Altman score caps the overall view at adequate, or weak if leverage or coverage is also weak. Banks, insurers and REITs get a caveat and no overall rating, because these ratios aren't built for them.
+**How the ratings work.** Each metric is rated strong / adequate / weak against fixed rules of thumb for a non-financial company (for example Debt / EBITDA: strong at or below 2.0x, weak above 4.0x). The overall view is a **financial risk profile** on a six-level scale modelled on the leverage tables rating agencies publish: debt / EBITDA and operating cash flow / debt each place the company on the scale, the profile is their average rounded to the weaker level, it moves one level weaker for thin interest cover or tight liquidity, and an Altman Distress zone means no better than aggressive. It covers financial risk only: business risk (industry, market position, scale) is left to the analyst, and it is not a credit rating. Banks and insurers get a caveat and no overall view, because these ratios aren't built for them. REITs are rated, with a note to compare them with other REITs.
+
+## Hosted version (static site)
+
+The public version has no server. A nightly GitHub Actions job (`.github/workflows/site.yml`) downloads SEC's bulk archives, works out every company's profile with the same code, and deploys the result to Cloudflare Pages as plain files:
+
+```bash
+cd web && npm run build:static && cd ..
+zscreen build-site site --demo --web web/dist-static          # demo companies, no network
+zscreen build-site site --facts-zip companyfacts.zip \
+    --submissions-zip submissions.zip --tickers-json company_tickers.json --web web/dist-static
+```
+
+Differences from the local app: figures refresh daily, there is no "as of" date picker, AI commentary is off (a waitlist link shows instead when `VITE_WAITLIST_URL` is set), and market value for Altman X4 comes from the public float on the 10-K cover rather than a share price, because no free price feed allows redistribution. Public float leaves out shares held by insiders and is measured mid-year, so X4 reads slightly low; the page says so.
 
 ## Command line
 
 ```bash
 zscreen serve [--demo] [--offline] [--port 8000]   # web app
+zscreen build-site OUT [--demo]                    # static website (see above)
 zscreen company AAPL                               # one company in the terminal, every input traced to its tag
 zscreen universe                                   # snapshot S&P 500 constituents to data/universe.csv
 zscreen run [--limit 20] [--as-of 2019-12-31]      # score the S&P 500 -> output/scores.csv, output/report.md
@@ -83,7 +97,7 @@ SIC 2000–3999 with a market value uses Z; everything else uses Z''. Both are a
 | Financials | SEC EDGAR XBRL Company Facts API |
 | SIC code, company name | SEC EDGAR submissions API |
 | Ticker → CIK | SEC company tickers list |
-| Share price | yfinance (close on the fiscal year end) |
+| Share price | yfinance (close on the fiscal year end), local app only; the hosted site uses 10-K public float |
 | S&P 500 constituents, GICS sector | Wikipedia, snapshotted with its date |
 
 ### Handling messy filings
