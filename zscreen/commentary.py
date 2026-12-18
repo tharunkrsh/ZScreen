@@ -66,7 +66,7 @@ rating, a probability of default, or any buy/sell/hold or lend/don't-lend recomm
 def _money_m(v: float | None) -> str | None:
     if v is None:
         return None
-    return f"${v / 1e6:,.0f}m"
+    return f"{'-' if v < 0 else ''}${abs(v) / 1e6:,.0f}m"
 
 
 FIN_FIELDS = [
@@ -120,6 +120,8 @@ def payload(profile: dict[str, Any], years: int = 5) -> dict[str, Any]:
 
 # -- grounding check ------------------------------------------------------
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# "24 months", "3 years": spans of time, not figures from the filings
+_DURATION = re.compile(r"\d+\s*(?:-\s*)?(?:month|year|day|week|quarter)s?\b", re.I)
 
 
 def _numbers(text: str) -> set[str]:
@@ -129,12 +131,13 @@ def _numbers(text: str) -> set[str]:
 def check_figures(note: Note, source: dict[str, Any]) -> dict[str, Any]:
     """Every figure in the draft should be one in the payload.
 
-    Small integers (counts, "3 years") and years are skipped; a decimal that
-    rounds to one in the payload (2.0 vs 2) is accepted.
+    Small integers (counts), calendar years and durations ("24 months") are
+    skipped; a decimal equal to one in the payload (2.0 vs 2) is accepted.
     """
     known = _numbers(json.dumps(source))
     known_f = {float(k) for k in known}
     text = " ".join([note.summary, note.trend, *note.strengths, *note.risks, *note.questions])
+    text = _DURATION.sub(" ", text)
     checked, unmatched = 0, []
     for n in sorted(_numbers(text)):
         x = float(n)

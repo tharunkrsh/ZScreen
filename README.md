@@ -1,31 +1,64 @@
-# ZScreen: Corporate Credit Screen
+# ZScreen: credit analysis from SEC filings in seconds
 
-Scores the credit health of S&P 500 companies with the **Altman Z-score**, built directly from their annual reports (10-K filings) on SEC EDGAR. Each company gets a score, a zone (Safe / Grey / Distress), and a trail showing exactly which filing figures went into it.
+Type a ticker and get a lender's view of the company: an overall credit snapshot, 14 core credit ratios with a traffic light, a 3-year trend and a plain-English reading for each, the Altman Z-score with its 10-year history, and a Claude-drafted credit commentary. Every number traces back to the XBRL tag in the 10-K it came from.
 
-> Status: work in progress. The maths, extraction logic and report are built and tested on sample data. Full-universe results will be added here after the first live run.
+Built for bankers, credit analysts and anyone who needs a first read on a borrower before opening the filings.
+
+> **Status:** the analysis, web app and AI commentary are built and tested on demo data (eight fictional companies). Live SEC data uses the same code path, but a full live run hasn't been checked against real filings yet.
 
 ## Quick start
 
 ```bash
 git clone https://github.com/tharunkrsh/zscreen && cd zscreen
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-pytest                                      # all tests run offline
+cd web && npm install && npm run build && cd ..         # builds the web app into zscreen/static
 
-export ZSCREEN_USER_AGENT="ZScreen Your Name you@example.com"   # SEC requires a name + email
-zscreen universe                            # snapshot S&P 500 constituents to data/universe.csv
-zscreen company AAPL                        # one company, every input traced to its XBRL tag
-zscreen run --limit 20                      # try a small batch first
-zscreen run                                 # full universe -> output/scores.csv, output/report.md
-zscreen sanity                              # known strong names and past bankruptcies
+zscreen serve --demo        # fictional companies, no network or keys needed
 ```
 
-Score as at a past date (uses only filings published by then): `zscreen run --as-of 2019-12-31`.
+Open http://127.0.0.1:8000 (it opens by itself).
+
+For real companies, copy `.env.example` to `.env` and fill it in:
+
+```
+ZSCREEN_USER_AGENT="ZScreen Your Name you@example.com"   # SEC requires a name and email
+ANTHROPIC_API_KEY=sk-ant-...                             # optional: AI commentary
+```
+
+then run `zscreen serve`. Any US-listed company that files 10-Ks with SEC works, by ticker.
+
+## What you see
+
+| Section | What it tells you |
+|---|---|
+| Credit snapshot | Overall view (strong / adequate / weak), a one-line headline, the three points that matter most, and the Altman zone |
+| Commentary | A Claude-drafted credit note: summary, strengths, risks, trend, questions for management. Claude only sees the computed figures, and every figure it quotes is checked against them |
+| Leverage | Debt / EBITDA, net debt / EBITDA, debt / capital |
+| Coverage | EBITDA / interest, EBIT / interest |
+| Liquidity | Current ratio, quick ratio, cash / short-term debt |
+| Profitability | EBITDA margin, operating margin, return on assets, revenue growth |
+| Cash flow | FCF / debt, FCF margin |
+| Altman Z | Z or Z'' over 10 years against the zone bands, and what each ratio contributes |
+| Financials | 10 years of the underlying figures; hover any cell for its XBRL tag |
+
+Click any metric for its formula, inputs, source tags, thresholds and 10-year chart. Pick an "as of" date to see the company as it looked then, using only filings published by that date. The page prints as a clean summary.
+
+**How the ratings work.** Each metric is rated against fixed rules of thumb for a non-financial company (for example Debt / EBITDA: strong at or below 2.0x, weak above 4.0x). These are not rating-agency criteria. Group ratings are averaged, with leverage and coverage weighted 1.5x. A Distress-zone Altman score caps the overall view at adequate, or weak if leverage or coverage is also weak. Banks, insurers and REITs get a caveat and no overall rating, because these ratios aren't built for them.
+
+## Command line
+
+```bash
+zscreen serve [--demo] [--offline] [--port 8000]   # web app
+zscreen company AAPL                               # one company in the terminal, every input traced to its tag
+zscreen universe                                   # snapshot S&P 500 constituents to data/universe.csv
+zscreen run [--limit 20] [--as-of 2019-12-31]      # score the S&P 500 -> output/scores.csv, output/report.md
+zscreen sanity                                     # known strong names and past bankruptcies
+```
 
 ## Method
 
 **Original Z (1968)**, for public manufacturers:
-
 Z = 1.2·X1 + 1.4·X2 + 3.3·X3 + 0.6·X4 + 1.0·X5
 
 | | Ratio | Captures |
@@ -38,63 +71,62 @@ Z = 1.2·X1 + 1.4·X2 + 3.3·X3 + 0.6·X4 + 1.0·X5
 
 Zones: Safe > 2.99, Grey 1.81–2.99, Distress < 1.81.
 
-**Z'' (1995)**, for non-manufacturers: drops X5 (it varies too much by industry) and uses book equity in X4.
+**Z'' (1995)**, for non-manufacturers: drops X5 and uses book equity in X4.
+Z'' = 6.56·X1 + 3.26·X2 + 6.72·X3 + 1.05·X4(book). Zones: Safe > 2.60, Grey 1.10–2.60, Distress < 1.10.
 
-Z'' = 6.56·X1 + 3.26·X2 + 6.72·X3 + 1.05·X4(book)
-
-Zones: Safe > 2.60, Grey 1.10–2.60, Distress < 1.10.
-
-**Which one is primary:** SIC 2000–3999 (manufacturing) uses Z; everything else uses Z''. Both are always reported.
-
-**Out of scope:** Financials and Real Estate. Altman Z isn't designed for banks, insurers or REITs.
+SIC 2000–3999 with a market value uses Z; everything else uses Z''. Both are always computed.
 
 ## Data
 
 | Need | Source |
 |---|---|
-| Constituents, GICS sector, CIK | Wikipedia S&P 500 table, snapshotted with its date |
 | Financials | SEC EDGAR XBRL Company Facts API |
-| SIC code | SEC EDGAR submissions API |
+| SIC code, company name | SEC EDGAR submissions API |
+| Ticker → CIK | SEC company tickers list |
 | Share price | yfinance (close on the fiscal year end) |
+| S&P 500 constituents, GICS sector | Wikipedia, snapshotted with its date |
 
 ### Handling messy filings
 
-- **Tag fallbacks.** Companies tag the same item differently. Each field has an ordered list of tags, and every score records the tag used. Examples: many companies don't tag total liabilities, so it's derived as `LiabilitiesAndStockholdersEquity − equity`; revenue may sit under any of four tags.
-- **One fiscal year, point in time.** The latest 10-K filed on or before the as-of date sets the fiscal year end. Each figure is the latest value filed for that period by that date, so restatements are used once published but never before.
-- **Full-year figures only.** EBIT and sales must cover 350–380 days (allowing for 52/53-week years). Quarterly figures inside a 10-K are ignored, and so are 10-Qs.
-- **Market value.** Shares outstanding (10-K cover) × close on the fiscal year end. If there's no price, it falls back to the public float on the 10-K cover, and the report says so.
-- **Checks, not patches.** Non-positive assets, sales or liabilities, or current items bigger than totals, exclude a company with the reason stated. A gap in assets = liabilities + equity is a warning, because non-controlling interests can cause it legitimately.
+- **Tag fallbacks.** Each field has an ordered list of XBRL tags, and the tag used is recorded. Total liabilities falls back to `LiabilitiesAndStockholdersEquity − equity`; EBIT to pre-tax income + interest; debt is assembled from current and non-current parts, or from `LongTermDebt` + short-term borrowings.
+- **Point in time.** Each fiscal year uses the latest value filed for it on or before the as-of date, so restatements are used once published but never before.
+- **Full-year figures only.** Flow items must cover 350–380 days (52/53-week years allowed). Quarterly figures inside a 10-K and all 10-Qs are ignored.
+- **Market value.** Cover-page shares × close on the fiscal year end, split-adjustment undone; falls back to the 10-K public float with a warning.
+- **Checks, not patches.** Impossible figures exclude the Altman score with the reason stated; a balance-sheet gap is a warning. Missing optional tags show the metric as n/a with the reason, never a guess.
 
 ## Known limitations
 
-- The coefficients were fitted on 1960s US manufacturers. Asset-light companies (software, services) distort X5 and often X2.
-- Large buybacks can make retained earnings or book equity negative for healthy companies, which drags the score down. These are flagged in the report.
-- Multi-class companies list one share count per class. They're summed and flagged for a manual check.
-- The public float fallback leaves out affiliates' holdings and is measured mid-year.
-- A Z-score is a distress signal. It is not a probability of default or a credit rating.
+- Altman's coefficients were fitted on 1960s US manufacturers; asset-light companies distort X5 and often X2.
+- Buybacks can make book equity negative for healthy companies, which distorts debt / capital and Z''. These are flagged.
+- Operating leases are not counted as debt.
+- EBITDA needs a D&A tag; companies that don't tag it show EBITDA-based ratios as n/a.
+- Multi-class share counts are summed and flagged; the public-float fallback excludes affiliates and is measured mid-year.
+- Ratings and Z-scores are screening signals, not credit ratings or default probabilities. The AI commentary is a draft for an analyst to review.
 
 ## Layout
 
 ```
 zscreen/
-  altman.py     formulas and zones (pure functions)
-  edgar.py      SEC client: User-Agent, rate limit, disk cache
-  extract.py    tag fallbacks, fiscal-year and point-in-time selection
-  checks.py     data quality checks
-  prices.py     share price on the balance sheet date
-  pipeline.py   one company end to end
-  universe.py   S&P 500 snapshot and sector filter
-  sanity.py     known-names checks
-  report.py     scores.csv and report.md
-  cli.py        zscreen commands
-data/known_names.csv   expected outcomes, written before running
-tests/                 offline tests on hand-worked examples and sample filings
+  extract.py     XBRL tag fallbacks, 10-year history, point-in-time selection
+  metrics.py     the 14 credit ratios (pure functions)
+  verdicts.py    ratings, trends, plain-English readings, overall snapshot
+  altman.py      Altman formulas and zones (pure functions)
+  checks.py      data-quality checks
+  pipeline.py    one company end to end; build_profile() feeds the web app
+  commentary.py  Claude commentary, figure check, rule-based fallback
+  api.py         FastAPI app serving /api/* and the built frontend
+  demo.py        fictional demo companies (and the FactsBuilder used by tests)
+  edgar.py       SEC client: User-Agent, rate limit, disk cache
+  prices.py      share price on the balance sheet date
+  universe.py, sanity.py, report.py, cli.py
+web/             React + TypeScript frontend (Vite, Tailwind, Recharts)
+tests/           offline tests: hand-worked examples, sample filings, API, mocked Claude
 ```
 
-## Roadmap
+## Development
 
-- 5-year score history and a watchlist of the biggest decliners
-- Ranking within GICS sector
-- Stress test: EBIT −20%
-- Wider back-test of past bankruptcies (hit rate and false alarms)
-- FTSE 350 from Companies House filings
+```bash
+pytest                                   # all offline
+zscreen serve --demo --no-browser        # API on :8000
+cd web && npm run dev                    # frontend with hot reload on :5173, proxied to the API
+```
