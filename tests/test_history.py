@@ -58,7 +58,7 @@ def test_no_debt_tags_noted_not_invented():
     _bs(b, Assets=100)
     ex = extract(b.doc, date(2024, 6, 1))
     assert "total_debt" not in ex.values
-    assert any("no debt tags" in n for n in ex.notes)
+    assert any("total debt isn't tagged" in n for n in ex.notes)
 
 
 def test_optional_fields_and_their_tags():

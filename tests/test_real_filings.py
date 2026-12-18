@@ -1,0 +1,126 @@
+"""Regressions from checking real 10-Ks (docs/verification.md). Each test copies one company's
+tagging pattern with FactsBuilder; the numbers are from the filing, in millions."""
+
+from datetime import date
+
+from conftest import FactsBuilder
+from zscreen.extract import extract
+
+END, FILED, START = "2025-12-31", "2026-02-10", "2025-01-01"
+AS_OF = date(2026, 6, 1)
+
+
+def _b(**instant):
+    b = FactsBuilder()
+    b.add("Assets", 100_000, END, filed=FILED, accn="A")
+    for tag, val in instant.items():
+        b.add(tag, val, END, filed=FILED, accn="A")
+    return b
+
+
+def _dur(b, **dur):
+    for tag, val in dur.items():
+        b.add(tag, val, END, start=START, filed=FILED, accn="A")
+    return b
+
+
+def test_cat_current_portion_from_maturity_table():
+    # Caterpillar: LongTermDebtNoncurrent + ShortTermBorrowings on the balance sheet; the current
+    # portion of long-term debt is tagged only in the maturity table.
+    b = _b(LongTermDebtNoncurrent=30_696, ShortTermBorrowings=5_514,
+           LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths=7_120)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["total_debt"] == 43_330
+    assert ex.values["debt_current"] == 12_634
+    assert "maturity table" in ex.sources["total_debt"]
+
+
+def test_maturity_table_not_used_when_current_portion_is_tagged():
+    b = _b(LongTermDebtNoncurrent=1_000, LongTermDebtCurrent=50,
+           LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths=60)
+    assert extract(b.doc, AS_OF).values["total_debt"] == 1_050
+
+
+def test_gm_all_in_total_debt_tag():
+    # GM: no debt parts tagged without segment labels, only the combined total.
+    b = _b(LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities=131_574)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["total_debt"] == 131_574
+    assert ex.sources["total_debt"] == "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"
+
+
+def test_ford_segment_only_debt_is_missing_not_zero():
+    # Ford: debt is tagged only per segment (Company excluding Ford Credit / Ford Credit), which
+    # SEC's company facts don't carry, so there is no total to read.
+    ex = extract(_b().doc, AS_OF)
+    assert "total_debt" not in ex.values
+    note = next(n for n in ex.notes if "total debt" in n)
+    assert "segment" in note and "no borrowings" not in note
+
+
+def test_boeing_interest_and_debt_expense():
+    b = _dur(_b(), InterestAndDebtExpense=2_771, InterestPaidNet=2_630)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["interest_expense"] == 2_771 and ex.sources["interest_expense"] == "InterestAndDebtExpense"
+
+
+def test_cash_interest_paid_when_no_expense_tagged():
+    # Caterpillar / GM: no group interest expense tag; cash interest paid stands in and is labelled.
+    b = _dur(_b(), InterestPaidNet=1_842)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["interest_expense"] == 1_842
+    assert "cash interest paid" in ex.sources["interest_expense"]
+    assert any("cash interest paid" in n for n in ex.notes)
+
+
+def test_successor_holding_company_reads_predecessor_10ks(monkeypatch):
+    # ExxonMobil Holdings (new CIK, no 10-K yet) -> Exxon Mobil Corp's 10-Ks, with a note.
+    from conftest import FakeClient, acme
+    from zscreen import pipeline
+
+    monkeypatch.setattr(pipeline, "PREDECESSORS", {999: (1234, "Acme Old Corp")})
+    empty = FactsBuilder().doc
+    client = FakeClient({999: empty, 1234: acme()}, {999: 3711, 1234: 3711})
+    p = pipeline.build_profile(client, "ACME", 999, lambda t, d: 16.0, as_of=date(2024, 6, 1))
+    assert p["years"] and p["status"] == "scored"
+    assert "Acme Old Corp" in p["warnings"][0] and "CIK 1234" in p["warnings"][0]
+    # Filing links point at the filer that holds the 10-K, not the new holding company.
+    monkeypatch.setattr(pipeline, "filing_url", lambda cik, acc: f"/{cik}/")
+    p = pipeline.build_profile(client, "ACME", 999, lambda t, d: 16.0, as_of=date(2024, 6, 1))
+    assert p["years"][-1]["filing_url"] == "/1234/"
+
+
+def test_mcd_short_term_items_classified_long_term_not_double_counted():
+    # McDonald's: LongTermDebt == LongTermDebtNoncurrent, so current maturities and commercial
+    # paper are already inside the non-current figure.
+    b = _b(LongTermDebt=39_973, LongTermDebtNoncurrent=39_973, LongTermDebtCurrent=725, CommercialPaper=798)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["total_debt"] == 39_973
+    assert "classified as long-term" in ex.sources["total_debt"]
+
+
+def test_googl_current_portion_still_added_when_totals_differ():
+    b = _b(LongTermDebt=49_085, LongTermDebtNoncurrent=46_547, LongTermDebtCurrent=1_996, CommercialPaper=0)
+    assert extract(b.doc, AS_OF).values["total_debt"] == 48_543
+
+
+def test_reit_debt_from_separate_instruments():
+    # Realty Income: notes payable, secured debt and commercial paper, no long-term debt total.
+    b = _b(NotesPayable=25_032, SecuredDebt=38, CommercialPaper=517)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["total_debt"] == 25_587
+    assert any("may be understated" in n for n in ex.notes)
+
+
+def test_only_short_term_debt_is_flagged():
+    ex = extract(_b(CommercialPaper=500).doc, AS_OF)
+    assert ex.values["total_debt"] == 500
+    assert any("only short-term debt" in n for n in ex.notes)
+
+
+def test_ebit_from_pretax_adds_back_cash_interest_when_no_expense_tagged():
+    b = _dur(_b(), IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest=900,
+             InterestPaidNet=100)
+    ex = extract(b.doc, AS_OF)
+    assert ex.values["ebit"] == 1_000 and "cash interest paid" in ex.sources["ebit"]
+    assert not any("no interest expense found" in n for n in ex.notes)

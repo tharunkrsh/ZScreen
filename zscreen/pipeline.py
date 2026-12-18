@@ -16,6 +16,7 @@ from .checks import is_hard_fail, run_checks
 from .edgar import EdgarClient, EdgarError
 from .extract import Extraction, extract, extract_history
 from .prices import PriceFn
+from .successors import PREDECESSORS
 
 REIT_SIC = 6798
 # Banks, lenders, brokers, insurers (6000-6499) and holding/investment offices other than REITs.
@@ -246,6 +247,16 @@ def build_profile(
         pass
 
     history = extract_history(doc, as_of, years)
+    data_cik, predecessor_note = cik, None
+    if not history and cik in PREDECESSORS:
+        # New holding company with no 10-K yet: read the predecessor filer's 10-Ks.
+        pred_cik, pred_name = PREDECESSORS[cik]
+        pred_doc = client.company_facts(pred_cik)
+        pred_history = extract_history(pred_doc, as_of, years)
+        if pred_history:
+            doc, history, data_cik = pred_doc, pred_history, pred_cik
+            predecessor_note = (f"figures are from the 10-Ks of {pred_name} (CIK {pred_cik}), the predecessor "
+                                "company; the new holding company hasn't filed its first 10-K yet")
     financial = (sic in FINANCIAL_SIC) if sic is not None else sector in FINANCIAL_SECTORS
     reit = sic == REIT_SIC if sic is not None else sector == "Real Estate"
     profile: dict[str, Any] = {
@@ -294,7 +305,7 @@ def build_profile(
             "fiscal_year": ex.fiscal_year,
             "filed": ex.filed.isoformat() if ex.filed else None,
             "accession": ex.accession,
-            "filing_url": None if demo else filing_url(cik, ex.accession),
+            "filing_url": None if demo else filing_url(data_cik, ex.accession),
             "values": {k: _num(v) for k, v in {**ex.values, **metrics.derived(ex.values)}.items()},
             "sources": dict(ex.sources),
             "shares_outstanding": _num(ex.shares_outstanding),
@@ -319,6 +330,8 @@ def build_profile(
     }
     profile["status"], profile["reason"] = latest_ys.status, latest_ys.reason
     profile["warnings"] = profile["years"][-1]["warnings"]
+    if predecessor_note:
+        profile["warnings"] = [predecessor_note, *profile["warnings"]]
 
     vds: dict[str, verdicts.Verdict] = {}
     for m in metrics.METRICS:

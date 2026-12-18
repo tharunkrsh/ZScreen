@@ -51,7 +51,10 @@ PRETAX_TAGS = [
     "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
     "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
 ]
-INTEREST_TAGS = ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt"]
+INTEREST_TAGS = ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense"]
+# Cash interest paid, used only when no interest expense is tagged (e.g. groups with a finance arm
+# whose interest sits in cost of sales). Close to, but not the same as, the expense.
+INTEREST_PAID_TAGS = ["InterestPaidNet", "InterestPaid"]
 
 # Optional credit-analysis fields. Missing ones never block the Altman score;
 # the metrics that need them are shown as n/a with the reason.
@@ -90,6 +93,14 @@ CURRENT_LTD_TAGS = ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligatio
 SHORT_BORROWING_TAGS = ["ShortTermBorrowings", "CommercialPaper"]
 NONCURRENT_DEBT_TAGS = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
 TOTAL_LTD_TAGS = ["LongTermDebt"]  # includes the current portion
+# Next-12-month principal from the maturity table: the current portion when no balance-sheet tag has it.
+LTD_NEXT_YEAR_TAGS = ["LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths"]
+# Single all-in totals some companies tag instead of the parts.
+# Separate debt instruments (common at REITs), each group read once to avoid counting overlaps.
+INSTRUMENT_DEBT_GROUPS = [["NotesPayable", "SeniorNotes", "UnsecuredDebt"], ["SecuredDebt"],
+                          ["LongTermLineOfCredit", "LineOfCredit"]]
+TOTAL_DEBT_TAGS = ["DebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+                   "DebtLongtermAndShorttermCombinedAmount"]
 
 REQUIRED = [
     "current_assets",
@@ -265,6 +276,12 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
         if hit:
             ex.values[name], ex.sources[name] = hit
     _debt(ex, first)
+    if "interest_expense" not in ex.values:
+        hit = first(INTEREST_PAID_TAGS, duration=True)
+        if hit:
+            ex.values["interest_expense"] = abs(hit[0])
+            ex.sources["interest_expense"] = f"{hit[1]} (cash interest paid)"
+            ex.notes.append("interest expense isn't tagged: cash interest paid is used instead")
 
     # Fallback: total liabilities = (liabilities + equity) - total equity.
     if "total_liabilities" not in ex.values:
@@ -278,10 +295,11 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
     if "ebit" not in ex.values:
         pt = first(PRETAX_TAGS, duration=True)
         if pt:
-            ie = first(INTEREST_TAGS, duration=True)
-            ex.values["ebit"] = pt[0] + (ie[0] if ie else 0.0)
-            ex.sources["ebit"] = f"{pt[1]} + {ie[1] if ie else '0 (no interest tag)'}"
-            if not ie:
+            # Uses the interest figure found above, which may be cash interest paid.
+            ie = ex.values.get("interest_expense")
+            ex.values["ebit"] = pt[0] + (ie or 0.0)
+            ex.sources["ebit"] = f"{pt[1]} + {ex.sources['interest_expense'] if ie is not None else '0 (no interest tag)'}"
+            if ie is None:
                 ex.notes.append("EBIT from pre-tax income with no interest expense found")
 
     ex.shares_outstanding = _shares(doc, ex, as_of)
@@ -301,13 +319,20 @@ def _debt(ex: Extraction, first) -> None:
     - if no non-current tag, LongTermDebt (which includes the current portion)
       plus short-term borrowings.
     Operating lease liabilities are not counted as debt.
-    No debt tag at all leaves total_debt missing (the company may have none).
+    - if the current portion of long-term debt has no balance-sheet tag but the non-current part
+      does, the next-12-month principal from the maturity table stands in for it;
+    - with none of these, a single all-in total (DebtAndCapitalLeaseObligations and similar).
+    No debt tag at all leaves total_debt missing and says so; it is never assumed to be zero.
     """
     cur_total = first(DEBT_CURRENT_TOTAL_TAGS, duration=False)
     cur_ltd = first(CURRENT_LTD_TAGS, duration=False)
     short = first(SHORT_BORROWING_TAGS, duration=False)
     noncur = first(NONCURRENT_DEBT_TAGS, duration=False)
     total_ltd = first(TOTAL_LTD_TAGS, duration=False)
+    if noncur and not cur_total and not cur_ltd:
+        nxt = first(LTD_NEXT_YEAR_TAGS, duration=False)
+        if nxt:
+            cur_ltd = (nxt[0], f"{nxt[1]} (maturity table)")
 
     if cur_total:
         cur, cur_src = cur_total
@@ -320,7 +345,14 @@ def _debt(ex: Extraction, first) -> None:
     else:
         cur, cur_src = None, ""
 
-    if noncur:
+    if noncur and total_ltd and cur_ltd and cur_ltd[0] > 0 and not cur_total \
+            and abs(total_ltd[0] - noncur[0]) <= 0.005 * max(noncur[0], 1.0):
+        # LongTermDebt (which includes the current portion) equals the non-current figure, so the
+        # company classifies its current maturities and commercial paper as long-term debt:
+        # they're already inside it. Adding them again would double count (McDonald's, 2025).
+        total, total_src = noncur[0], f"{noncur[1]} (= {total_ltd[1]}; short-term items classified as long-term)"
+        cur, cur_src = None, ""
+    elif noncur:
         total = noncur[0] + (cur or 0.0)
         total_src = noncur[1] + (f" + ({cur_src})" if cur is not None else "")
     elif total_ltd:
@@ -339,10 +371,21 @@ def _debt(ex: Extraction, first) -> None:
         total_src = total_ltd[1] + (f" + {extra_src}" if extra_src else "")
         if cur is None and short:
             cur, cur_src = short
+    elif (all_in := first(TOTAL_DEBT_TAGS, duration=False)):
+        total, total_src = all_in
+    elif (parts := [hit for g in INSTRUMENT_DEBT_GROUPS if (hit := first(g, duration=False))]):
+        # No long-term debt total: add up the separate instruments (notes, secured debt, credit
+        # lines) plus short-term borrowings. Facilities under company-specific tags are missed.
+        total = sum(v for v, _ in parts) + (cur or 0.0)
+        total_src = " + ".join(s for _, s in parts) + (f" + ({cur_src})" if cur is not None else "")
+        ex.notes.append("total debt is added up from separate debt instruments and may be understated "
+                        "if some facilities use company-specific tags; check the balance sheet")
     elif cur is not None:
         total, total_src = cur, cur_src
+        ex.notes.append("only short-term debt is tagged; check the balance sheet for long-term borrowings")
     else:
-        ex.notes.append("no debt tags found (the company may have no borrowings)")
+        ex.notes.append("total debt isn't tagged as a single figure (often because debt is reported only "
+                        "by business segment, such as a finance arm), so debt ratios can't be worked out")
         return
     ex.values["total_debt"], ex.sources["total_debt"] = total, total_src
     if cur is not None:
