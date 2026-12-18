@@ -1,3 +1,4 @@
+import { ZText } from './ZText';
 import { useEffect, useRef, useState } from 'react';
 import { draftCommentary } from '../lib/api';
 import { useHealth } from '../lib/health';
@@ -70,7 +71,7 @@ function ListBlock({ title, items, tone }: { title: string; items: string[]; ton
         {items.map((s) => (
           <li key={s} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-ink-2">
             <span aria-hidden="true" className={`mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full ${mark}`} />
-            <span>{s}</span>
+            <span><ZText text={s} /></span>
           </li>
         ))}
       </ul>
@@ -114,7 +115,7 @@ function CommentaryBody({ c }: { c: Commentary }) {
           {c.error}
         </Banner>
       )}
-      <p className="max-w-[46rem] font-serif text-[1.0625rem] leading-relaxed text-ink">{c.summary}</p>
+      <p className="max-w-[46rem] font-serif text-[1.0625rem] leading-relaxed text-ink"><ZText text={c.summary} /></p>
       <div className="grid gap-5 md:grid-cols-2">
         <ListBlock title="Strengths" items={c.strengths} tone="strong" />
         <ListBlock title="Risks" items={c.risks} tone="weak" />
@@ -122,7 +123,7 @@ function CommentaryBody({ c }: { c: Commentary }) {
       {c.trend && (
         <div>
           <h4 className="text-sm font-semibold text-ink">Trend</h4>
-          <p className="mt-1.5 max-w-[46rem] text-[0.9375rem] leading-relaxed text-ink-2">{c.trend}</p>
+          <p className="mt-1.5 max-w-[46rem] text-[0.9375rem] leading-relaxed text-ink-2"><ZText text={c.trend} /></p>
         </div>
       )}
       <ListBlock title="Questions for management" items={c.questions} tone="na" />

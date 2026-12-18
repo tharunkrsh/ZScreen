@@ -91,10 +91,24 @@
   --na-soft: #1b1e22;
 
   --shadow: none;
-  --f-sans: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  --f-serif: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* Prose in DM Sans for readability; headings, the verdict and figures stay monospaced. */
+  --f-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --f-serif: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
   color-scheme: dark;
-  font-size: 87.5%;
+  font-size: 93.75%;
+}
+.terminal h1,
+.terminal h2,
+.terminal h3,
+.terminal .display-mono,
+.terminal .zname,
+.terminal span.num,
+.terminal td.num,
+.terminal th.num {
+  font-family: var(--font-mono);
+}
+.zname {
+  white-space: nowrap;
 }
 .terminal .panel {
   border-radius: 2px;

@@ -1,5 +1,6 @@
+import { ZText } from './ZText';
 import { RATING_LABEL, ratingTone, TONE_BORDER, TONE_TEXT } from '../lib/ratings';
-import { formatNumber, humaniseReason, pluralise } from '../lib/format';
+import { formatNumber, humaniseReason, pluralise, prettyZ } from '../lib/format';
 import { METRIC_GROUPS, type CompanyProfile, type Rating } from '../types';
 import { AltmanGauge } from './AltmanGauge';
 import { Disclosure } from './Disclosure';
@@ -11,7 +12,7 @@ function OverallBadge({ rating }: { rating: Rating }) {
   return (
     <p className={`flex items-center gap-2.5 ${TONE_TEXT[tone]}`}>
       <ToneIcon tone={tone} width={30} height={30} />
-      <span className="font-serif text-[2.5rem] font-semibold leading-none tracking-tight">{RATING_LABEL[rating]}</span>
+      <span className="display-mono font-serif text-[2.5rem] font-semibold leading-none tracking-tight">{RATING_LABEL[rating]}</span>
     </p>
   );
 }
@@ -23,7 +24,7 @@ export function SnapshotCard({ profile }: { profile: CompanyProfile }) {
   const total = rated + snapshot.counts['n/a'];
   const altZone = altman ? (altman.primary_model === 'Z' ? altman.z2_zone : altman.z_zone) : null;
   const altScore = altman ? (altman.primary_model === 'Z' ? altman.z2 : altman.z) : null;
-  const altModel = altman?.primary_model === 'Z' ? "Z''" : 'Z';
+  const altModel = altman?.primary_model === 'Z' ? 'Z″' : 'Z';
 
   return (
     <section aria-labelledby="snapshot-title" className={`panel overflow-hidden border-l-4 ${TONE_BORDER[tone]}`}>
@@ -73,7 +74,7 @@ export function SnapshotCard({ profile }: { profile: CompanyProfile }) {
         <div className="border-t border-rule bg-surface-2 p-5 sm:p-7 md:border-l md:border-t-0 print:border-l print:border-t-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-medium text-ink-2">
-              Altman {altman ? altman.primary_model : 'Z'} distress score
+              Altman {altman ? prettyZ(altman.primary_model) : 'Z'} distress score
             </h3>
             {altman && <ZonePill zone={altman.primary_zone} size="sm" />}
           </div>
@@ -87,7 +88,7 @@ export function SnapshotCard({ profile }: { profile: CompanyProfile }) {
                   cutoffs={altman.cutoffs[altman.primary_model]}
                 />
               </div>
-              <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink">{altman.reading}</p>
+              <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink"><ZText text={altman.reading} /></p>
               {altScore !== null && altZone && (
                 <p className="num mt-2 text-[0.8125rem] text-ink-3">
                   {altModel} for comparison: {formatNumber(altScore)} ({altZone}).

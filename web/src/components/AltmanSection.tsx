@@ -1,3 +1,4 @@
+import { ZText } from './ZText';
 import { CartesianGrid, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatNumber, yearOf } from '../lib/format';
 import { TONE_VAR, zoneTone } from '../lib/ratings';
@@ -112,7 +113,7 @@ function Contributions({ altman }: { altman: AltmanLatest }) {
 
   return (
     <table className="w-full border-collapse text-left text-sm">
-      <caption className="sr-only">What makes up the latest {model} score</caption>
+      <caption className="sr-only">What makes up the latest <ZText text={model} /> score</caption>
       <thead>
         <tr className="border-b border-rule-strong text-xs text-ink-3">
           <th scope="col" className="py-2 pr-3 font-medium">
@@ -167,7 +168,7 @@ function Contributions({ altman }: { altman: AltmanLatest }) {
       <tfoot>
         <tr>
           <th scope="row" className="py-2 pr-3 font-semibold text-ink">
-            {model} score
+            <ZText text={model} /> score
           </th>
           <td className="py-2 pr-3" />
           <td className="hidden py-2 pr-3 sm:table-cell" />
@@ -196,11 +197,11 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
     <section aria-labelledby="altman-title" className="panel p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="altman-title" className="font-serif text-2xl font-semibold text-ink">
-          Altman {model} over time
+          Altman <ZText text={model} /> over time
         </h2>
         <ZonePill zone={altman.primary_zone} />
       </div>
-      <p className="mt-1 max-w-prose text-sm text-ink-2">{altman.reading}</p>
+      <p className="mt-1 max-w-prose text-sm text-ink-2"><ZText text={altman.reading} /></p>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="min-w-0 print:hidden">
@@ -223,7 +224,7 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
       <dl className="mt-6 grid gap-x-8 gap-y-3 border-t border-rule pt-4 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-xs text-ink-3">Why this model</dt>
-          <dd className="mt-0.5 text-ink">{altman.why_model}</dd>
+          <dd className="mt-0.5 text-ink"><ZText text={altman.why_model} /></dd>
         </div>
         <div>
           <dt className="text-xs text-ink-3">Market value of equity</dt>
@@ -231,7 +232,7 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
             {altman.market_equity_source ? sentenceCase(altman.market_equity_source) : 'Not available; book equity used instead.'}
             {altman.z !== null && altman.z2 !== null && (
               <span className="num mt-1 block text-ink-3">
-                Original Z {formatNumber(altman.z)} ({altman.z_zone}), Z'' {formatNumber(altman.z2)} ({altman.z2_zone}).
+                Original Z {formatNumber(altman.z)} ({altman.z_zone}), Z″ {formatNumber(altman.z2)} ({altman.z2_zone}).
               </span>
             )}
           </dd>

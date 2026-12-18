@@ -1,3 +1,4 @@
+import { ZText } from './ZText';
 import { formatNumber } from '../lib/format';
 import type { AltmanModel, Zone } from '../types';
 
@@ -29,7 +30,7 @@ export function AltmanGauge({ model, score, zone, cutoffs }: Props) {
       <div className="relative pt-8" aria-hidden="true">
         <div className={`absolute top-0 ${labelAlign}`} style={{ left: `${markerPct}%` }}>
           <span className="num whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-sm font-semibold text-paper">
-            {model} {formatNumber(score)}
+            <ZText text={model} /> {formatNumber(score)}
           </span>
         </div>
         <div className="flex h-9 overflow-hidden rounded-md text-xs font-semibold">

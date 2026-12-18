@@ -10,7 +10,7 @@ function Wordmark() {
         <rect width="32" height="32" rx="7" fill="var(--accent)" />
         <path d="M9 10h14l-14 12h14" fill="none" stroke="var(--accent-ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="hidden font-serif text-xl font-semibold tracking-tight min-[480px]:inline">ZScreen</span>
+      <span className="display-mono hidden font-serif text-xl font-semibold tracking-tight min-[480px]:inline">ZScreen</span>
     </Link>
   );
 }
