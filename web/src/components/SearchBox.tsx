@@ -143,6 +143,7 @@ export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              setActive(-1);
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}

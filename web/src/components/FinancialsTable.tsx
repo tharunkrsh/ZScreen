@@ -159,7 +159,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
                       }}
                       onBlur={() => setTip(null)}
                       className={`cursor-default whitespace-nowrap px-3 py-2 text-right focus:outline-none focus-visible:bg-accent-soft focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
-                        v !== undefined && v < 0 ? 'text-weak' : 'text-ink'
+                        v !== undefined && v < 0 && field !== 'net_debt' ? 'text-weak' : 'text-ink'
                       } ${c < years.length - PRINT_YEARS ? 'print:hidden' : ''} ${c === years.length - 1 ? 'bg-accent-soft/60 font-medium' : ''}`}
                     >
                       {v === undefined ? <span className="text-ink-3">—</span> : formatMoney(v)}
