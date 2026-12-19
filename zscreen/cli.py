@@ -176,7 +176,8 @@ def build_site_cmd(out, demo, facts_zip, submissions_zip, tickers_json, web_dir,
     stats = site.build_site(out, client, rows, featured, demo=demo, web_dir=web_dir,
                             workers=workers, progress=progress)
     click.echo(f"Wrote {stats.written} company pages to {out} ({stats.not_covered} of them foreign filers "
-               f"marked not covered; {stats.skipped} skipped, {len(stats.errors)} errors).")
+               f"marked not covered; {stats.skipped} skipped, {len(stats.errors)} errors). "
+               f"Sector comparison: {stats.compared} companies across {stats.sector_groups} peer groups.")
     for e in stats.errors[:20]:
         click.echo(f"  error: {e}", err=True)
 

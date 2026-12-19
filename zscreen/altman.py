@@ -15,6 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
+from .classify import MANUFACTURING_SIC  # noqa: F401  (SIC rules live in classify)
+
 
 class Zone(str, Enum):
     SAFE = "Safe"
@@ -25,9 +27,6 @@ class Zone(str, Enum):
 # (distress_below, safe_above)
 Z_CUTOFFS = (1.81, 2.99)
 Z2_CUTOFFS = (1.10, 2.60)
-
-# Manufacturing SIC range, where the original Z applies best.
-MANUFACTURING_SIC = range(2000, 4000)
 
 
 @dataclass(frozen=True)

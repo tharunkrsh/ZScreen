@@ -1,0 +1,97 @@
+import json
+from datetime import date
+
+from zscreen import peers
+from zscreen.metrics import BY_KEY
+
+AS_OF = date(2026, 12, 1)
+PHARMA = [["sic4:2834", "Pharmaceutical preparations"], ["sic2:28", "Chemicals and pharmaceuticals"]]
+GROUPS = [{"level": "industry", "code": "sic4:2834", "label": "Pharmaceutical preparations"},
+          {"level": "major group", "code": "sic2:28", "label": "Chemicals and pharmaceuticals"}]
+
+
+def _row(i, lev, groups=PHARMA, period_end="2025-12-31"):
+    m = BY_KEY["debt_to_ebitda"]
+    return {"ticker": f"T{i}", "period_end": period_end, "groups": groups,
+            "goodness": {"debt_to_ebitda": peers._goodness(m, lev, "weak" if lev is None else "adequate")}}
+
+
+def _stats(levs, **kw):
+    return peers.build_stats([_row(i, v, **kw) for i, v in enumerate(levs)], AS_OF)
+
+
+def test_quartiles_are_by_quality_lower_debt_is_top():
+    s = _stats([float(x) for x in range(1, 13)])  # 1x .. 12x
+    st = s["groups"]["sic4:2834"]["metrics"]["debt_to_ebitda"]
+    assert st["n"] == 12 and st["median"] == 6.5
+    assert st["top"] < st["median"] < st["bottom"]  # top-quartile boundary is the low-debt end
+    m = BY_KEY["debt_to_ebitda"]
+    assert peers.place(m, 1.5, "strong", GROUPS, s)["quartile_label"] == "top quartile"
+    assert peers.place(m, 11.0, "weak", GROUPS, s)["quartile_label"] == "bottom quartile"
+    assert "Sector median 6.5x" in peers.place(m, 6.0, "adequate", GROUPS, s)["summary"]
+
+
+def test_negative_ebitda_ranks_worst_and_does_not_flatter_the_median():
+    s = _stats([1.0, 2.0, 3.0, 4.0, 5.0] + [None] * 7)  # 7 loss-makers
+    st = s["groups"]["sic4:2834"]["metrics"]["debt_to_ebitda"]
+    assert st["n"] == 12 and st["median"] is None  # more than half can't service debt
+    m = BY_KEY["debt_to_ebitda"]
+    assert peers.place(m, None, "weak", GROUPS, s)["quartile"] == 4
+    assert peers.place(m, None, "n/a", GROUPS, s) is None  # unknown, not ranked
+
+
+def test_net_cash_ranks_best_on_net_debt():
+    m = BY_KEY["net_debt_to_ebitda"]
+    rows = [{"ticker": f"T{i}", "period_end": "2025-12-31", "groups": PHARMA,
+             "goodness": {m.key: peers._goodness(m, v, "adequate")}} for i, v in enumerate(range(1, 12))]
+    s = peers.build_stats(rows, AS_OF)
+    assert peers.place(m, -0.8, "strong", GROUPS, s)["quartile"] == 1
+
+
+def test_falls_back_to_broader_group_when_industry_is_small():
+    small = [_row(i, float(i + 1)) for i in range(4)]  # only 4 in the industry
+    other = [_row(10 + i, float(i + 1), groups=[["sic4:2800", "Chemicals"], PHARMA[1]]) for i in range(8)]
+    s = peers.build_stats(small + other, AS_OF)
+    assert "sic4:2834" not in s["groups"]
+    p = peers.place(BY_KEY["debt_to_ebitda"], 2.0, "strong", GROUPS, s)
+    assert p["group"] == "Chemicals and pharmaceuticals" and p["n"] == 12 and p["level"] == "major group"
+
+
+def test_stale_filers_are_not_peers():
+    s = _stats([float(x) for x in range(1, 13)], period_end="2023-12-31")
+    assert s["groups"] == {} and s["companies"] == 0
+
+
+def test_stats_survive_json_round_trip_with_worst_values():
+    s = _stats([1.0] * 3 + [None] * 9)
+    back = peers.from_json(json.loads(json.dumps(peers.to_json(s))))
+    assert peers.place(BY_KEY["debt_to_ebitda"], None, "weak", GROUPS, back)["quartile"] == 4
+
+
+def _profile(lev):
+    return {"ticker": "X", "financial_company": False, "peer_groups": GROUPS,
+            "latest": {"period_end": "2025-12-31"},
+            "metrics": [{"key": "debt_to_ebitda", "label": "Debt / EBITDA", "group": "Leverage",
+                         "value": lev, "display": f"{lev:.1f}x", "rating": "weak"}],
+            "talking_points": {"for": ["No ratio rates strong or adequate."], "against": ["x"],
+                               "trend": "t", "questions": ["q"]}}
+
+
+def test_annotate_adds_placements_and_one_point_without_changing_ratings():
+    s = _stats([float(x) for x in range(1, 13)])
+    p = _profile(11.5)
+    out = peers.annotate(p, s)
+    assert p["metrics"][0].get("sector") is None  # input untouched
+    assert out["metrics"][0]["rating"] == "weak"  # context only
+    assert out["metrics"][0]["sector"]["quartile"] == 4
+    tp = out["talking_points"]
+    assert "bottom quartile of 12 companies in Pharmaceutical preparations" in tp["against"][-1]
+    assert tp["questions"][0].startswith("Why is debt / ebitda weaker")
+    assert peers.peer_row(p)["goodness"]["debt_to_ebitda"] == -11.5
+
+
+def test_annotate_without_stats_or_for_financials_places_nothing():
+    assert peers.annotate(_profile(2.0), None)["metrics"][0]["sector"] is None
+    fin = {**_profile(2.0), "financial_company": True}
+    assert peers.annotate(fin, _stats([float(x) for x in range(1, 13)]))["metrics"][0]["sector"] is None
+    assert peers.peer_row(fin) is None

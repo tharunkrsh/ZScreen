@@ -1,6 +1,7 @@
 import { capitalise, DERIVED_FIELDS, fieldLabel, formatMoney, formatMoneyFull, thresholdsInWords } from '../lib/format';
 import type { FieldKey, Metric } from '../types';
 import { HistoryChart } from './HistoryChart';
+import { QuartileStrip } from './SectorPlacement';
 
 function SourceTag({ metric, field }: { metric: Metric; field: FieldKey }) {
   const tag = metric.sources[field];
@@ -23,6 +24,7 @@ export function MetricDetail({ metric }: { metric: Metric }) {
           <h4 className="text-xs text-ink-3">Thresholds</h4>
           <p className="mt-0.5 text-ink">{thresholdsInWords(metric)}</p>
         </div>
+        {metric.sector && <QuartileStrip s={metric.sector} display={metric.display} />}
         {inputs.length > 0 && (
           <div>
             <h4 className="text-xs text-ink-3">Inputs, latest year</h4>

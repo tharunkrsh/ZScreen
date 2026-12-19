@@ -135,6 +135,26 @@ export interface Metric {
   sources: FieldSources;
   /** Oldest first. */
   history: HistoryPoint[];
+  /** Where the ratio sits among sector peers. Context only: never changes the rating. */
+  sector?: SectorPlacement | null;
+}
+
+/** A ratio placed in the narrowest peer group with enough companies (see zscreen/peers.py). */
+export interface SectorPlacement {
+  group: string;
+  level: 'industry' | 'major group' | 'division';
+  n: number;
+  median: number | null;
+  /** Boundary of the best quarter, and of the worst quarter, in the ratio's own units. */
+  top: number | null;
+  bottom: number | null;
+  median_display: string;
+  top_display: string;
+  bottom_display: string;
+  /** 1 = top (best) quartile, 4 = bottom (worst). By quality: for debt, top means the least debt. */
+  quartile: 1 | 2 | 3 | 4;
+  quartile_label: string;
+  summary: string;
 }
 
 /** Six-level financial risk profile, modelled on agency leverage tables. Not a credit rating. */
@@ -210,6 +230,10 @@ export interface CompanyProfile {
   talking_points: TalkingPoints | null;
   /** Debt due by fiscal year from the 10-K debt note. Optional: older static data has none. */
   maturities?: MaturityWall | null;
+  /** Peer groups from the SIC code, narrowest first; empty for financial companies. */
+  peer_groups?: { level: string; code: string; label: string }[];
+  /** Date of the sector statistics the placements use; null when there's no comparison. */
+  sector_stats_as_of?: string | null;
 }
 
 /** Points for and against lending, from the rule-based note. Never a verdict. */

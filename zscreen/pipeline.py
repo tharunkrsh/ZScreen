@@ -13,15 +13,12 @@ from typing import Any
 
 from . import altman, metrics, verdicts
 from .checks import is_hard_fail, run_checks
+from .classify import FINANCIAL_SECTORS, FINANCIAL_SIC, REIT_SIC, classify  # noqa: F401
 from .edgar import EdgarClient, EdgarError
 from .extract import Extraction, extract, extract_history
 from .prices import PriceFn
 from .successors import PREDECESSORS
 
-REIT_SIC = 6798
-# Banks, lenders, brokers, insurers (6000-6499) and holding/investment offices other than REITs.
-FINANCIAL_SIC = set(range(6000, 6500)) | (set(range(6700, 6800)) - {REIT_SIC})
-FINANCIAL_SECTORS = {"Financials"}
 FINANCIAL_CAVEAT = (
     "This looks like a bank, insurer or other financial company. Altman Z and the "
     "leverage and liquidity ratios here are built for operating companies: deposits, policy "
@@ -257,8 +254,8 @@ def build_profile(
             doc, history, data_cik = pred_doc, pred_history, pred_cik
             predecessor_note = (f"figures are from the 10-Ks of {pred_name} (CIK {pred_cik}), the predecessor "
                                 "company; the new holding company hasn't filed its first 10-K yet")
-    financial = (sic in FINANCIAL_SIC) if sic is not None else sector in FINANCIAL_SECTORS
-    reit = sic == REIT_SIC if sic is not None else sector == "Real Estate"
+    kind = classify(sic, sector, sub.get("sicDescription", ""))
+    financial, reit = kind.financial, kind.reit
     profile: dict[str, Any] = {
         "ticker": ticker,
         "cik": cik,
@@ -283,6 +280,7 @@ def build_profile(
         "latest": None,
         "talking_points": None,
         "maturities": None,
+        "peer_groups": [{"level": g.level, "code": g.code, "label": g.label} for g in kind.peer_groups],
     }
     if not history:
         form = foreign_annual_form(sub)
@@ -378,10 +376,14 @@ def build_profile(
                           "Non-manufacturer, or no market value: Z'' (no sales/assets term, book equity)."),
         }
     snap = verdicts.snapshot(vds, zone, latest_ex.values)
-    if financial:
+    if not kind.rated:
+        # Shown for reference only: no rating on any ratio, group or the company as a whole.
         snap.overall = verdicts.NA
         snap.risk_profile = None
+        snap.group_ratings = {}
         snap.headline = "Not rated: operating-company credit ratios don't apply to financial companies."
+        for m in profile["metrics"]:
+            m["rating"] = verdicts.NA
     profile["snapshot"] = {
         "overall": snap.overall,
         "headline": snap.headline,

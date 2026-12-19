@@ -5,6 +5,7 @@ import type { Metric } from '../types';
 import { IconChevron } from './Icons';
 import { MetricDetail } from './MetricDetail';
 import { RatingPill } from './RatingPill';
+import { SectorLine } from './SectorPlacement';
 import { Sparkline } from './Sparkline';
 import { TrendIndicator } from './TrendIndicator';
 
@@ -35,6 +36,7 @@ export function MetricRow({ metric }: { metric: Metric }) {
         <span className="min-w-0 sm:row-span-1">
           <span className="block font-semibold text-ink">{metric.label}</span>
           <span className="mt-0.5 block text-sm leading-snug text-ink-2">{metric.reading}</span>
+          {metric.sector && <SectorLine s={metric.sector} />}
         </span>
         <span className="num text-right text-lg font-semibold text-ink sm:text-base">{tidyDisplay(metric.display)}</span>
         <span className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 sm:contents">

@@ -6,6 +6,7 @@ Run with `zscreen serve` (live SEC data) or `zscreen serve --demo`
 
 from __future__ import annotations
 
+import json
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -18,13 +19,14 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
-from . import __version__, commentary
+from . import __version__, commentary, peers
 from .edgar import EdgarClient, EdgarError
 from .pipeline import build_profile
 from .prices import PriceFn, yfinance_close
 
 STATIC_DIR = Path(__file__).parent / "static"
 UNIVERSE_CSV = Path("data/universe.csv")
+SECTOR_STATS_JSON = Path("site/data/sectors.json")  # written by `zscreen build-site site ...`
 FEATURED_LIVE = ["AAPL", "MSFT", "KO", "F", "BA", "INTC", "T", "NKE"]
 
 
@@ -40,6 +42,7 @@ class State:
     client: Any
     price_fn: PriceFn
     universe: pd.DataFrame | None
+    sector_stats: dict[str, Any] | None = None  # for the latest view only; see peers.py
     stories: dict[str, str] = field(default_factory=dict)
     profiles: OrderedDict = field(default_factory=OrderedDict)
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -74,8 +77,15 @@ def _load_universe(path: Path) -> pd.DataFrame | None:
         return None
 
 
+def _load_sector_stats(path: Path) -> dict[str, Any] | None:
+    try:
+        return peers.from_json(json.loads(path.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def create_app(demo: bool = False, offline: bool = False, client: Any = None,
-               price_fn: PriceFn | None = None) -> FastAPI:
+               price_fn: PriceFn | None = None, sector_stats: dict[str, Any] | None = None) -> FastAPI:
     if demo:
         from .demo import DemoClient
 
@@ -84,7 +94,8 @@ def create_app(demo: bool = False, offline: bool = False, client: Any = None,
                       stories={c.ticker: c.story for c in dc.companies})
     else:
         state = State(demo=False, offline=offline, client=client or EdgarClient(offline=offline),
-                      price_fn=price_fn or yfinance_close, universe=_load_universe(UNIVERSE_CSV))
+                      price_fn=price_fn or yfinance_close, universe=_load_universe(UNIVERSE_CSV),
+                      sector_stats=sector_stats or _load_sector_stats(SECTOR_STATS_JSON))
 
     app = FastAPI(title="ZScreen", version=__version__)
     app.state.zs = state
@@ -135,7 +146,8 @@ def create_app(demo: bool = False, offline: bool = False, client: Any = None,
             day = date.fromisoformat(as_of) if as_of else date.today()
         except ValueError as e:
             raise _err(400, "bad_date", "as_of must be a date like 2024-06-30.") from e
-        key = (ticker, day, cik)
+        latest_view = as_of is None
+        key = (ticker, day, cik, latest_view)
         with state.lock:
             if key in state.profiles:
                 state.profiles.move_to_end(key)
@@ -149,6 +161,8 @@ def create_app(demo: bool = False, offline: bool = False, client: Any = None,
         if not p["years"]:
             code = "not_covered" if p["status"] == "not_covered" else "not_found"
             raise _err(404, code, p["reason"] or "No 10-K filings found for this company.")
+        # Sector stats are a snapshot of today's filings, so an earlier "as of" view has none.
+        p = peers.annotate(p, state.sector_stats if latest_view else None)
         with state.lock:
             state.profiles[key] = p
             while len(state.profiles) > 64:

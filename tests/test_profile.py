@@ -138,3 +138,10 @@ def test_maturity_points_flag_debt_due_beyond_cash():
 def test_demo_profile_has_a_maturity_wall(demo):
     p = _profile(demo, "ZQRY")
     assert p["maturities"] is None or p["maturities"]["buckets"][0]["amount"] > 0
+
+
+def test_financial_company_has_no_ratings_anywhere(demo):
+    p = _profile(demo, "ZGVB")
+    assert p["snapshot"]["group_ratings"] == {}
+    assert {m["rating"] for m in p["metrics"]} == {"n/a"}
+    assert p["peer_groups"] == []

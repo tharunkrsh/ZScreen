@@ -25,7 +25,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from . import __version__
+from . import __version__, peers
 from .edgar import EdgarError
 from .pipeline import build_profile, foreign_annual_form, not_covered_reason
 from .prices import no_prices
@@ -89,6 +89,8 @@ class BuildStats:
     written: int = 0
     not_covered: int = 0
     skipped: int = 0
+    sector_groups: int = 0  # peer groups with enough companies for a sector comparison
+    compared: int = 0  # company files given a sector comparison
     errors: list[str] = field(default_factory=list)
 
 
@@ -169,6 +171,8 @@ def build_site(
             for cik, rows in by_cik.items()]
 
     stats, search = BuildStats(), []
+    peer_rows: list[dict[str, Any]] = []
+    to_compare: list[int] = []  # CIKs whose files get a sector comparison in the second stage
     if workers > 1:
         pool = ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(client, as_of, demo))
         results = pool.map(_profile_one, jobs, chunksize=16)
@@ -185,6 +189,9 @@ def build_site(
                 if err:
                     stats.errors.append(err)
                 continue
+            if p.get("peer_groups") and not p.get("financial_company"):
+                to_compare.append(cik)
+                peer_rows.append(peers.peer_row(p))
             for row in by_cik[cik]:
                 try:
                     _dump(data / "company" / f"{row['ticker']}.json", {**p, "ticker": row["ticker"]})
@@ -198,6 +205,8 @@ def build_site(
         if pool:
             pool.shutdown()
 
+    _compare_sectors(data, by_cik, to_compare, peer_rows, as_of, stats)
+
     have = {s[0] for s in search}
     search.sort(key=lambda s: s[0])
     _dump(data / "search.json", {"companies": search})
@@ -210,6 +219,28 @@ def build_site(
         "version": __version__,
     })
     return stats
+
+
+def _compare_sectors(data: Path, by_cik: dict[int, list[dict[str, Any]]], ciks: list[int],
+                     rows: list[dict[str, Any] | None], as_of: date, stats: BuildStats) -> None:
+    """Second stage, once every company is profiled: sector stats into data/sectors.json, then
+    each comparable company's files rewritten with its placements."""
+    sector_stats = peers.build_stats([r for r in rows if r], as_of)
+    _dump(data / "sectors.json", peers.to_json(sector_stats))
+    stats.sector_groups = len(sector_stats["groups"])
+    if not sector_stats["groups"]:
+        return
+    for cik in ciks:
+        tickers = [r["ticker"] for r in by_cik[cik]]
+        files = [data / "company" / f"{t}.json" for t in tickers]
+        existing = [f for f in files if f.exists()]
+        if not existing:
+            continue
+        p = peers.annotate(json.loads(existing[0].read_text(encoding="utf-8")), sector_stats)
+        for f, t in zip(files, tickers):
+            if f.exists():
+                _dump(f, {**p, "ticker": t})
+        stats.compared += 1
 
 
 def demo_inputs() -> tuple[Any, list[dict[str, Any]], list[dict[str, Any]]]:

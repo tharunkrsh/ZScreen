@@ -25,7 +25,7 @@ export function MetricsSection({ profile }: { profile: CompanyProfile }) {
               <h3 id={`grp-${group}`} className="font-serif text-lg font-semibold text-ink">
                 {group}
               </h3>
-              <RatingPill rating={profile.snapshot.group_ratings[group] ?? 'n/a'} size="sm" />
+              {!profile.financial_company && <RatingPill rating={profile.snapshot.group_ratings[group] ?? 'n/a'} size="sm" />}
             </div>
             <ul>
               {metrics.map((m) => (

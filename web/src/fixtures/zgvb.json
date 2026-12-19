@@ -774,7 +774,7 @@
       "value": 0.38709677416799526,
       "display": "38.7%",
       "note": "",
-      "rating": "strong",
+      "rating": "n/a",
       "trend": "stable",
       "reading": "Debt funds 38.7% of capital: conservative capital structure, stable over 3 years.",
       "formula": "Total debt / (total debt + book equity)",
@@ -911,7 +911,7 @@
       "value": 1.9333333330017444,
       "display": "1.9x",
       "note": "",
-      "rating": "weak",
+      "rating": "n/a",
       "trend": "stable",
       "reading": "EBIT covers interest 1.9x: thin interest cover, stable over 3 years.",
       "formula": "EBIT / interest expense",
@@ -1247,7 +1247,7 @@
       "value": 0.6628571430395072,
       "display": "66.3%",
       "note": "",
-      "rating": "strong",
+      "rating": "n/a",
       "trend": "improving",
       "reading": "Operating margin of 66.3%: high, improving over 3 years.",
       "formula": "EBIT / sales",
@@ -1315,7 +1315,7 @@
       "value": 0.01592639999455498,
       "display": "1.6%",
       "note": "",
-      "rating": "weak",
+      "rating": "n/a",
       "trend": "stable",
       "reading": "Return on assets of 1.6%: weak, stable over 3 years.",
       "formula": "Net income / total assets",
@@ -1383,7 +1383,7 @@
       "value": 0.08442622937805355,
       "display": "+8.4%",
       "note": "",
-      "rating": "strong",
+      "rating": "n/a",
       "trend": "stable",
       "reading": "Revenue grew 8.4% on the prior year, a steady pace.",
       "formula": "Sales / prior-year sales - 1",
@@ -1449,7 +1449,7 @@
       "value": 0.2813999999832197,
       "display": "28.1%",
       "note": "",
-      "rating": "strong",
+      "rating": "n/a",
       "trend": "improving",
       "reading": "Free cash flow is 28.1% of debt: could repay debt quickly, improving over 3 years.",
       "formula": "(Operating cash flow - capex) / total debt",
@@ -1519,7 +1519,7 @@
       "value": 0.2679999999970766,
       "display": "26.8%",
       "note": "",
-      "rating": "strong",
+      "rating": "n/a",
       "trend": "stable",
       "reading": "Free cash flow margin of 26.8%: strong cash conversion, stable over 3 years.",
       "formula": "(Operating cash flow - capex) / sales",
@@ -1591,12 +1591,7 @@
       "Return on assets of 1.6%: weak, stable over 3 years.",
       "Debt funds 38.7% of capital: conservative capital structure, stable over 3 years."
     ],
-    "group_ratings": {
-      "Leverage": "strong",
-      "Coverage": "weak",
-      "Profitability": "adequate",
-      "Cash flow": "strong"
-    },
+    "group_ratings": {},
     "counts": {
       "strong": 5,
       "adequate": 0,
@@ -1616,5 +1611,6 @@
     "filing_url": null
   },
   "talking_points": null,
-  "maturities": null
+  "maturities": null,
+  "peer_groups": []
 }

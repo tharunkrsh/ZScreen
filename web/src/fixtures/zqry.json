@@ -2218,5 +2218,22 @@
     "operating_cash_flow": 543070138.0,
     "complete": true,
     "source": "Debt maturity table in the 10-K debt note (principal; excludes leases and discounts)"
-  }
+  },
+  "peer_groups": [
+    {
+      "level": "industry",
+      "code": "sic4:1400",
+      "label": "Mining & quarrying of nonmetallic minerals"
+    },
+    {
+      "level": "major group",
+      "code": "sic2:14",
+      "label": "Non-metal mining and quarrying"
+    },
+    {
+      "level": "division",
+      "code": "div:10",
+      "label": "Mining"
+    }
+  ]
 }

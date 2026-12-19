@@ -52,7 +52,8 @@ of key figures, and data-quality warnings.
 Rules:
 - Use only figures that appear in the JSON. Quote them as they appear there (for example \
 "3.1x", "12.4%", "$1,250m"). Never compute new figures, estimate, or bring in outside facts, \
-news, market data or peer comparisons.
+news or market data. Compare with peers only through the "sector" entries given (median and \
+quartile in the named peer group), and name the peer group when you do.
 - Plain, direct English for a busy credit officer. No hedging boilerplate, no marketing tone.
 - Weigh what matters for a lender: ability to service and repay debt (leverage, coverage, \
 cash flow), liquidity and refinancing risk, and the direction of travel.
@@ -97,7 +98,7 @@ def payload(profile: dict[str, Any], years: int = 5) -> dict[str, Any]:
                 hist[f] = f"{h['value'] * 100:.1f}%" if m["unit"] == "%" else f"{h['value']:.1f}x"
         mets.append({"metric": m["label"], "group": m["group"], "latest": m["display"],
                      "rating": m["rating"], "trend": m["trend"], "reading": m["reading"],
-                     "by_year": hist})
+                     "by_year": hist, "sector": (m.get("sector") or {}).get("summary")})
     a = profile.get("altman")
     altman = None
     if a:

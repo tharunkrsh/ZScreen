@@ -2,6 +2,7 @@
 
 import json
 import zipfile
+from datetime import date
 
 from click.testing import CliRunner
 
@@ -130,3 +131,36 @@ def test_foreign_filer_gets_searchable_not_covered_page(tmp_path):
     stub = _read(out / "data" / "company" / "NOFX.json")
     assert stub["status"] == "not_covered" and "20-F" in stub["reason"] and stub["years"] == []
     assert ["NOFX", "No Facts Inc", 1234567] in _read(out / "data" / "search.json")["companies"]
+
+
+def _peers_client(n=12):
+    from conftest import FakeClient, acme
+    docs, sics = {}, {}
+    for i in range(n):
+        d = acme()
+        for f in d["facts"]["us-gaap"]["AssetsCurrent"]["units"]["USD"]:
+            f["val"] = 300 + 40 * i  # current ratio 1.0x .. 2.5x
+        docs[100 + i], sics[100 + i] = d, 3571
+    return FakeClient(docs, sics), [{"ticker": f"P{i}", "cik": 100 + i, "name": f"Peer {i}"} for i in range(n)]
+
+
+def test_second_stage_writes_sector_stats_and_places_each_company(tmp_path):
+    client, rows = _peers_client()
+    stats = site.build_site(tmp_path, client, rows, [], as_of=date(2024, 6, 1))
+    assert stats.written == 12 and stats.compared == 12 and stats.sector_groups >= 1
+    sectors = _read(tmp_path / "data" / "sectors.json")
+    assert "sic4:3571" in sectors["groups"]
+    best = _read(tmp_path / "data" / "company" / "P11.json")
+    cr = next(m for m in best["metrics"] if m["key"] == "current_ratio")
+    assert cr["sector"]["quartile_label"] == "top quartile" and cr["sector"]["n"] == 12
+    worst = _read(tmp_path / "data" / "company" / "P0.json")
+    cr0 = next(m for m in worst["metrics"] if m["key"] == "current_ratio")
+    assert cr0["sector"]["quartile"] == 4
+
+
+def test_too_few_peers_means_no_comparison(tmp_path):
+    client, rows = _peers_client(5)
+    stats = site.build_site(tmp_path, client, rows, [], as_of=date(2024, 6, 1))
+    assert stats.sector_groups == 0 and stats.compared == 0
+    p = _read(tmp_path / "data" / "company" / "P0.json")
+    assert all(m.get("sector") is None for m in p["metrics"])

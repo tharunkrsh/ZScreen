@@ -105,3 +105,24 @@ def test_foreign_filer_is_not_covered(monkeypatch):
     r = TestClient(app).get("/api/company/ABRD")
     assert r.status_code == 404
     assert r.json()["detail"]["code"] == "not_covered" and "20-F" in r.json()["detail"]["message"]
+
+
+def test_sector_comparison_on_latest_view_only():
+    from datetime import date
+
+    from zscreen import peers
+    from zscreen.demo import DemoClient
+    from zscreen.pipeline import build_profile
+
+    dc = DemoClient()
+    base = build_profile(dc, "ZQRY", 9900004, dc.price, as_of=date.today(), demo=True)
+    # Make ZQRY's own peer group big enough by repeating its row with small differences.
+    row = peers.peer_row(base)
+    rows = [{**row, "goodness": {k: v + i * 0.01 for k, v in row["goodness"].items()}} for i in range(12)]
+    stats = peers.build_stats(rows, date.fromisoformat(row["period_end"]))
+    c = TestClient(create_app(demo=True))
+    c.app.state.zs.sector_stats = stats
+    latest = c.get("/api/company/ZQRY").json()
+    assert any(m["sector"] for m in latest["metrics"])
+    past = c.get("/api/company/ZQRY", params={"as_of": "2024-06-30"}).json()
+    assert all(m["sector"] is None for m in past["metrics"])
