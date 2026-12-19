@@ -19,7 +19,7 @@ type State =
   | { status: 'idle' }
   | { status: 'loading'; startedAt: number; previous: Commentary | null }
   | { status: 'done'; data: Commentary }
-  | { status: 'error'; error: unknown; previous: Commentary | null };
+  | { status: 'error'; error: unknown; previous: Commentary | null; refresh: boolean };
 
 const DEFAULT_REVIEW_NOTE = 'Drafted from the filing figures above. Review before use.';
 
@@ -162,12 +162,13 @@ export function CommentaryCard({ ticker, companyName, asOf }: Props) {
 
   const run = (refresh: boolean) => {
     const id = ++runId.current;
-    const previous = state.status === 'done' ? state.data : null;
+    // Keep the last good draft through a failed regenerate and its retries.
+    const previous = state.status === 'done' ? state.data : state.status === 'idle' ? null : state.previous;
     setState({ status: 'loading', startedAt: Date.now(), previous });
     setCopied('idle');
     draftCommentary(ticker, { ...(asOf ? { as_of: asOf } : {}), ...(refresh ? { refresh: true } : {}) }).then(
       (data) => id === runId.current && setState({ status: 'done', data }),
-      (error: unknown) => id === runId.current && setState({ status: 'error', error, previous }),
+      (error: unknown) => id === runId.current && setState({ status: 'error', error, previous, refresh }),
     );
   };
 
@@ -228,7 +229,7 @@ export function CommentaryCard({ ticker, companyName, asOf }: Props) {
         {state.status === 'loading' && <LoadingBody startedAt={state.startedAt} />}
         {state.status === 'error' && (
           <div className="space-y-4">
-            <ErrorState error={state.error} onRetry={() => run(false)} compact />
+            <ErrorState error={state.error} onRetry={() => run(state.refresh)} compact />
             {state.previous && <CommentaryBody c={state.previous} />}
           </div>
         )}

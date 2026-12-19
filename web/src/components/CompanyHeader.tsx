@@ -30,6 +30,13 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
     setDraft(asOfParam ?? profile.as_of ?? '');
   }, [asOfParam, profile.as_of]);
 
+  /** Load the typed date once it's complete and plausible (EDGAR's XBRL data starts in the 1990s). */
+  const commitDraft = () => {
+    const v = draft;
+    if (!ISO_DATE.test(v) || v < '1994-01-01' || v === (asOfParam ?? profile.as_of)) return;
+    onAsOfChange(v);
+  };
+
   const industry = profile.sic_description
     ? `${profile.sic_description}${profile.sic ? ` (SIC ${profile.sic})` : ''}`
     : profile.sic
@@ -62,11 +69,16 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
                 type="date"
                 value={draft}
                 max={new Date().toISOString().slice(0, 10)}
+                min="1994-01-01"
                 onChange={(e) => {
-                  const v = e.target.value;
-                  setDraft(v);
-                  if (v === '') onAsOfChange(null);
-                  else if (ISO_DATE.test(v) && v !== (asOfParam ?? profile.as_of)) onAsOfChange(v);
+                  // Only keep the draft while typing: the date pickers report every half-typed
+                  // value (year 0002, day 01) as valid, and reloading would unmount the input.
+                  setDraft(e.target.value);
+                  if (e.target.value === '') onAsOfChange(null);
+                }}
+                onBlur={() => commitDraft()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitDraft();
                 }}
                 aria-describedby="as-of-help"
                 className="num h-9 rounded-md border border-rule-strong bg-surface px-2 text-sm text-ink focus:border-accent focus:outline-none"

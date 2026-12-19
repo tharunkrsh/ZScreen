@@ -82,14 +82,22 @@ export function useShortcuts() {
 
 export function ShortcutsPanel({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
     closeRef.current?.focus();
-    return () => prev?.focus?.();
+    return () => {
+      // Give focus back only if it's still on the panel (or was lost with it): a shortcut such
+      // as "/" may already have moved it somewhere on purpose.
+      const now = document.activeElement;
+      if (!now || now === document.body || panel?.contains(now)) prev?.focus?.();
+    };
   }, []);
 
   return (
     <div
+      ref={panelRef}
       role="dialog"
       aria-modal="false"
       aria-labelledby="shortcuts-title"
