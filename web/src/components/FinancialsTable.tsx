@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DERIVED_FIELDS, fieldLabel, formatDate, formatMoney, formatMoneyFull } from '../lib/format';
 import type { FieldKey, YearRecord } from '../types';
 
-const ROWS: FieldKey[] = [
+export const ROWS: FieldKey[] = [
   'sales',
   'ebit',
   'ebitda',

@@ -6,13 +6,16 @@ import { CompanyHeader } from '../components/CompanyHeader';
 import { CompanyNotices } from '../components/CompanyNotices';
 import { CompanySkeleton } from '../components/CompanySkeleton';
 import { ErrorState } from '../components/ErrorState';
-import { FinancialsTable } from '../components/FinancialsTable';
+import { FinancialsTable, ROWS as FIN_ROWS } from '../components/FinancialsTable';
+import { IconDownload } from '../components/Icons';
+import { MaturityCard } from '../components/MaturityCard';
 import { MetricsSection } from '../components/MetricsSection';
 import { SnapshotCard } from '../components/SnapshotCard';
 import { TalkingPointsCard } from '../components/TalkingPointsCard';
 import { WaitlistPanel } from '../components/WaitlistPanel';
 import { WarningsList } from '../components/WarningsList';
 import { getCompany } from '../lib/api';
+import { downloadText, financialsCsv } from '../lib/csv';
 import { IS_STATIC } from '../lib/env';
 import { addRecent } from '../lib/storage';
 import { useAsync } from '../lib/useAsync';
@@ -30,13 +33,26 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
         <TalkingPointsCard profile={profile} />
         {IS_STATIC ? <WaitlistPanel /> : <CommentaryCard ticker={profile.ticker} companyName={profile.name} asOf={asOf} />}
         <MetricsSection profile={profile} />
+        <MaturityCard profile={profile} />
         <AltmanSection profile={profile} />
 
         <section aria-labelledby="fin-title" className="print-avoid-break">
-          <h2 id="fin-title" className="font-serif text-2xl font-semibold text-ink">
-            Financials
-          </h2>
-          <p className="mt-1 text-sm text-ink-2">Figures from each year’s 10-K. EBITDA, free cash flow and net debt are calculated.</p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="fin-title" className="font-serif text-2xl font-semibold text-ink">
+                Financials
+              </h2>
+              <p className="mt-1 text-sm text-ink-2">Figures from each year’s 10-K. EBITDA, free cash flow and net debt are calculated.</p>
+            </div>
+            <button
+              type="button"
+              className="btn no-print"
+              onClick={() => downloadText(financialsCsv(profile, FIN_ROWS), `${profile.ticker}-zscreen-financials.csv`)}
+            >
+              <IconDownload width={15} height={15} />
+              Download CSV
+            </button>
+          </div>
           <div className="mt-3">
             <FinancialsTable years={profile.years} />
           </div>

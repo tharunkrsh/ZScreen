@@ -103,3 +103,38 @@ def test_no_talking_points_for_financial_companies(demo):
 def test_weak_company_still_has_points_for(demo):
     tp = _profile(demo, "ZQRY")["talking_points"]  # no strong ratios, several adequate
     assert len(tp["for"]) == 3 and "interest" in tp["for"][0].lower()
+
+
+def _wall_ex(cash, **mat):
+    from zscreen.extract import Extraction
+    ex = Extraction(cik=1, name="X", period_end=date(2025, 12, 31), fiscal_year=2025)
+    ex.values["cash"], ex.values["operating_cash_flow"] = cash, 900.0
+    ex.maturities = mat
+    return ex
+
+
+def test_maturity_wall_buckets_and_two_year_share():
+    from zscreen.pipeline import maturity_wall
+    w = maturity_wall(_wall_ex(500.0, y1=300.0, y2=700.0, y3=200.0, y4=100.0, y5=100.0, later=600.0))
+    assert [b["label"] for b in w["buckets"]] == ["FY2026", "FY2027", "FY2028", "FY2029", "FY2030", "After FY2030"]
+    assert w["due_2y"] == 1000.0 and w["scheduled_total"] == 2000.0 and w["share_2y"] == 0.5
+    assert w["complete"] and w["cash"] == 500.0
+
+
+def test_maturity_wall_needs_the_next_two_years():
+    from zscreen.pipeline import maturity_wall
+    assert maturity_wall(_wall_ex(500.0, y1=300.0, later=600.0)) is None
+    assert maturity_wall(_wall_ex(500.0, y2=300.0, y3=1.0, later=600.0)) is None
+
+
+def test_maturity_points_flag_debt_due_beyond_cash():
+    from zscreen.pipeline import maturity_points, maturity_wall
+    pro, against, qs = maturity_points(maturity_wall(_wall_ex(500e6, y1=1e9, y2=1.5e9, y3=1e9)))
+    assert not pro and "$2.5bn" in against[0] and "$500m" in against[0] and "FY2026-27" in qs[0]
+    pro, against, qs = maturity_points(maturity_wall(_wall_ex(5e9, y1=1e9, y2=1.5e9, y3=1e9)))
+    assert pro and not against and not qs
+
+
+def test_demo_profile_has_a_maturity_wall(demo):
+    p = _profile(demo, "ZQRY")
+    assert p["maturities"] is None or p["maturities"]["buckets"][0]["amount"] > 0

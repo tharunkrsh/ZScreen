@@ -282,6 +282,7 @@ def build_profile(
         "reason": "",
         "latest": None,
         "talking_points": None,
+        "maturities": None,
     }
     if not history:
         form = foreign_annual_form(sub)
@@ -390,8 +391,58 @@ def build_profile(
         "method": snap.method,
         "risk_profile": snap.risk_profile,
     }
+    profile["maturities"] = None if financial else maturity_wall(latest_ex)
     profile["talking_points"] = None if financial else talking_points(profile)
     return profile
+
+
+MATURITY_BUCKETS = ("y1", "y2", "y3", "y4", "y5", "later")
+
+
+def maturity_wall(ex: Extraction) -> dict[str, Any] | None:
+    """Principal due by fiscal year from the debt note's maturity table, beside cash and operating
+    cash flow. None unless the next two years and at least one more bucket are tagged."""
+    m = ex.maturities
+    if "y1" not in m or "y2" not in m or len(m) < 3:
+        return None
+    fy = ex.fiscal_year or ex.period_end.year
+    buckets = [{"key": k, "label": (f"FY{fy + i + 1}" if k != "later" else f"After FY{fy + 5}"),
+                "amount": _num(m.get(k))} for i, k in enumerate(MATURITY_BUCKETS)]
+    scheduled = sum(v for v in m.values())
+    due_2y = m["y1"] + m["y2"]
+    return {
+        "period_end": ex.period_end.isoformat(),
+        "fiscal_year": fy,
+        "buckets": buckets,
+        "scheduled_total": _num(scheduled),
+        "due_2y": _num(due_2y),
+        "share_2y": _num(due_2y / scheduled) if scheduled > 0 else None,
+        "cash": _num(ex.values.get("cash")),
+        "operating_cash_flow": _num(ex.values.get("operating_cash_flow")),
+        "complete": len(m) == len(MATURITY_BUCKETS),
+        "source": "Debt maturity table in the 10-K debt note (principal; excludes leases and discounts)",
+    }
+
+
+def _bn(v: float) -> str:
+    return f"${v / 1e9:,.1f}bn" if abs(v) >= 1e9 else f"${v / 1e6:,.0f}m"
+
+
+def maturity_points(wall: dict[str, Any] | None) -> tuple[list[str], list[str], list[str]]:
+    """(for, against, questions) points from the maturity wall."""
+    if not wall or not wall["due_2y"]:
+        return [], [], []
+    due, cash, share = wall["due_2y"], wall["cash"], wall["share_2y"]
+    fy = wall["fiscal_year"]
+    years = f"FY{fy + 1}-{str(fy + 2)[-2:]}"
+    pct = f" ({share:.0%} of scheduled debt)" if share is not None else ""
+    if cash is not None and due > cash:
+        against = [f"{_bn(due)} of debt falls due in {years}{pct}, more than its {_bn(cash)} of cash: "
+                   "it relies on refinancing or cash flow to repay it."]
+        return [], against, [f"How will the {_bn(due)} due in {years} be refinanced or repaid?"]
+    if cash is not None:
+        return [f"Cash of {_bn(cash)} covers the {_bn(due)} of debt due in {years}."], [], []
+    return [], [], []
 
 
 FOREIGN_ANNUAL_FORMS = ("20-F", "40-F")
@@ -424,5 +475,7 @@ def talking_points(profile: dict[str, Any]) -> dict[str, Any]:
     pro = [m["reading"] for m in mets if m["rating"] == "strong"][:3]
     adequate = sorted((m for m in mets if m["rating"] == "adequate"), key=lambda m: order.get(m["group"], 9))
     pro += [m["reading"] for m in adequate][: max(0, 3 - len(pro))]
-    return {"for": pro or ["No ratio rates strong or adequate."], "against": note.risks,
-            "trend": note.trend, "questions": note.questions}
+    m_for, m_against, m_q = maturity_points(profile.get("maturities"))
+    against = [r for r in note.risks if r != "No metric rates as weak."] + m_against
+    return {"for": (pro + m_for) or ["No ratio rates strong or adequate."],
+            "against": against or note.risks, "trend": note.trend, "questions": m_q + note.questions}

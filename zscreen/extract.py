@@ -99,6 +99,17 @@ LTD_NEXT_YEAR_TAGS = ["LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMo
 # Single all-in totals some companies tag instead of the parts.
 # Short-term debt reclassified as long-term because it will be refinanced.
 REFINANCED_TAGS = ["ShortTermDebtRefinancedAmount"]
+# Debt maturity table in the debt note: principal due in each of the next five fiscal years and
+# after. Companies whose year doesn't line up with the table use the "rolling" tags instead.
+_MAT = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
+MATURITY_TAGS: list[tuple[str, list[str]]] = [
+    ("y1", [f"{_MAT}InNextTwelveMonths", f"{_MAT}InNextRollingTwelveMonths"]),
+    ("y2", [f"{_MAT}InYearTwo", f"{_MAT}InRollingYearTwo"]),
+    ("y3", [f"{_MAT}InYearThree", f"{_MAT}InRollingYearThree"]),
+    ("y4", [f"{_MAT}InYearFour", f"{_MAT}InRollingYearFour"]),
+    ("y5", [f"{_MAT}InYearFive", f"{_MAT}InRollingYearFive"]),
+    ("later", [f"{_MAT}AfterYearFive", f"{_MAT}InRollingAfterYearFive"]),
+]
 # Debt pieced together from partial tags is dropped when interest implies a rate above this:
 # the figure is clearly missing borrowings (Deere: $20.6bn found, $61.2bn on the balance sheet).
 MAX_IMPLIED_RATE = 0.12
@@ -135,6 +146,7 @@ class Extraction:
     fiscal_year: int | None = None  # the company's own label (dei fy), else inferred
     form: str = ""  # 10-K, 10-KT ...
     notes: list[str] = field(default_factory=list)
+    maturities: dict[str, float] = field(default_factory=dict)  # y1..y5, later -> principal due
 
     @property
     def missing(self) -> list[str]:
@@ -290,6 +302,10 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
             ex.sources["interest_expense"] = f"{hit[1]} (cash interest paid)"
             ex.notes.append("interest expense isn't tagged: cash interest paid is used instead")
     _debt(ex, first)
+    for bucket, tags in MATURITY_TAGS:
+        hit = first(tags, duration=False)
+        if hit:
+            ex.maturities[bucket] = hit[0]
 
     # Fallback: total liabilities = (liabilities + equity) - total equity.
     if "total_liabilities" not in ex.values:

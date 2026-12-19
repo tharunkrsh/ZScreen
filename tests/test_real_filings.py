@@ -171,3 +171,12 @@ def test_long_term_debt_with_current_part_left_alone():
 def test_disney_negative_interest_expense_taken_as_a_cost():
     b = _dur(_b(), InterestExpense=-1_906)
     assert extract(b.doc, AS_OF).values["interest_expense"] == 1_906
+
+
+def test_debt_maturity_table_read_from_the_debt_note():
+    # Principal due by year from the debt note; a company off the calendar uses the rolling tags.
+    mat = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
+    ex = extract(_b(**{f"{mat}InNextTwelveMonths": 1_500, f"{mat}InYearTwo": 2_000,
+                       f"{mat}InYearThree": 2_500, f"{mat}InRollingYearFour": 1_000,
+                       f"{mat}AfterYearFive": 9_000}).doc, AS_OF)
+    assert ex.maturities == {"y1": 1_500, "y2": 2_000, "y3": 2_500, "y4": 1_000, "later": 9_000}

@@ -102,6 +102,14 @@ export const IconCopy = (p: P) => (
   </svg>
 );
 
+export const IconDownload = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M8 2.5v8" />
+    <path d="M4.8 7.6L8 10.8l3.2-3.2" />
+    <path d="M2.8 13.5h10.4" />
+  </svg>
+);
+
 export const IconRefresh = (p: P) => (
   <svg {...base(p)}>
     <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />

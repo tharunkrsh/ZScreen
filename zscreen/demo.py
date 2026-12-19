@@ -213,6 +213,13 @@ def _build(spec: Spec) -> tuple[dict[str, Any], dict[date, float]]:
                 inst("Liabilities", v["tl"])
                 inst("LongTermDebtNoncurrent", v["debt"] - v["debt_cur"])
                 inst("LongTermDebtCurrent", v["debt_cur"])
+                if pe == end:  # maturity table in the debt note: this year's 10-K only
+                    rest = v["debt"] - v["debt_cur"]
+                    mat = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
+                    inst(f"{mat}InNextTwelveMonths", v["debt_cur"])
+                    for tag, share in (("InYearTwo", 0.18), ("InYearThree", 0.14), ("InYearFour", 0.12),
+                                       ("InYearFive", 0.1), ("AfterYearFive", 0.46)):
+                        inst(mat + tag, rest * share)
 
         # Income and cash flow: this year and two comparatives.
         for k in range(i, max(-1, i - 3), -1):

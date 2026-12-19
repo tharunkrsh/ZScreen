@@ -208,6 +208,8 @@ export interface CompanyProfile {
   latest: FilingRef;
   /** Rule-based interview talking points; null for financial companies and excluded filers. */
   talking_points: TalkingPoints | null;
+  /** Debt due by fiscal year from the 10-K debt note. Optional: older static data has none. */
+  maturities?: MaturityWall | null;
 }
 
 /** Points for and against lending, from the rule-based note. Never a verdict. */
@@ -216,6 +218,26 @@ export interface TalkingPoints {
   against: string[];
   trend: string;
   questions: string[];
+}
+
+export interface MaturityBucket {
+  key: string;
+  label: string;
+  amount: number | null;
+}
+
+/** Principal due by year from the debt note's maturity table, beside cash and operating cash flow. */
+export interface MaturityWall {
+  period_end: string;
+  fiscal_year: number;
+  buckets: MaturityBucket[];
+  scheduled_total: number | null;
+  due_2y: number | null;
+  share_2y: number | null;
+  cash: number | null;
+  operating_cash_flow: number | null;
+  complete: boolean;
+  source: string;
 }
 
 // ---- Other endpoints ----
