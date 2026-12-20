@@ -19,6 +19,7 @@ import os
 import re
 import shutil
 import zipfile
+import zlib
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
@@ -60,6 +61,9 @@ class BulkClient:
             return json.loads(self._zip(path).read(f"CIK{cik:010d}.json"))
         except KeyError as e:
             raise EdgarError(f"CIK {cik} not in {path.name}") from e
+        except (zipfile.BadZipFile, zlib.error, EOFError, ValueError) as e:
+            # One damaged entry (bad CRC, truncated, bad JSON) skips that company, not the build.
+            raise EdgarError(f"CIK {cik}: damaged entry in {path.name} ({e})") from e
 
     def has_facts(self, cik: int) -> bool:
         if self._facts_names is None:

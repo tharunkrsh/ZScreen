@@ -180,6 +180,11 @@ def build_site_cmd(out, demo, facts_zip, submissions_zip, tickers_json, web_dir,
                f"Sector comparison: {stats.compared} companies across {stats.sector_groups} peer groups.")
     for e in stats.errors[:20]:
         click.echo(f"  error: {e}", err=True)
+    # A few damaged or odd filings are skipped; many errors mean a broken download or a bug, and
+    # a half-built site must not be deployed.
+    limit = max(5, len(rows) // 100)
+    if len(stats.errors) > limit:
+        raise click.ClickException(f"{len(stats.errors)} companies failed (limit {limit}): not deploying.")
 
 
 @main.command("sanity")

@@ -166,3 +166,27 @@ def test_too_few_peers_means_no_comparison(tmp_path, monkeypatch):
     assert stats.sector_groups == 0 and stats.compared == 0
     p = _read(tmp_path / "data" / "company" / "P0.json")
     assert all(m.get("sector") is None for m in p["metrics"])
+
+
+def _corrupt(zip_path):
+    """Flip bytes in the first entry's compressed data, as a bad download would."""
+    with zipfile.ZipFile(zip_path) as z:
+        info = z.infolist()[0]
+    raw = bytearray(zip_path.read_bytes())
+    start = info.header_offset + 30 + len(info.filename.encode()) + len(info.extra)
+    for i in range(start + 5, start + 25):
+        raw[i] ^= 0xFF
+    zip_path.write_bytes(bytes(raw))
+
+
+def test_damaged_zip_entry_skips_the_company_not_the_build(tmp_path):
+    facts, subs, tickers = _fake_bulk(tmp_path)
+    # Rewrite the facts archive deflated, then damage its one entry.
+    data = zipfile.ZipFile(facts).read(zipfile.ZipFile(facts).namelist()[0])
+    name = zipfile.ZipFile(facts).namelist()[0]
+    with zipfile.ZipFile(facts, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(name, data)
+    _corrupt(facts)
+    c = site.BulkClient(facts, subs, tickers)
+    stats = site.build_site(tmp_path / "out", c, c.company_list(), [])
+    assert stats.written == 0 and len(stats.errors) == 1 and "damaged entry" in stats.errors[0]
