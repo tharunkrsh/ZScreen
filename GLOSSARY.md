@@ -21,7 +21,8 @@ companies have none.
 
 **Sector stats** (`peers.build_stats`, `data/sectors.json`): the median and quartile boundaries of
 each ratio in each peer group with at least 10 companies, from latest 10-Ks no older than about
-18 months.
+18 months. Only companies with at least $100m of revenue count as peers; smaller companies are
+still placed against them.
 
 **Placement** (`peers.place`, `metric.sector`): where one company's ratio sits in its narrowest
 peer group with enough companies: median, quartile, group size. Context only: never changes a

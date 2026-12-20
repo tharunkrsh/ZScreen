@@ -144,7 +144,8 @@ def _peers_client(n=12):
     return FakeClient(docs, sics), [{"ticker": f"P{i}", "cik": 100 + i, "name": f"Peer {i}"} for i in range(n)]
 
 
-def test_second_stage_writes_sector_stats_and_places_each_company(tmp_path):
+def test_second_stage_writes_sector_stats_and_places_each_company(tmp_path, monkeypatch):
+    monkeypatch.setattr(site.peers, "MIN_PEER_REVENUE", 0)  # the Acme test company is tiny
     client, rows = _peers_client()
     stats = site.build_site(tmp_path, client, rows, [], as_of=date(2024, 6, 1))
     assert stats.written == 12 and stats.compared == 12 and stats.sector_groups >= 1
@@ -158,7 +159,8 @@ def test_second_stage_writes_sector_stats_and_places_each_company(tmp_path):
     assert cr0["sector"]["quartile"] == 4
 
 
-def test_too_few_peers_means_no_comparison(tmp_path):
+def test_too_few_peers_means_no_comparison(tmp_path, monkeypatch):
+    monkeypatch.setattr(site.peers, "MIN_PEER_REVENUE", 0)
     client, rows = _peers_client(5)
     stats = site.build_site(tmp_path, client, rows, [], as_of=date(2024, 6, 1))
     assert stats.sector_groups == 0 and stats.compared == 0

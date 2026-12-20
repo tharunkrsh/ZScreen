@@ -28,6 +28,10 @@ from .metrics import BY_KEY, Metric
 from .verdicts import fmt
 
 MIN_PEERS = 10
+# Only companies with at least this much revenue count as peers, so pre-revenue start-ups don't
+# drag the medians (pharma's median operating margin is -135% with them, 9.9% without). Any
+# company, whatever its size, is still placed against these peers.
+MIN_PEER_REVENUE = 100e6
 STALE_AFTER = timedelta(days=548)  # about 18 months: older latest 10-Ks don't count as peers
 QUARTILES = ("top quartile", "second quartile", "third quartile", "bottom quartile")
 _WORST = -math.inf  # goodness of a ratio forced weak with no value
@@ -73,18 +77,21 @@ def peer_row(profile: dict[str, Any]) -> dict[str, Any] | None:
         g = _goodness(m, met["value"], met["rating"])
         if g is not None:
             goodness[met["key"]] = g
-    return {"ticker": profile["ticker"], "period_end": latest["period_end"],
+    years = profile.get("years") or [{}]
+    revenue = (years[-1].get("values") or {}).get("sales")
+    return {"ticker": profile["ticker"], "period_end": latest["period_end"], "revenue": revenue,
             "groups": [[g["code"], g["label"]] for g in groups], "goodness": goodness}
 
 
 def build_stats(rows: list[dict[str, Any]], as_of: date) -> dict[str, Any]:
-    """Quartiles of each ratio in each peer group, from peer rows. Stale filers are left out."""
+    """Quartiles of each ratio in each peer group, from peer rows. Stale filers and companies
+    with less than MIN_PEER_REVENUE of revenue are left out."""
     cutoff = (as_of - STALE_AFTER).isoformat()
     members: dict[str, dict[str, list[float]]] = {}
     labels: dict[str, str] = {}
     counted = 0
     for r in rows:
-        if r is None or r["period_end"] < cutoff:
+        if r is None or r["period_end"] < cutoff or (r.get("revenue") or 0) < MIN_PEER_REVENUE:
             continue
         counted += 1
         for code, label in r["groups"]:
@@ -106,7 +113,8 @@ def build_stats(rows: list[dict[str, Any]], as_of: date) -> dict[str, Any]:
                          "median": _natural(m, g50), "top": _natural(m, g75), "bottom": _natural(m, g25)}
         if mets:
             groups[code] = {"label": labels[code], "metrics": mets}
-    return {"as_of": as_of.isoformat(), "min_peers": MIN_PEERS, "companies": counted, "groups": groups}
+    return {"as_of": as_of.isoformat(), "min_peers": MIN_PEERS, "min_peer_revenue": MIN_PEER_REVENUE,
+            "companies": counted, "groups": groups}
 
 
 def to_json(stats: dict[str, Any]) -> dict[str, Any]:

@@ -12,7 +12,7 @@ GROUPS = [{"level": "industry", "code": "sic4:2834", "label": "Pharmaceutical pr
 
 def _row(i, lev, groups=PHARMA, period_end="2025-12-31"):
     m = BY_KEY["debt_to_ebitda"]
-    return {"ticker": f"T{i}", "period_end": period_end, "groups": groups,
+    return {"ticker": f"T{i}", "period_end": period_end, "groups": groups, "revenue": 500e6,
             "goodness": {"debt_to_ebitda": peers._goodness(m, lev, "weak" if lev is None else "adequate")}}
 
 
@@ -42,7 +42,7 @@ def test_negative_ebitda_ranks_worst_and_does_not_flatter_the_median():
 
 def test_net_cash_ranks_best_on_net_debt():
     m = BY_KEY["net_debt_to_ebitda"]
-    rows = [{"ticker": f"T{i}", "period_end": "2025-12-31", "groups": PHARMA,
+    rows = [{"ticker": f"T{i}", "period_end": "2025-12-31", "groups": PHARMA, "revenue": 500e6,
              "goodness": {m.key: peers._goodness(m, v, "adequate")}} for i, v in enumerate(range(1, 12))]
     s = peers.build_stats(rows, AS_OF)
     assert peers.place(m, -0.8, "strong", GROUPS, s)["quartile"] == 1
@@ -95,3 +95,13 @@ def test_annotate_without_stats_or_for_financials_places_nothing():
     fin = {**_profile(2.0), "financial_company": True}
     assert peers.annotate(fin, _stats([float(x) for x in range(1, 13)]))["metrics"][0]["sector"] is None
     assert peers.peer_row(fin) is None
+
+
+def test_small_companies_are_placed_but_not_counted_as_peers():
+    big = [_row(i, float(i + 1)) for i in range(12)]
+    tiny = [{**_row(20 + i, None), "revenue": 5e6} for i in range(20)]  # pre-revenue loss-makers
+    s = peers.build_stats(big + tiny, AS_OF)
+    st = s["groups"]["sic4:2834"]["metrics"]["debt_to_ebitda"]
+    assert st["n"] == 12 and st["median"] == 6.5 and s["companies"] == 12
+    # A tiny company is still compared with the big ones.
+    assert peers.place(BY_KEY["debt_to_ebitda"], None, "weak", GROUPS, s)["quartile"] == 4
