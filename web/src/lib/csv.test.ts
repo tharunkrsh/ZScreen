@@ -28,4 +28,11 @@ describe('financialsCsv', () => {
     expect(csv).not.toContain('null');
     expect(csv).not.toContain('undefined');
   });
+
+  it('writes percentage ratios as percentages, not fractions', () => {
+    const m = qry.metrics.find((x) => x.unit === '%' && x.value !== null)!;
+    const cells = lines.find((l) => l.startsWith(`${m.label} (%),`))!.split(',');
+    const last = qry.years[qry.years.length - 1]!.metrics[m.key]!;
+    expect(Number(cells[cells.length - 1])).toBeCloseTo(last * 100, 1);
+  });
 });

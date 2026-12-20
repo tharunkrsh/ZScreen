@@ -27,9 +27,15 @@ export function financialsCsv(profile: CompanyProfile, fields: FieldKey[]): stri
     ...fields.map((f) => row([fieldLabel(f), ...years.map((y) => millions(y.values[f]))])),
     '',
     row(['Ratios', ...head.slice(1)]),
-    ...profile.metrics.map((m) =>
-      row([`${m.label}${m.unit === 'x' ? ' (x)' : m.unit === '%' ? ' (%)' : ''}`, ...years.map((y) => y.metrics[m.key] ?? null)]),
-    ),
+    ...profile.metrics.map((m) => {
+      // Ratios are stored as fractions; a "(%)" column must hold 12.5, not 0.125.
+      const scale = m.unit === '%' ? 100 : 1;
+      const value = (y: (typeof years)[number]) => {
+        const v = y.metrics[m.key];
+        return v === null || v === undefined ? null : v * scale;
+      };
+      return row([`${m.label}${m.unit === 'x' ? ' (x)' : m.unit === '%' ? ' (%)' : ''}`, ...years.map(value)]);
+    }),
   ];
   const wall = profile.maturities;
   if (wall) {
