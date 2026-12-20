@@ -190,3 +190,17 @@ def test_damaged_zip_entry_skips_the_company_not_the_build(tmp_path):
     c = site.BulkClient(facts, subs, tickers)
     stats = site.build_site(tmp_path / "out", c, c.company_list(), [])
     assert stats.written == 0 and len(stats.errors) == 1 and "damaged entry" in stats.errors[0]
+
+
+def test_damaged_submissions_for_a_foreign_filer_is_reported_not_raised(tmp_path, monkeypatch):
+    from zscreen.edgar import EdgarError
+    facts, subs, tickers = _fake_bulk(tmp_path)
+    c = site.BulkClient(facts, subs, tickers)
+
+    def bad(cik):
+        raise EdgarError(f"CIK {cik}: damaged entry in submissions.zip (Error -3)")
+
+    monkeypatch.setattr(c, "submissions", bad)
+    monkeypatch.setattr(site, "build_profile", lambda *a, **k: {"status": "not_covered", "years": [], "name": "X"})
+    stats = site.build_site(tmp_path / "out", c, c.company_list(), [])
+    assert stats.written == 0 and any("damaged entry" in e for e in stats.errors)

@@ -62,9 +62,20 @@ jobs:
           mkdir -p sec
           curl -fsSL --retry 3 -A "$UA" -o sec/company_tickers.json https://www.sec.gov/files/company_tickers.json
           sleep 1
-          curl -fsSL --retry 3 -A "$UA" -o sec/companyfacts.zip https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip
+          # Download each archive and check every entry; re-download (up to 3 tries) if any entry
+          # is damaged. A rare damaged entry that survives is skipped by the build, not fatal.
+          fetch_zip() {
+            for try in 1 2 3; do
+              curl -fsSL --retry 3 -A "$UA" -o "$1" "$2"
+              if unzip -tqq "$1" > /dev/null 2>&1; then echo "$1 OK (try $try)"; return 0; fi
+              echo "::warning::$1 has damaged entries (try $try); downloading again"
+              sleep 5
+            done
+            echo "::warning::$1 still has damaged entries; affected companies will be skipped"
+          }
+          fetch_zip sec/companyfacts.zip https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip
           sleep 1
-          curl -fsSL --retry 3 -A "$UA" -o sec/submissions.zip https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip
+          fetch_zip sec/submissions.zip https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip
           ls -lh sec
 
       - name: Build the site

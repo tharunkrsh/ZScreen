@@ -118,7 +118,16 @@ def _not_covered_stub(cik: int, ticker: str, name: str, form: str) -> dict[str, 
 
 
 def _profile_one(job: tuple[int, str, str, str]) -> tuple[int, str, dict[str, Any] | None, str]:
-    """(cik, ticker, profile or None, error) for one company. Foreign filers get a stub."""
+    """(cik, ticker, profile or None, error) for one company. Foreign filers get a stub.
+    Never raises for data problems: a bad company is reported, and the build goes on."""
+    try:
+        return _profile_one_unsafe(job)
+    except EdgarError as e:
+        cik, ticker = job[0], job[1]
+        return cik, ticker, None, f"{ticker} ({cik}): {e}"
+
+
+def _profile_one_unsafe(job: tuple[int, str, str, str]) -> tuple[int, str, dict[str, Any] | None, str]:
     cik, ticker, name, sector = job
     client = _W["client"]
     has_facts = getattr(client, "has_facts", None)
