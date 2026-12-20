@@ -44,14 +44,17 @@ class BulkClient:
 
     def __init__(self, facts_zip: Path, submissions_zip: Path, tickers_json: Path) -> None:
         self.facts_zip, self.submissions_zip, self.tickers_json = map(Path, (facts_zip, submissions_zip, tickers_json))
-        self._zips: dict[str, zipfile.ZipFile] = {}
+        self._zips: dict[tuple[str, int], zipfile.ZipFile] = {}
         self._facts_names: set[str] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         return {**self.__dict__, "_zips": {}, "_facts_names": None}
 
     def _zip(self, path: Path) -> zipfile.ZipFile:
-        key = str(path)
+        # One open handle per process. Worker processes forked on Linux inherit the parent's open
+        # files and share their read position, so reads through an inherited handle race and come
+        # back as "damaged" entries. Keying by process id makes each worker open its own.
+        key = (str(path), os.getpid())
         if key not in self._zips:
             self._zips[key] = zipfile.ZipFile(path)
         return self._zips[key]

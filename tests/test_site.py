@@ -204,3 +204,15 @@ def test_damaged_submissions_for_a_foreign_filer_is_reported_not_raised(tmp_path
     monkeypatch.setattr(site, "build_profile", lambda *a, **k: {"status": "not_covered", "years": [], "name": "X"})
     stats = site.build_site(tmp_path / "out", c, c.company_list(), [])
     assert stats.written == 0 and any("damaged entry" in e for e in stats.errors)
+
+
+def test_bulk_client_opens_its_own_handle_in_each_process(tmp_path, monkeypatch):
+    # Forked workers must not read through the parent's open zip handle (shared file position).
+    c = site.BulkClient(*_fake_bulk(tmp_path))
+    cik = c.company_list()[0]["cik"]
+    c.submissions(cik)
+    parent = dict(c._zips)
+    monkeypatch.setattr(site.os, "getpid", lambda: -1)  # as if in a forked worker
+    c.submissions(cik)
+    assert len(c._zips) == len(parent) + 1
+    assert all(k[1] == -1 for k in c._zips if k not in parent)
