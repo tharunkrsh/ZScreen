@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { searchCompanies } from '../lib/api';
+import { IS_MOCK } from '../lib/env';
 import type { SearchResult } from '../types';
 import { IconSearch } from './Icons';
 
@@ -139,7 +140,7 @@ export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
             autoCapitalize="characters"
             spellCheck={false}
             autoFocus={autoFocus}
-            placeholder={lg ? 'Ticker or company name, e.g. ZQRY' : 'Search ticker or name'}
+            placeholder={lg ? `Ticker or company name, e.g. ${IS_MOCK ? 'ZQRY' : 'AAPL or Coca-Cola'}` : 'Search ticker or name'}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
