@@ -5,6 +5,14 @@ import type { CompanyProfile } from '../types';
 const AXIS = { fontSize: 11, fill: 'var(--ink-3)' };
 
 /** The debt maturity wall: principal due each year from the 10-K debt note, against cash on hand. */
+/** Axis label short enough for six bars on a phone: "FY2027" → "FY27", "After FY2031" → "Later".
+ *  The tooltip and the chart's description keep the full label. */
+export function shortBucket(label: string): string {
+  if (label.startsWith('After')) return 'Later';
+  const m = /^FY(\d{2})(\d{2})$/.exec(label);
+  return m ? `FY${m[2]}` : label;
+}
+
 export function MaturityCard({ profile }: { profile: CompanyProfile }) {
   const wall = profile.maturities;
   if (!wall) return null;
@@ -42,7 +50,7 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 52, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--rule)" vertical={false} />
-              <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--rule-strong)' }} interval={0} />
+              <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--rule-strong)' }} interval={0} tickFormatter={shortBucket} />
               <YAxis domain={[0, hi]} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(v: number) => formatMoney(v)} width={56} tickCount={5} />
               {cash !== null && (
                 <ReferenceLine
