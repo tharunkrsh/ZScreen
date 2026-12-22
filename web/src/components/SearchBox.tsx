@@ -12,7 +12,10 @@ interface Props {
 
 const TICKERISH = /^[A-Za-z][A-Za-z0-9.\-]{0,9}$/;
 
-/** Company search with autocomplete. Enter opens the highlighted result, the top hit, or the typed ticker. */
+/**
+ * Company search with autocomplete. Enter opens the highlighted company or the ticker typed in
+ * full; anything else goes to the results page, where it can be sorted and filtered.
+ */
 export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
   const navigate = useNavigate();
   const id = useId();
@@ -68,27 +71,36 @@ export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
     navigate(`/company/${encodeURIComponent(t)}`);
   };
 
+  const showAll = () => {
+    const q = query.trim();
+    setQuery('');
+    setOpen(false);
+    setActive(-1);
+    inputRef.current?.blur();
+    navigate(q ? `/companies?${new URLSearchParams({ q }).toString()}` : '/companies');
+  };
+
   const submit = () => {
     const q = query.trim();
-    if (!q) return;
+    if (!q) return showAll();
+    if (active === results.length && results.length > 0) return showAll();
     if (active >= 0 && results[active]) return go(results[active].ticker);
     const exact = results.find((r) => r.ticker.toUpperCase() === q.toUpperCase());
     if (exact) return go(exact.ticker);
-    const fresh = resultsFor === q;
-    if (fresh && results[0]) return go(results[0].ticker);
-    if (TICKERISH.test(q)) return go(q);
-    if (results[0]) return go(results[0].ticker);
+    // Nothing in the list matches: it may still be a ticker, and the company page says if not.
+    if (resultsFor === q && results.length === 0 && TICKERISH.test(q)) return go(q);
+    showAll();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setOpen(true);
-      setActive((a) => (results.length ? (a + 1) % results.length : -1));
+      setActive((a) => (results.length ? (a + 1) % (results.length + 1) : -1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setOpen(true);
-      setActive((a) => (results.length ? (a <= 0 ? results.length - 1 : a - 1) : -1));
+      setActive((a) => (results.length ? (a <= 0 ? results.length : a - 1) : -1));
     } else if (e.key === 'Enter') {
       e.preventDefault();
       submit();
@@ -156,7 +168,7 @@ export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
           />
           {lg && (
             <button type="submit" className="btn btn-primary shrink-0">
-              Open
+              Search
             </button>
           )}
         </div>
@@ -187,6 +199,19 @@ export function SearchBox({ size = 'lg', autoFocus = false }: Props) {
             {r.demo && <span className="shrink-0 text-xs text-ink-3">Demo</span>}
           </li>
         ))}
+        {results.length > 0 && (
+          <li
+            id={`${id}-opt-${results.length}`}
+            role="option"
+            aria-selected={active === results.length}
+            onMouseDown={(e) => e.preventDefault()}
+            onMouseEnter={() => setActive(results.length)}
+            onClick={showAll}
+            className={`cursor-pointer border-t border-rule px-3 py-2 font-semibold text-accent ${active === results.length ? 'bg-accent-soft' : ''}`}
+          >
+            See all results for “{query.trim()}”
+          </li>
+        )}
         {results.length === 0 && (
           <li role="presentation" className="px-3 py-2 text-ink-3">
             {loading || resultsFor !== query.trim()

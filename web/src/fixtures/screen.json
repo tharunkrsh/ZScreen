@@ -1,0 +1,184 @@
+{
+ "as_of": "2026-12-22",
+ "fields": [
+  "tickers",
+  "name",
+  "cik",
+  "industry",
+  "verdict",
+  "level",
+  "year",
+  "currency",
+  "revenue",
+  "ebitda",
+  "ebitda_margin",
+  "debt_to_ebitda",
+  "interest_cover",
+  "current_ratio",
+  "note"
+ ],
+ "industries": [
+  "Banks, insurers and other financials",
+  "Business services and software",
+  "Food products",
+  "General merchandise stores",
+  "Industrial machinery and computer equipment",
+  "Instruments and medical devices",
+  "Non-metal mining and quarrying",
+  "Transportation equipment"
+ ],
+ "rows": [
+  [
+   [
+    "ZHAL"
+   ],
+   "Halberd Industrial Corp",
+   9900001,
+   4,
+   "strong",
+   1,
+   2024,
+   "USD",
+   13014000000,
+   2732900000,
+   0.21,
+   0.85714,
+   18.889,
+   2.5362,
+   ""
+  ],
+  [
+   [
+    "ZCIR"
+   ],
+   "Cirrus Cloudworks Inc",
+   9900002,
+   1,
+   "strong",
+   1,
+   2024,
+   "USD",
+   7747000000,
+   2014200000,
+   0.26,
+   0.46154,
+   35,
+   7.0487,
+   ""
+  ],
+  [
+   [
+    "ZMRL"
+   ],
+   "Marlowe Department Stores Inc",
+   9900003,
+   3,
+   "weak",
+   6,
+   2024,
+   "USD",
+   13714000000,
+   864000000,
+   0.063,
+   4.7619,
+   1.3725,
+   1.6009,
+   ""
+  ],
+  [
+   [
+    "ZQRY"
+   ],
+   "Quarry Ridge Materials Co",
+   9900004,
+   6,
+   "weak",
+   6,
+   2024,
+   "USD",
+   4605400000,
+   782920000,
+   0.17,
+   4.1176,
+   2.1429,
+   1.2627,
+   ""
+  ],
+  [
+   [
+    "ZOST"
+   ],
+   "Ostrander Auto Parts Inc",
+   9900005,
+   7,
+   "weak",
+   6,
+   2024,
+   "USD",
+   2980700000,
+   -20865000,
+   -0.007,
+   null,
+   -0.63025,
+   0.89991,
+   ""
+  ],
+  [
+   [
+    "ZPIN"
+   ],
+   "Pinecrest Brands Inc",
+   9900006,
+   2,
+   "weak",
+   5,
+   2024,
+   "USD",
+   15656000000,
+   4618600000,
+   0.295,
+   3.5593,
+   5.8957,
+   1.3288,
+   ""
+  ],
+  [
+   [
+    "ZLRK"
+   ],
+   "Larkspur Medical Devices Inc",
+   9900007,
+   5,
+   "strong",
+   2,
+   2024,
+   "USD",
+   6548800000,
+   1702700000,
+   0.26,
+   1.5385,
+   10,
+   2.9643,
+   ""
+  ],
+  [
+   [
+    "ZGVB"
+   ],
+   "Granite Valley Bancorp",
+   9900008,
+   0,
+   null,
+   null,
+   2024,
+   "USD",
+   4104800000,
+   null,
+   null,
+   null,
+   null,
+   null,
+   "financial"
+  ]
+ ]
+}

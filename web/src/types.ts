@@ -460,3 +460,13 @@ export interface PracticeCase extends PracticeCaseSummary {
   answer: PracticeAnswer;
   profiles: Record<'GBP' | 'USD', CompanyProfile>;
 }
+
+/* ---------- Results page ---------- */
+
+/** data/screen.json: column names once, then one plain list per company, largest company first. */
+export interface ScreenFile {
+  as_of: string;
+  fields: string[];
+  industries: string[];
+  rows: Array<Array<string | number | string[] | null>>;
+}

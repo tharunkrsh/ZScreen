@@ -20,7 +20,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
-from . import __version__, cases, commentary, peers
+from . import __version__, cases, commentary, peers, screen
 from .classify import FEATURED_LIVE
 from .edgar import EdgarClient, EdgarError
 from .pipeline import build_profile
@@ -29,6 +29,7 @@ from .prices import PriceFn, yfinance_close
 STATIC_DIR = Path(__file__).parent / "static"
 UNIVERSE_CSV = Path("data/universe.csv")
 SECTOR_STATS_JSON = Path("site/data/sectors.json")  # written by `zscreen build-site site ...`
+SCREEN_JSON = Path("site/data/screen.json")  # likewise
 
 
 class CommentaryRequest(BaseModel):
@@ -238,6 +239,19 @@ def create_app(demo: bool = False, offline: bool = False, client: Any = None,
         body = body or CommentaryRequest()
         p = profile(ticker, body.as_of)
         return commentary.generate(p, refresh=body.refresh)
+
+    @app.get("/api/screen")
+    def screen_list() -> dict[str, Any]:
+        """Every company with the figures the results page sorts on. Too slow to work out on
+        demand for real companies, so live mode serves the last site build's list."""
+        if state.demo:
+            today = date.today()
+            return screen.to_json([screen.screen_row(profile(c.ticker, None), [c.ticker], c.name, today)
+                                   for c in state.client.companies], today)
+        try:
+            return json.loads(SCREEN_JSON.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            raise _err(404, "not_found", "The company list isn't built yet. Run `zscreen build-site site` first.") from e
 
     @app.get("/api/cases")
     def case_list() -> dict[str, Any]:

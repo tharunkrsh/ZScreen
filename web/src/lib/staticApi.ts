@@ -7,6 +7,7 @@ import type {
   SearchResult,
   PracticeCase,
   PracticeIndex,
+  ScreenFile,
   StaticMeta,
   StaticSearchIndex,
 } from '../types';
@@ -137,4 +138,15 @@ export function staticCases(): Promise<PracticeIndex> {
 
 export function staticCase(id: string): Promise<PracticeCase> {
   return getStatic<PracticeCase>(`cases/${encodeURIComponent(id)}.json`, `There is no practice case ${id}.`);
+}
+
+let screenPromise: Promise<ScreenFile> | null = null;
+
+/** Fetched once per page load, so going back to the results is instant. */
+export function staticScreen(): Promise<ScreenFile> {
+  screenPromise ??= getStatic<ScreenFile>('screen.json', 'The company list is missing (screen.json).').catch((err: unknown) => {
+    screenPromise = null;
+    throw err;
+  });
+  return screenPromise;
 }

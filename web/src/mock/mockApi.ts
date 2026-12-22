@@ -10,6 +10,7 @@ import type {
   Health,
   PracticeCase,
   PracticeIndex,
+  ScreenFile,
   SearchResponse,
 } from '../types';
 
@@ -159,4 +160,9 @@ export async function mockCase(id: string): Promise<PracticeCase> {
   if (!row) throw new ApiError('not_found', `There is no practice case ${id}.`, 404);
   const c = structuredClone((await import('../fixtures/case-c1.json')).default) as unknown as PracticeCase;
   return { ...c, ...row };
+}
+
+export async function mockScreen(): Promise<ScreenFile> {
+  await delay(200);
+  return (await import('../fixtures/screen.json')).default as ScreenFile;
 }

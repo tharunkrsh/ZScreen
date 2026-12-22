@@ -128,6 +128,11 @@ def test_sector_comparison_on_latest_view_only():
     assert all(m["sector"] is None for m in past["metrics"])
 
 
+def test_screen_lists_the_demo_companies(demo):
+    s = demo.get("/api/screen").json()
+    assert len(s["rows"]) == 8 and all(len(r) == len(s["fields"]) for r in s["rows"])
+
+
 def test_practice_cases(demo):
     index = demo.get("/api/cases").json()
     assert len(index["cases"]) == 10 and "answer" not in index["cases"][0]

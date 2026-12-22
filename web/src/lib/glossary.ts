@@ -28,6 +28,8 @@ export const GLOSSARY: Record<string, string> = {
   'FCF margin': 'Free cash flow as a share of revenue. Higher is better.',
 
   // Terms in figures and text
+  'Credit profile': 'ZScreen’s own view of financial strength, from debt, interest cover and liquidity in the latest accounts. Not a credit rating.',
+  Revenue: 'What the company sold in the year.',
   EBIT: 'Earnings before interest and tax: operating profit.',
   'EBIT (operating income)': 'Earnings before interest and tax: the profit from running the business, before paying interest and tax.',
   'Interest expense': 'The interest the company paid on its debt during the year.',

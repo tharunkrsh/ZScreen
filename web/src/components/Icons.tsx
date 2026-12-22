@@ -74,6 +74,13 @@ export const IconPrint = (p: P) => (
   </svg>
 );
 
+export const IconArrowDown = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M8 2.5v11" />
+    <path d="M3.5 9L8 13.5 12.5 9" />
+  </svg>
+);
+
 export const IconExternal = (p: P) => (
   <svg {...base(p)}>
     <path d="M9.5 2.5h4v4" />

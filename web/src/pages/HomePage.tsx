@@ -64,6 +64,13 @@ export function HomePage() {
         <div className="mt-4">
           <SearchBox size="lg" autoFocus />
         </div>
+        <p className="mt-3 text-sm text-ink-2">
+          Or{' '}
+          <Link to="/companies?sort=credit_profile" className="link">
+            browse companies by credit profile
+          </Link>
+          , EBITDA, interest cover and more.
+        </p>
 
         {recent.length > 0 && (
           <div className="mt-6">

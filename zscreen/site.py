@@ -5,6 +5,7 @@ company's profile with the same code the local app uses, and writes:
 
     data/meta.json              when it was built, how many companies
     data/search.json            [[ticker, name, cik], ...] for client-side search
+    data/screen.json            one row per company, to sort and filter on the results page
     data/featured.json          the companies shown on the home page
     data/company/{TICKER}.json  the full profile, as /api/company/{ticker} returns it
     data/cases/index.json       the practice cases (no answers), the risk checklist and the calls
@@ -28,7 +29,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from . import __version__, cases, peers
+from . import __version__, cases, peers, screen
 from .classify import FEATURED_LIVE
 from .edgar import EdgarError
 from .pipeline import build_profile, foreign_annual_form, not_covered_reason
@@ -190,6 +191,7 @@ def build_site(
 
     stats, search = BuildStats(), []
     peer_rows: list[dict[str, Any]] = []
+    screen_rows: list[dict[str, Any]] = []
     to_compare: list[int] = []  # CIKs whose files get a sector comparison in the second stage
     if workers > 1:
         pool = ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(client, as_of, demo))
@@ -210,6 +212,7 @@ def build_site(
             if p.get("peer_groups") and not p.get("financial_company"):
                 to_compare.append(cik)
                 peer_rows.append(peers.peer_row(p))
+            written = []
             for row in by_cik[cik]:
                 try:
                     _dump(data / "company" / f"{row['ticker']}.json", {**p, "ticker": row["ticker"]})
@@ -217,8 +220,12 @@ def build_site(
                     stats.errors.append(f"{row['ticker']} ({cik}): {e}")
                     continue
                 search.append([row["ticker"], row.get("name") or p["name"], cik])
+                written.append(row["ticker"])
                 stats.written += 1
                 stats.not_covered += p.get("status") == "not_covered"
+            if written:
+                name = by_cik[cik][0].get("name") or p["name"]
+                screen_rows.append(screen.screen_row(p, written, name, as_of))
     finally:
         if pool:
             pool.shutdown()
@@ -228,6 +235,7 @@ def build_site(
     have = {s[0] for s in search}
     search.sort(key=lambda s: s[0])
     _dump(data / "search.json", {"companies": search})
+    _dump(data / "screen.json", screen.to_json(screen_rows, as_of))
     _dump(data / "featured.json", {"companies": [f for f in featured if f["ticker"] in have]})
     built_cases = cases.build_cases()
     _dump(data / "cases" / "index.json", cases.case_index(built_cases))
