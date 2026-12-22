@@ -6,6 +6,8 @@ maths can be tested against hand-worked examples.
 References
 ----------
 - Altman (1968), original Z for public manufacturers.
+- Altman (1983), Z' for manufacturers without a market value: book equity in X4,
+  re-estimated weights, sales/assets kept.
 - Altman (1995 / 2000), Z'' for non-manufacturers, which drops sales/assets
   and uses book equity in X4.
 """
@@ -26,7 +28,11 @@ class Zone(str, Enum):
 
 # (distress_below, safe_above)
 Z_CUTOFFS = (1.81, 2.99)
+Z1_CUTOFFS = (1.23, 2.90)
 Z2_CUTOFFS = (1.10, 2.60)
+CUTOFFS = {"Z": Z_CUTOFFS, "Z'": Z1_CUTOFFS, "Z''": Z2_CUTOFFS}
+# Which per-year score field holds each model's score.
+SCORE_FIELD = {"Z": "z", "Z'": "z1", "Z''": "z2"}
 
 
 @dataclass(frozen=True)
@@ -77,6 +83,11 @@ def z_score(r: Ratios) -> float | None:
     return 1.2 * r.x1 + 1.4 * r.x2 + 3.3 * r.x3 + 0.6 * r.x4_market + 1.0 * r.x5
 
 
+def z1_score(r: Ratios) -> float:
+    """Altman Z' (1983) for manufacturers without a market value: book equity in X4."""
+    return 0.717 * r.x1 + 0.847 * r.x2 + 3.107 * r.x3 + 0.420 * r.x4_book + 0.998 * r.x5
+
+
 def z2_score(r: Ratios) -> float:
     """Altman Z'' for non-manufacturers: no sales/assets, book equity in X4."""
     return 6.56 * r.x1 + 3.26 * r.x2 + 6.72 * r.x3 + 1.05 * r.x4_book
@@ -102,22 +113,29 @@ class Score:
     z_zone: Zone | None
     z2: float
     z2_zone: Zone
-    primary_model: str  # "Z" or "Z''"
+    primary_model: str  # "Z", "Z'" or "Z''"
     primary_score: float
     primary_zone: Zone
+    z1: float | None = None
+    z1_zone: Zone | None = None
 
 
 def score(f: Financials, sic: int | None) -> Score:
     """Compute both models and pick the primary one by SIC code.
 
-    Manufacturers use the original Z when a market value is available;
-    everyone else (and manufacturers without a price) uses Z''.
+    Manufacturers use the original Z when a market value is available and Z' when not;
+    everyone else uses Z''. Z' is only computed for manufacturers: its weights were
+    estimated on manufacturing firms.
     """
     r = ratios(f)
     z = z_score(r)
     z2 = z2_score(r)
     z_z = None if z is None else zone(z, Z_CUTOFFS)
     z2_z = zone(z2, Z2_CUTOFFS)
-    if is_manufacturer(sic) and z is not None:
-        return Score(r, z, z_z, z2, z2_z, "Z", z, z_z)
+    if is_manufacturer(sic):
+        z1 = z1_score(r)
+        z1_z = zone(z1, Z1_CUTOFFS)
+        if z is not None:
+            return Score(r, z, z_z, z2, z2_z, "Z", z, z_z, z1, z1_z)
+        return Score(r, z, z_z, z2, z2_z, "Z'", z1, z1_z, z1, z1_z)
     return Score(r, z, z_z, z2, z2_z, "Z''", z2, z2_z)

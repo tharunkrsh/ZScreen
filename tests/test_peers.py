@@ -105,3 +105,23 @@ def test_small_companies_are_placed_but_not_counted_as_peers():
     assert st["n"] == 12 and st["median"] == 6.5 and s["companies"] == 12
     # A tiny company is still compared with the big ones.
     assert peers.place(BY_KEY["debt_to_ebitda"], None, "weak", GROUPS, s)["quartile"] == 4
+
+
+def _altman_profile(i, model, score):
+    return {"ticker": f"A{i}", "peer_groups": GROUPS, "latest": {"period_end": "2025-12-31"},
+            "financial_company": False, "metrics": [], "years": [{"values": {"sales": 500e6}}],
+            "altman": {"primary_model": model, "primary_score": score}}
+
+
+def test_altman_is_compared_only_with_peers_on_the_same_version():
+    # 12 manufacturers on Z (scores 1..12) and 12 companies on Z'' (scores 10..21).
+    rows = ([peers.peer_row(_altman_profile(i, "Z", float(i + 1))) for i in range(12)]
+            + [peers.peer_row(_altman_profile(100 + i, "Z''", float(i + 10))) for i in range(12)])
+    s = peers.build_stats(rows, AS_OF)
+    mets = s["groups"]["sic4:2834"]["metrics"]
+    assert mets["altman_z"]["median"] == 6.5 and mets["altman_z2"]["median"] == 15.5
+    out = peers.annotate(_altman_profile(999, "Z", 3.0), s)
+    a = out["altman"]["sector"]
+    assert a["n"] == 12 and a["median_display"] == "6.50" and a["quartile_label"] == "bottom quartile"
+    # A Z' company has no Z' peers here: no comparison rather than a mixed-scale one.
+    assert peers.annotate(_altman_profile(998, "Z'", 3.0), s)["altman"]["sector"] is None

@@ -64,9 +64,9 @@ export function formatNumber(v: number | null | undefined, digits = 2): string {
 }
 
 /** Server display strings use an ASCII hyphen for negatives; swap in a real minus. */
-/** Show Altman's Z'' with a real double prime (Z″) instead of two apostrophes. */
+/** Show Altman's Z'' and Z' with real primes (Z″, Z′) instead of apostrophes. */
 export function prettyZ(text: string): string {
-  return text.replace(/Z(?:''|")/g, 'Z″');
+  return text.replace(/Z(?:''|")/g, 'Z″').replace(/Z'/g, 'Z′');
 }
 
 export function tidyDisplay(display: string): string {

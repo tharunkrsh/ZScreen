@@ -3,7 +3,7 @@
 export type Rating = 'strong' | 'adequate' | 'weak' | 'n/a';
 export type Trend = 'improving' | 'stable' | 'deteriorating' | 'n/a';
 export type Zone = 'Safe' | 'Grey' | 'Distress';
-export type AltmanModel = 'Z' | "Z''";
+export type AltmanModel = 'Z' | "Z'" | "Z''";
 export type MetricUnit = 'x' | '%';
 
 export const METRIC_GROUPS = ['Leverage', 'Coverage', 'Liquidity', 'Profitability', 'Cash flow'] as const;
@@ -71,6 +71,9 @@ export interface AltmanRatios {
 export interface AltmanScores {
   z: number | null;
   z_zone: Zone | null;
+  /** Z' for manufacturers (absent in older data and for non-manufacturers). */
+  z1?: number | null;
+  z1_zone?: Zone | null;
   z2: number | null;
   z2_zone: Zone | null;
   primary_model: AltmanModel;
@@ -88,6 +91,10 @@ export interface AltmanLatest extends AltmanScores {
   cutoffs: Record<AltmanModel, [number, number]>;
   market_equity_source: string;
   why_model: string;
+  /** Where the score sits among peers scored on the same version. Optional: older data has none. */
+  sector?: SectorPlacement | null;
+  /** In the grey or distress zone: the figures to look at next. */
+  check_next?: { label: string; text: string }[] | null;
 }
 
 export type MetricValues = Record<MetricKey, number | null>;

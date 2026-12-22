@@ -9,6 +9,9 @@ Two steps, both on plain numbers:
 
 The comparison is context only: it never changes a rating or the risk profile.
 
+The Altman score is compared too, but only with peers scored on the same version (Z, Z' or
+Z''): the versions use different weights and scales, so each is its own "ratio" here.
+
 Ranking rules:
 - Quartiles are by quality, not size: "top quartile" is the best quarter for that ratio, so for
   debt / EBITDA it is the lowest debt.
@@ -24,8 +27,23 @@ import math
 from datetime import date, timedelta
 from typing import Any
 
-from .metrics import BY_KEY, Metric
+from .altman import CUTOFFS, SCORE_FIELD
+from .metrics import BY_KEY, Metric, MetricValue
 from .verdicts import fmt
+
+
+def _altman_metric(model: str) -> Metric:
+    distress, safe = CUTOFFS[model]
+
+    def unused(_v, _p) -> MetricValue:  # placed from the profile's score, never computed here
+        return MetricValue(None)
+
+    return Metric(f"altman_{SCORE_FIELD[model]}", f"Altman {model}", "Altman",
+                  "score", "", (), True, safe, distress, unused)
+
+
+ALTMAN_BY_MODEL = {model: _altman_metric(model) for model in CUTOFFS}
+_ALL = {**BY_KEY, **{m.key: m for m in ALTMAN_BY_MODEL.values()}}
 
 MIN_PEERS = 10
 # Only companies with at least this much revenue count as peers, so pre-revenue start-ups don't
@@ -77,6 +95,9 @@ def peer_row(profile: dict[str, Any]) -> dict[str, Any] | None:
         g = _goodness(m, met["value"], met["rating"])
         if g is not None:
             goodness[met["key"]] = g
+    a = profile.get("altman")
+    if a and a.get("primary_score") is not None and a.get("primary_model") in ALTMAN_BY_MODEL:
+        goodness[ALTMAN_BY_MODEL[a["primary_model"]].key] = a["primary_score"]
     years = profile.get("years") or [{}]
     revenue = (years[-1].get("values") or {}).get("sales")
     return {"ticker": profile["ticker"], "period_end": latest["period_end"], "revenue": revenue,
@@ -105,7 +126,7 @@ def build_stats(rows: list[dict[str, Any]], as_of: date) -> dict[str, Any]:
         for key, vals in per.items():
             if len(vals) < MIN_PEERS:
                 continue
-            m = BY_KEY[key]
+            m = _ALL[key]
             vals.sort()
             # Boundaries in goodness: g25 marks the bottom quartile, g75 the top quartile.
             g25, g50, g75 = (_quantile(vals, q) for q in (0.25, 0.5, 0.75))
@@ -201,6 +222,12 @@ def annotate(profile: dict[str, Any], stats: dict[str, Any] | None) -> dict[str,
         m = BY_KEY.get(met["key"])
         if stats and groups and m is not None and not out.get("financial_company"):
             met["sector"] = place(m, met["value"], met["rating"], groups, stats)
+    a = out.get("altman")
+    if a is not None:
+        a["sector"] = None
+        model = ALTMAN_BY_MODEL.get(a.get("primary_model"))
+        if stats and groups and model is not None and not out.get("financial_company"):
+            a["sector"] = place(model, a.get("primary_score"), None, groups, stats)
     out["sector_stats_as_of"] = stats["as_of"] if stats and groups else None
     tp = out.get("talking_points")
     if tp and stats:

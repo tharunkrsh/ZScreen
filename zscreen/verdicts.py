@@ -59,6 +59,8 @@ def fmt(m: Metric, v: float | None) -> str:
     if m.unit == "%":
         sign = "+" if m.key == "revenue_growth" and v > 0 else ""
         return f"{sign}{v * 100:.1f}%"
+    if m.unit == "score":
+        return f"{v:.2f}"
     return f"{v:.1f}x"
 
 
@@ -327,9 +329,9 @@ def snapshot(verdicts: dict[str, Verdict], altman_zone: Zone | None,
 
 
 def altman_reading(model: str, score: float, zone_: Zone, history: list[float | None]) -> str:
-    from .altman import Z2_CUTOFFS, Z_CUTOFFS
+    from .altman import CUTOFFS
 
-    lo, hi = Z_CUTOFFS if model == "Z" else Z2_CUTOFFS
+    lo, hi = CUTOFFS[model]
     where = {Zone.SAFE: f"above {hi:.2f}", Zone.GREY: f"between {lo:.2f} and {hi:.2f}",
              Zone.DISTRESS: f"below {lo:.2f}"}[zone_]
     text = f"{model} of {score:.2f} sits in the {zone_.value} zone ({where})"

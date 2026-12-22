@@ -269,3 +269,47 @@ def build(profile: dict[str, Any]) -> dict[str, Any] | None:
         "rows": [*rows, direction],
         "chart": _chart(profile, rows),
     }
+
+
+def check_next(profile: dict[str, Any]) -> list[dict[str, str]] | None:
+    """For an Altman score in the grey or distress zone: the three figures to look at next, since
+    the score alone doesn't say whether the company can pay its way. Free cash flow (can it fund
+    itself), interest cover (can profit pay the interest), debt due within two years (does it need
+    to refinance soon). None when the score is safe or missing."""
+    a = profile.get("altman")
+    if not a or a.get("primary_zone") not in ("Grey", "Distress") or not profile.get("years"):
+        return None
+    latest = profile["years"][-1]
+    year, values = latest["fiscal_year"], latest.get("values") or {}
+    out = []
+
+    fcf = values.get("fcf")
+    if fcf is None:
+        out.append({"label": "Free cash flow", "text": "Not measurable: the filing lacks operating cash flow or capital spending"})
+    elif fcf < 0:
+        out.append({"label": "Free cash flow", "text": f"{money(fcf)} in {year}: the business used more cash than it made"})
+    else:
+        out.append({"label": "Free cash flow", "text": f"{money(fcf)} in {year}"})
+
+    cover = _metric(profile, "ebit_interest") or {}
+    ebit, interest = (cover.get("inputs") or {}).get("ebit"), (cover.get("inputs") or {}).get("interest_expense")
+    if cover.get("value") is None and not interest:
+        out.append({"label": "Interest cover", "text": "Not measurable: the filing reports no interest figure"})
+    elif ebit is not None and ebit <= 0:
+        out.append({"label": "Interest cover", "text": f"Not covered: an operating loss against {money(interest)} of interest in {year}"})
+    elif cover.get("value") is not None:
+        out.append({"label": "Interest cover", "text": f"{_times(cover['value'])} in {year}"})
+
+    wall = profile.get("maturities")
+    if wall and wall.get("due_2y") is not None:
+        fy = wall["fiscal_year"]
+        text = f"{money(wall['due_2y'])} due in {fy + 1}-{str(fy + 2)[-2:]}"
+        if wall.get("cash") is not None:
+            text += f", against {money(wall['cash'])} of cash"
+        out.append({"label": "Debt due within two years", "text": text})
+    elif values.get("debt_current") is not None:
+        out.append({"label": "Debt due within a year", "text": f"{money(values['debt_current'])} at the end of {year}"
+                    + (f", against {money(values['cash'])} of cash" if values.get("cash") is not None else "")})
+    else:
+        out.append({"label": "Debt due soon", "text": "Not measurable: no debt maturity table could be read from the filing"})
+    return out

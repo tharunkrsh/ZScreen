@@ -1,8 +1,14 @@
-# ZScreen: credit analysis from SEC filings in seconds
+# ZScreen
 
-Type a ticker and get a lender's view of the company: an overall credit snapshot, 14 core credit ratios with a traffic light, a 3-year trend and a plain-English reading for each, the Altman Z-score with its 10-year history, and a Claude-drafted credit commentary. Every number traces back to the XBRL tag in the 10-K it came from.
+**Credit walkthroughs and timed practice cases for credit and finance interviews, completely free.**
 
-Built first for people preparing for credit-role interviews (credit analyst, leveraged finance, ratings, private credit) who need to build a credit view on a real US company quickly, with every number traceable. It works for anyone who wants a first read on a borrower before opening the filings.
+Built for credit analyst, rating agency and leveraged finance interviews. Live at **https://zscreen-credit.pages.dev**.
+
+**The problem.** The standard credit interview question is "walk me through this company: would you lend to it?". Candidates prepare with spreadsheets built by hand from annual reports, or with terminals that cost about $32,000 a year. Neither tells them, in plain words, what matters.
+
+**What it does.** Pick a US-listed company. The top of the page gives a verdict in ten seconds: one sentence, then debt, interest cover, liquidity and direction, each with the figure behind it. A downside table shows what happens if operating profit falls 10, 20 or 30%. Below that sits the full analysis: 14 credit ratios against sector peers, the Altman bankruptcy-risk score, debt falling due by year, and talking points. Every number traces back to the line in the filing it came from.
+
+**How it's built.** A Python pipeline reads SEC's bulk XBRL filings (over 10 GB) every night, extracts and checks each company's figures, and publishes a static React site to Cloudflare Pages: no servers, no running cost.
 
 > **Status:** checked against the 10-Ks of 100 real companies ([docs/verification.md](docs/verification.md)): 96 match, 4 are [known issues](KNOWN_ISSUES.md) shown with a warning on their pages. A full build on SEC's bulk data covers 5,020 US companies with 0 errors.
 

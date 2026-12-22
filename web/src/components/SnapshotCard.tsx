@@ -66,9 +66,11 @@ export function SnapshotCard({ profile }: { profile: CompanyProfile }) {
   const method = risk?.method || snapshot.method;
   const rated = snapshot.counts.strong + snapshot.counts.adequate + snapshot.counts.weak;
   const total = rated + snapshot.counts['n/a'];
-  const altZone = altman ? (altman.primary_model === 'Z' ? altman.z2_zone : altman.z_zone) : null;
-  const altScore = altman ? (altman.primary_model === 'Z' ? altman.z2 : altman.z) : null;
-  const altModel = altman?.primary_model === 'Z' ? 'Z″' : 'Z';
+  // The second opinion: Z'' beside a manufacturer's Z or Z', the original Z beside Z''.
+  const otherIsZ2 = altman?.primary_model !== "Z''";
+  const altZone = altman ? (otherIsZ2 ? altman.z2_zone : altman.z_zone) : null;
+  const altScore = altman ? (otherIsZ2 ? altman.z2 : altman.z) : null;
+  const altModel = otherIsZ2 ? 'Z″' : 'Z';
 
   return (
     <section aria-labelledby="snapshot-title" className={`panel overflow-hidden border-l-4 ${TONE_BORDER[tone]}`}>

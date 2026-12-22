@@ -6,6 +6,7 @@ import type { CompanyProfile } from '../types';
 import { coverageInWords } from './MetricDetail';
 import { niceTicks, SummaryCard } from './SummaryCard';
 import { DownsideCard } from './DownsideCard';
+import { AltmanSection } from './AltmanSection';
 
 const p = zqry as unknown as CompanyProfile;
 
@@ -44,5 +45,13 @@ describe('chart ticks', () => {
     expect(niceTicks(0.3, 1.25)).toEqual([0.25, 0.5, 0.75, 1, 1.25]);
     expect(niceTicks(-9.2, 10)).toEqual([-10, -5, 0, 5, 10]);
     expect(niceTicks(1, 1)).toEqual([0, 0.5, 1, 1.5, 2]);
+  });
+});
+
+describe('altman check next', () => {
+  it('lists the figures to look at next for a grey-zone score', () => {
+    const html = renderToString(<AltmanSection profile={p} />);
+    expect(html).toContain('Check next');
+    for (const c of p.altman!.check_next!) expect(html).toContain(c.label);
   });
 });

@@ -9,6 +9,8 @@ Example A (healthy manufacturer), figures in $m:
       = 0.24 + 0.56 + 0.495 + 2.40 + 1.20 = 4.895   -> Safe
   Z'' = 6.56*0.20 + 3.26*0.40 + 6.72*0.15 + 1.05*1.50
       = 1.312 + 1.304 + 1.008 + 1.575 = 5.199       -> Safe
+  Z'  = 0.717*0.20 + 0.847*0.40 + 3.107*0.15 + 0.420*1.50 + 0.998*1.20
+      = 0.1434 + 0.3388 + 0.46605 + 0.63 + 1.1976 = 2.77585   -> Grey (1.23 to 2.90)
 
 Example B (distressed), figures in $m:
   CA 200, CL 350, TA 1000, TL 950, RE -300, EBIT -20, Sales 600,
@@ -91,11 +93,18 @@ def test_non_manufacturer_uses_z2():
     assert s.primary_score == pytest.approx(5.199)
 
 
-def test_manufacturer_without_price_falls_back_to_z2():
+def test_manufacturer_without_price_uses_z_prime():
     no_price = Financials(500, 300, 1000, 400, 400, 150, 1200, 600, None)
     s = score(no_price, sic=3571)
     assert s.z is None and s.z_zone is None
-    assert s.primary_model == "Z''"
+    assert s.primary_model == "Z'"
+    assert s.primary_score == pytest.approx(2.77585)
+    assert s.primary_zone is Zone.GREY
+
+
+def test_z_prime_only_for_manufacturers():
+    assert score(A, sic=7372).z1 is None
+    assert score(A, sic=3571).z1 == pytest.approx(2.77585)
 
 
 def test_distressed_example_lands_in_distress():

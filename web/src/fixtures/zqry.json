@@ -71,6 +71,8 @@
       "altman": {
         "z": 3.0985692309577195,
         "z_zone": "Safe",
+        "z1": null,
+        "z1_zone": null,
         "z2": 3.6063747698823985,
         "z2_zone": "Safe",
         "primary_model": "Z''",
@@ -178,6 +180,8 @@
       "altman": {
         "z": 2.9167796297607946,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 3.4351020003203274,
         "z2_zone": "Safe",
         "primary_model": "Z''",
@@ -285,6 +289,8 @@
       "altman": {
         "z": 2.74291418248058,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 3.2671983734869494,
         "z2_zone": "Safe",
         "primary_model": "Z''",
@@ -392,6 +398,8 @@
       "altman": {
         "z": 2.5764333333466065,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 3.10248800014154,
         "z2_zone": "Safe",
         "primary_model": "Z''",
@@ -499,6 +507,8 @@
       "altman": {
         "z": 2.4168477174532192,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 2.9408113488963545,
         "z2_zone": "Safe",
         "primary_model": "Z''",
@@ -606,6 +616,8 @@
       "altman": {
         "z": 2.263712457947313,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 2.7820233943617256,
         "z2_zone": "Safe",
         "primary_model": "Z''",
@@ -713,6 +725,8 @@
       "altman": {
         "z": 2.1166222222245032,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 2.625992000205536,
         "z2_zone": "Safe",
         "primary_model": "Z''",
@@ -820,6 +834,8 @@
       "altman": {
         "z": 1.9752069243558443,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 2.4725965216678096,
         "z2_zone": "Grey",
         "primary_model": "Z''",
@@ -927,6 +943,8 @@
       "altman": {
         "z": 1.8391279745988802,
         "z_zone": "Grey",
+        "z1": null,
+        "z1_zone": null,
         "z2": 2.3217265812631664,
         "z2_zone": "Grey",
         "primary_model": "Z''",
@@ -1034,6 +1052,8 @@
       "altman": {
         "z": 1.7080750001340979,
         "z_zone": "Distress",
+        "z1": null,
+        "z1_zone": null,
         "z2": 2.1732810004190517,
         "z2_zone": "Grey",
         "primary_model": "Z''",
@@ -2197,6 +2217,8 @@
   "altman": {
     "z": 1.7080750001340979,
     "z_zone": "Distress",
+    "z1": null,
+    "z1_zone": null,
     "z2": 2.1732810004190517,
     "z2_zone": "Grey",
     "primary_model": "Z''",
@@ -2231,13 +2253,31 @@
         1.81,
         2.99
       ],
+      "Z'": [
+        1.23,
+        2.9
+      ],
       "Z''": [
         1.1,
         2.6
       ]
     },
     "market_equity_source": "shares x close on period end",
-    "why_model": "Non-manufacturer, or no market value: Z'' (no sales/assets term, book equity)."
+    "why_model": "Not a manufacturer: Z'' (no sales/assets term, book equity).",
+    "check_next": [
+      {
+        "label": "Free cash flow",
+        "text": "$221m in 2024"
+      },
+      {
+        "label": "Interest cover",
+        "text": "2.1× in 2024"
+      },
+      {
+        "label": "Debt due within two years",
+        "text": "$977m due in 2025-26, against $318m of cash"
+      }
+    ]
   },
   "snapshot": {
     "overall": "weak",

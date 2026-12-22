@@ -102,3 +102,29 @@ def test_liquidity_lifted_by_cash_says_so():
     assert row["result"] == "Adequate"
     assert row["evidence"] == ("Short-term assets cover short-term obligations 0.4×, "
                                "but cash covers the debt due within a year 3.1×")
+
+
+def _with_altman(p, zone, values, wall=None):
+    p["altman"] = {"primary_zone": zone}
+    p["years"][-1]["values"] = values
+    p["maturities"] = wall
+    return p
+
+
+def test_check_next_points_to_cash_flow_cover_and_near_term_debt_in_grey_or_distress():
+    p = _with_altman(_profile("weak", [_metric("ebit_interest", 3.3, "adequate", inputs={"ebit": 3.3e9, "interest_expense": 1e9})]),
+                     "Distress", {"fcf": -4.9e9, "cash": 1.9e9},
+                     {"fiscal_year": 2025, "due_2y": 5.1e9, "cash": 1.9e9})
+    assert summary.check_next(p) == [
+        {"label": "Free cash flow", "text": "-$4.9bn in 2025: the business used more cash than it made"},
+        {"label": "Interest cover", "text": "3.3× in 2025"},
+        {"label": "Debt due within two years", "text": "$5.1bn due in 2026-27, against $1.9bn of cash"},
+    ]
+
+
+def test_check_next_only_outside_the_safe_zone():
+    p = _with_altman(_profile("strong", []), "Safe", {"fcf": 1e9})
+    assert summary.check_next(p) is None
+    grey = summary.check_next(_with_altman(_profile("adequate", []), "Grey", {"debt_current": 2e8, "cash": 5e8}))
+    assert grey[2] == {"label": "Debt due within a year", "text": "$200m at the end of 2025, against $500m of cash"}
+    assert grey[0]["text"].startswith("Not measurable")

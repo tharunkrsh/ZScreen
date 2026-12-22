@@ -69,6 +69,7 @@ class Result:
                 x5=s.ratios.x5,
                 z=s.z,
                 z_zone=s.z_zone.value if s.z_zone else None,
+                z1=s.z1,
                 z2=s.z2,
                 z2_zone=s.z2_zone.value,
                 primary_model=s.primary_model,
@@ -202,12 +203,17 @@ def _altman_dict(s: altman.Score) -> dict[str, Any]:
     contrib: dict[str, dict[str, float | None]] = {
         "Z''": {"x1": 6.56 * r.x1, "x2": 3.26 * r.x2, "x3": 6.72 * r.x3, "x4": 1.05 * r.x4_book},
     }
+    if s.z1 is not None:
+        contrib["Z'"] = {"x1": 0.717 * r.x1, "x2": 0.847 * r.x2, "x3": 3.107 * r.x3,
+                         "x4": 0.420 * r.x4_book, "x5": 0.998 * r.x5}
     if r.x4_market is not None:
         contrib["Z"] = {"x1": 1.2 * r.x1, "x2": 1.4 * r.x2, "x3": 3.3 * r.x3,
                         "x4": 0.6 * r.x4_market, "x5": 1.0 * r.x5}
     return {
         "z": _num(s.z),
         "z_zone": s.z_zone.value if s.z_zone else None,
+        "z1": _num(s.z1),
+        "z1_zone": s.z1_zone.value if s.z1_zone else None,
         "z2": _num(s.z2),
         "z2_zone": s.z2_zone.value,
         "primary_model": s.primary_model,
@@ -365,15 +371,17 @@ def build_profile(
         hist_scores: list[float | None] = []
         for y in profile["years"]:
             a = y["altman"]
-            hist_scores.append(None if a is None else (a["z"] if model == "Z" else a["z2"]))
+            hist_scores.append(None if a is None else a.get(altman.SCORE_FIELD[model]))
         profile["altman"] = {
             **_altman_dict(s),
             "reading": verdicts.altman_reading(model, s.primary_score, s.primary_zone, hist_scores),
-            "cutoffs": {"Z": list(altman.Z_CUTOFFS), "Z''": list(altman.Z2_CUTOFFS)},
+            "cutoffs": {m: list(c) for m, c in altman.CUTOFFS.items()},
             "market_equity_source": latest_ys.market_equity_source,
-            "why_model": ("Manufacturer (SIC 2000-3999) with a market value: original Z."
-                          if model == "Z" else
-                          "Non-manufacturer, or no market value: Z'' (no sales/assets term, book equity)."),
+            "why_model": {
+                "Z": "Manufacturer (SIC 2000-3999) with a market value: original Z.",
+                "Z'": "Manufacturer (SIC 2000-3999) without a market value: Z' (book equity in place of market value).",
+                "Z''": "Not a manufacturer: Z'' (no sales/assets term, book equity).",
+            }[model],
         }
     snap = verdicts.snapshot(vds, zone, latest_ex.values)
     if not kind.rated:
@@ -397,6 +405,8 @@ def build_profile(
     profile["talking_points"] = None if financial else talking_points(profile)
     profile["summary"] = summary.build(profile) if kind.rated else None
     profile["downside"] = downside.build(profile) if kind.rated else None
+    if profile.get("altman") is not None:
+        profile["altman"]["check_next"] = summary.check_next(profile) if kind.rated else None
     return profile
 
 

@@ -4,9 +4,12 @@ import { formatNumber } from '../lib/format';
 import { TONE_VAR, zoneTone } from '../lib/ratings';
 import type { AltmanLatest, AltmanModel, AltmanScores, AltmanTerm, CompanyProfile, Zone } from '../types';
 import { ZonePill } from './RatingPill';
+import { SectorLine } from './SectorPlacement';
+import { Term } from './Term';
 
 const COEFFICIENTS: Record<AltmanModel, Partial<Record<AltmanTerm, number>>> = {
   Z: { x1: 1.2, x2: 1.4, x3: 3.3, x4: 0.6, x5: 1.0 },
+  "Z'": { x1: 0.717, x2: 0.847, x3: 3.107, x4: 0.42, x5: 0.998 },
   "Z''": { x1: 6.56, x2: 3.26, x3: 6.72, x4: 1.05 },
 };
 
@@ -40,6 +43,7 @@ function ratioFor(a: AltmanScores, term: AltmanTerm, model: AltmanModel): number
 
 function scoreFor(a: AltmanScores, model: AltmanModel): { score: number | null; zone: Zone | null } {
   if (model === 'Z') return { score: a.z, zone: a.z_zone };
+  if (model === "Z'") return { score: a.z1 ?? null, zone: a.z1_zone ?? null };
   return { score: a.z2, zone: a.z2_zone };
 }
 
@@ -202,6 +206,23 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
         <ZonePill zone={altman.primary_zone} />
       </div>
       <p className="mt-1 max-w-prose text-sm text-ink-2"><ZText text={altman.reading} /></p>
+      {altman.sector && <SectorLine s={altman.sector} />}
+      {altman.check_next && altman.check_next.length > 0 && (
+        <div className="mt-3 border-l-2 border-rule-strong pl-3" data-testid="check-next">
+          <p className="text-sm font-semibold text-ink">Check next</p>
+          <p className="text-[0.8125rem] text-ink-3">The score flags risk; these show whether the company can pay its way.</p>
+          <dl className="mt-1.5 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+            {altman.check_next.map((c) => (
+              <div key={c.label} className="contents">
+                <dt className="text-ink-2">
+                  <Term term={c.label} />
+                </dt>
+                <dd className="m-0 text-ink">{c.text.replace(/-\$/g, '−$')}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="min-w-0 print:hidden">
