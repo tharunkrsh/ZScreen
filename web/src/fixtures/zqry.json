@@ -2483,5 +2483,90 @@
       },
       "rating": "weak"
     }
+  },
+  "downside": {
+    "year": 2024,
+    "period_end": "2024-12-31",
+    "ebit": 414487046.0,
+    "falls": [
+      0.0,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "rows": [
+      {
+        "key": "debt_to_ebitda",
+        "label": "Debt / EBITDA",
+        "cells": [
+          {
+            "value": 4.117647058372729,
+            "display": "4.1x",
+            "rating": "weak",
+            "note": ""
+          },
+          {
+            "value": 4.3478260867219705,
+            "display": "4.3x",
+            "rating": "weak",
+            "note": ""
+          },
+          {
+            "value": 4.60526315793233,
+            "display": "4.6x",
+            "rating": "weak",
+            "note": ""
+          },
+          {
+            "value": 4.895104895487157,
+            "display": "4.9x",
+            "rating": "weak",
+            "note": ""
+          }
+        ],
+        "thresholds": {
+          "strong": 2.0,
+          "weak": 4.0
+        }
+      },
+      {
+        "key": "ebit_interest",
+        "label": "Interest cover",
+        "cells": [
+          {
+            "value": 2.1428571443342577,
+            "display": "2.1x",
+            "rating": "adequate",
+            "note": ""
+          },
+          {
+            "value": 1.9285714299008316,
+            "display": "1.9x",
+            "rating": "weak",
+            "note": ""
+          },
+          {
+            "value": 1.714285715467406,
+            "display": "1.7x",
+            "rating": "weak",
+            "note": ""
+          },
+          {
+            "value": 1.5000000010339802,
+            "display": "1.5x",
+            "rating": "weak",
+            "note": ""
+          }
+        ],
+        "thresholds": {
+          "strong": 6.0,
+          "weak": 2.0
+        }
+      }
+    ],
+    "lines": [
+      "Operating profit could fall 53% before it stops covering the 2024 interest bill.",
+      "Interest cover turns weak once operating profit falls 7%."
+    ]
   }
 }

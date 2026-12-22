@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from . import altman, metrics, summary, verdicts
+from . import altman, downside, metrics, summary, verdicts
 from .checks import is_hard_fail, run_checks
 from .classify import FINANCIAL_SECTORS, FINANCIAL_SIC, REIT_SIC, classify  # noqa: F401
 from .edgar import EdgarClient, EdgarError
@@ -396,6 +396,7 @@ def build_profile(
     profile["maturities"] = None if financial else maturity_wall(latest_ex)
     profile["talking_points"] = None if financial else talking_points(profile)
     profile["summary"] = summary.build(profile) if kind.rated else None
+    profile["downside"] = downside.build(profile) if kind.rated else None
     return profile
 
 

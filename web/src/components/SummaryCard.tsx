@@ -43,8 +43,27 @@ function fmtX(v: number): string {
   return `${Number(v.toFixed(digits))}×`;
 }
 
+/** Axis ticks on round steps (1, 2, 2.5 or 5 times a power of ten) covering lo..hi, about four of them. */
+export function niceTicks(lo: number, hi: number): number[] {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [];
+  if (hi - lo < 1e-9) {
+    lo -= 1;
+    hi += 1;
+  }
+  const raw = (hi - lo) / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((st) => st >= raw) ?? 10 * mag;
+  const out: number[] = [];
+  for (let t = Math.floor(lo / step) * step; t <= hi + step * 1e-6; t += step) out.push(Number(t.toFixed(10)));
+  if (out[out.length - 1] < hi) out.push(Number((out[out.length - 1] + step).toFixed(10)));
+  return out;
+}
+
 function TrendChart({ chart }: { chart: SummaryChart }) {
   const data = chart.points.map((p) => ({ year: p.year, value: p.value }));
+  const vals = data.map((d) => d.value).filter((v): v is number => v !== null && Number.isFinite(v));
+  if (chart.reference) vals.push(chart.reference.value);
+  const ticks = niceTicks(Math.min(...vals), Math.max(...vals));
   const last = data[data.length - 1];
   const tone = TONE_VAR[ratingTone(chart.rating)];
   const first = data.find((d) => d.value !== null);
@@ -63,11 +82,10 @@ function TrendChart({ chart }: { chart: SummaryChart }) {
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--rule)" vertical={false} />
             <XAxis dataKey="year" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--rule-strong)' }} interval="preserveStartEnd" minTickGap={16} />
-            <YAxis domain={['auto', 'auto']} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={fmtX} width={44} tickCount={5} />
+            <YAxis domain={[ticks[0], ticks[ticks.length - 1]]} ticks={ticks} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={fmtX} width={44} />
             {chart.reference && (
               <ReferenceLine
                 y={chart.reference.value}
-                ifOverflow="extendDomain"
                 stroke="var(--ink-3)"
                 strokeDasharray="4 4"
                 label={{ value: chart.reference.label, position: 'insideBottomLeft', fill: 'var(--ink-3)', fontSize: 11 }}
@@ -107,7 +125,7 @@ function TrendChart({ chart }: { chart: SummaryChart }) {
 }
 
 /** The ten-second view: verdict, one sentence, four rows, one marked chart. */
-export function SummaryCard({ profile, summary }: { profile: CompanyProfile; summary: Summary }) {
+export function SummaryCard({ summary }: { profile?: CompanyProfile; summary: Summary }) {
   const tone = ratingTone(summary.rating);
   return (
     <section aria-labelledby="summary-title" className="panel p-4 sm:p-6">
@@ -128,7 +146,6 @@ export function SummaryCard({ profile, summary }: { profile: CompanyProfile; sum
         ))}
       </dl>
       {summary.chart && <TrendChart chart={summary.chart} />}
-      <p className="sr-only">Summary for {profile.name}.</p>
     </section>
   );
 }

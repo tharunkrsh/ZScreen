@@ -238,6 +238,25 @@ export interface CompanyProfile {
   sector_stats_as_of?: string | null;
   /** Plain-English summary for the top of the page; null for financial companies. Optional: older static data has none. */
   summary?: Summary | null;
+  /** Debt and interest cover if operating profit falls 10/20/30%. Optional: older static data has none. */
+  downside?: Downside | null;
+}
+
+export interface DownsideCell {
+  value: number | null;
+  display: string;
+  rating: Rating;
+  note: string;
+}
+
+export interface Downside {
+  year: number;
+  period_end: string;
+  ebit: number;
+  /** Fractions: 0 (the latest year as reported), then 0.1, 0.2, 0.3. */
+  falls: number[];
+  rows: { key: string; label: string; cells: DownsideCell[]; thresholds: { strong: number; weak: number } }[];
+  lines: string[];
 }
 
 /** One row of the plain summary: a bold result and grey evidence. */

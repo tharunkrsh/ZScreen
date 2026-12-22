@@ -12,6 +12,7 @@ import { MaturityCard } from '../components/MaturityCard';
 import { MetricsSection } from '../components/MetricsSection';
 import { SnapshotCard } from '../components/SnapshotCard';
 import { SummaryCard } from '../components/SummaryCard';
+import { DownsideCard } from '../components/DownsideCard';
 import { TalkingPointsCard } from '../components/TalkingPointsCard';
 import { WaitlistPanel } from '../components/WaitlistPanel';
 import { WarningsList } from '../components/WarningsList';
@@ -36,6 +37,7 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
         <CompanyNotices profile={profile} />
 
         {summary && <SummaryCard profile={profile} summary={summary} />}
+        {summary && profile.downside && <DownsideCard downside={profile.downside} />}
         {summary && (
           <div className="no-print flex justify-center">
             <button

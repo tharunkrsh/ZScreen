@@ -4,7 +4,8 @@ import zqry from '../fixtures/zqry.json';
 import { explain } from '../lib/glossary';
 import type { CompanyProfile } from '../types';
 import { coverageInWords } from './MetricDetail';
-import { SummaryCard } from './SummaryCard';
+import { niceTicks, SummaryCard } from './SummaryCard';
+import { DownsideCard } from './DownsideCard';
 
 const p = zqry as unknown as CompanyProfile;
 
@@ -24,5 +25,24 @@ describe('summary card', () => {
     const text = coverageInWords(m, 2024)!;
     expect(text).toMatch(/^In 2024, operating profit of \$[\d.]+(bn|m) could pay 2024’s interest bill of \$[\d.]+(bn|m) [\d.]+ times\.$/);
     expect(explain('Interest cover')?.toLowerCase()).toContain('how many times a year’s operating profit could pay that year’s interest bill');
+  });
+});
+
+describe('downside card', () => {
+  it('shows the latest year and the three falls with the headroom lines', () => {
+    const d = p.downside!;
+    const html = renderToString(<DownsideCard downside={d} />);
+    expect(html).toContain('If operating profit falls');
+    for (const pct of ['−10%', '−20%', '−30%']) expect(html).toContain(pct);
+    expect(html).toContain(String(d.year));
+    for (const line of d.lines) expect(html).toContain(line);
+  });
+});
+
+describe('chart ticks', () => {
+  it('uses round steps that cover the data', () => {
+    expect(niceTicks(0.3, 1.25)).toEqual([0.25, 0.5, 0.75, 1, 1.25]);
+    expect(niceTicks(-9.2, 10)).toEqual([-10, -5, 0, 5, 10]);
+    expect(niceTicks(1, 1)).toEqual([0, 0.5, 1, 1.5, 2]);
   });
 });
