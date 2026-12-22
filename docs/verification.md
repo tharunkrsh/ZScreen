@@ -130,3 +130,17 @@ the borrowing lines on the balance sheet, leases excluded.
   in total debt, so leverage reads high; rating agencies look at the industrial business alone.
 - 102 foreign filers have no balance sheet in a form ZScreen can read and still open to "not
   covered".
+
+## Depreciation and amortization in two parts (22 Dec 2026)
+
+Many large US companies (Microsoft, AbbVie, Intel) tag depreciation and amortization of intangibles
+separately, with no total, so EBITDA was missing for them.
+
+- With both parts tagged, they are added up. Of 756 companies among the largest 3,000 that tag the
+  total as well, EBITDA from the parts is within 5% for 85% and within 10% for 91%.
+- With only depreciation tagged, it is used when intangibles are under 1% of assets (Alphabet,
+  Tesla), with a note that EBITDA may be a little low. Of 109 such companies that also tag the
+  total, 83% are within 10%, and most of the rest come out low. Otherwise it stays n/a (ITW).
+- 739 companies gained EBITDA; no existing figure changed. 33 verdicts moved. The largest moves were
+  companies with little or no operating profit that had shown as strong because debt / EBITDA was
+  missing (XPeng, Elastic, AtriCure).

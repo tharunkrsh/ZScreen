@@ -132,7 +132,7 @@ SIC 2000–3999 with a market value uses Z, without one Z'; everything else uses
 - Altman's coefficients were fitted on 1960s US manufacturers; asset-light companies distort X5 and often X2.
 - Buybacks can make book equity negative for healthy companies, which distorts debt / capital and Z''. These are flagged.
 - Operating leases are not counted as debt.
-- EBITDA needs a D&A tag; companies that don't tag it show EBITDA-based ratios as n/a.
+- EBITDA needs D&A. With no total tagged, depreciation and amortization of intangibles are added up; depreciation alone is used only when intangibles are under 1% of assets. Otherwise EBITDA-based ratios show n/a.
 - Multi-class share counts are summed and flagged; the public-float fallback excludes affiliates and is measured mid-year.
 - Ratings and Z-scores are screening signals, not credit ratings or default probabilities. The AI commentary is a draft for an analyst to review.
 

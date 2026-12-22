@@ -180,3 +180,26 @@ def test_debt_maturity_table_read_from_the_debt_note():
                        f"{mat}InYearThree": 2_500, f"{mat}InRollingYearFour": 1_000,
                        f"{mat}AfterYearFive": 9_000}).doc, AS_OF)
     assert ex.maturities == {"y1": 1_500, "y2": 2_000, "y3": 2_500, "y4": 1_000, "later": 9_000}
+
+
+def test_microsoft_depreciation_and_amortization_tagged_separately():
+    ex = extract(_dur(_b(), Depreciation=34_300, AmortizationOfIntangibleAssets=4_700).doc, AS_OF)
+    assert ex.values["d_and_a"] == 39_000
+    assert ex.sources["d_and_a"] == "Depreciation + AmortizationOfIntangibleAssets"
+    assert any("added together" in n for n in ex.notes)
+
+
+def test_a_tagged_total_is_used_over_the_parts():
+    ex = extract(_dur(_b(), DepreciationDepletionAndAmortization=500, Depreciation=300, AmortizationOfIntangibleAssets=150).doc, AS_OF)
+    assert ex.values["d_and_a"] == 500
+
+
+def test_alphabet_depreciation_alone_when_there_is_little_to_amortize():
+    ex = extract(_dur(_b(FiniteLivedIntangibleAssetsNet=180), Depreciation=21_136).doc, AS_OF)
+    assert ex.values["d_and_a"] == 21_136
+    assert any("depreciation only" in n for n in ex.notes)
+
+
+def test_itw_depreciation_alone_refused_when_amortization_is_missing():
+    ex = extract(_dur(_b(FiniteLivedIntangibleAssetsNet=4_000), Depreciation=300).doc, AS_OF)
+    assert "d_and_a" not in ex.values

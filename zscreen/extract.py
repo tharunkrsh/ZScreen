@@ -154,6 +154,8 @@ IFRS_OPTIONAL_DURATION_TAGS: dict[str, list[str]] = {
               "PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets"],
     "gross_profit": ["GrossProfit"],
 }
+# Intangibles below this share of assets have too little amortization to matter.
+MAX_UNAMORTIZED = 0.01
 IFRS_INTEREST_PAID_TAGS = ["InterestPaidClassifiedAsOperatingActivities", "InterestPaidClassifiedAsFinancingActivities"]
 IFRS_PRETAX_TAGS = ["ProfitLossBeforeTax"]
 IFRS_TOTAL_EQUITY_TAGS = ["Equity"]
@@ -380,6 +382,21 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
             ex.sources["d_and_a"] = " + ".join(p[1] for p in parts)
             if not amo:
                 ex.notes.append("D&A is depreciation only: no amortisation figure is tagged")
+    if not ifrs and "d_and_a" not in ex.values:
+        # No total: many large companies (Microsoft, AbbVie, Intel) tag the two parts separately.
+        dep = first(["Depreciation"], duration=True)
+        amo = first(["AmortizationOfIntangibleAssets", "AdjustmentForAmortization"], duration=True)
+        if dep and amo:
+            ex.values["d_and_a"] = dep[0] + amo[0]
+            ex.sources["d_and_a"] = f"{dep[1]} + {amo[1]}"
+            ex.notes.append("D&A is depreciation plus amortization of intangibles, added together: no total is tagged")
+        elif dep and ex.values.get("total_assets"):
+            # Depreciation alone will do only when there is next to nothing to amortize (Alphabet,
+            # Tesla). With real intangibles, the amortization exists but isn't tagged (ITW).
+            intangibles = first(["FiniteLivedIntangibleAssetsNet", "IntangibleAssetsNetExcludingGoodwill"], duration=False)
+            if (intangibles[0] if intangibles else 0) < MAX_UNAMORTIZED * ex.values["total_assets"]:
+                ex.values["d_and_a"], ex.sources["d_and_a"] = dep
+                ex.notes.append("D&A is depreciation only, so EBITDA may be a little low: no amortization figure is tagged")
     if "interest_expense" in ex.values:
         ex.values["interest_expense"] = abs(ex.values["interest_expense"])  # a cost, whatever sign was filed (Disney)
     if "interest_expense" not in ex.values:
