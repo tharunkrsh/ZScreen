@@ -114,6 +114,8 @@ export interface YearRecord {
 
 export interface HistoryPoint {
   period_end: string;
+  /** Plain year label. Optional: older static data has none. */
+  fiscal_year?: number;
   value: number | null;
 }
 
@@ -234,6 +236,38 @@ export interface CompanyProfile {
   peer_groups?: { level: string; code: string; label: string }[];
   /** Date of the sector statistics the placements use; null when there's no comparison. */
   sector_stats_as_of?: string | null;
+  /** Plain-English summary for the top of the page; null for financial companies. Optional: older static data has none. */
+  summary?: Summary | null;
+}
+
+/** One row of the plain summary: a bold result and grey evidence. */
+export interface SummaryRow {
+  key: 'debt' | 'interest_cover' | 'liquidity' | 'direction';
+  label: string;
+  rating: Rating;
+  result: string;
+  evidence: string;
+}
+
+/** The ratio behind the summary's verdict, with the latest year marked. */
+export interface SummaryChart {
+  row: string;
+  title: string;
+  unit: 'x';
+  points: { year: number; period_end: string; value: number | null }[];
+  reference: { value: number; label: string } | null;
+  marked: { year: number; note: string };
+  rating: Rating;
+}
+
+export interface Summary {
+  verdict: string;
+  rating: Rating;
+  year: number;
+  period_end: string;
+  sentence: string;
+  rows: SummaryRow[];
+  chart: SummaryChart | null;
 }
 
 /** Points for and against lending, from the rule-based note. Never a verdict. */

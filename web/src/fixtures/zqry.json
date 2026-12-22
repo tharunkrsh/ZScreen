@@ -1115,42 +1115,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 1.6666666666666667
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 1.845493561109505
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 2.0403587438326465
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 2.2535211262702837
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 2.48768472957509
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 2.7461139893614317
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 3.0327868849285635
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 3.3526011559116387
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 3.7116564454248495
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 4.117647058372729
         }
       ]
@@ -1188,42 +1198,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 1.3082437274074075
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 1.482933328346067
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 1.673461067319605
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 1.8820615997307006
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 2.1114100306514954
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 2.364736021155467
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 2.645975317467088
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 2.959973825089071
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 3.31276680456065
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 3.711967545597492
         }
       ]
@@ -1256,42 +1276,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 0.36758893280244964
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 0.3865827138924771
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 0.40529597537394524
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 0.42374854474814216
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 0.44195960017897096
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 0.4599477369155777
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 0.4777310314745994
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 0.4953271028022892
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.5127531701905884
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.5300261096232278
         }
       ]
@@ -1326,42 +1356,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 13.333333333333334
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 11.611295658236209
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 10.140204611349592
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 8.875000024247992
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 7.780261905768164
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 6.827830196657458
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 5.995086007018958
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 5.2636916785836805
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 4.618654068586595
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 4.047619046388118
         }
       ]
@@ -1394,42 +1434,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 9.382716049382717
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 8.023255798444014
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 6.86623720143112
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 5.875000017063401
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 5.020760146803847
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 4.280660380221346
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 3.63636364322117
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 3.0730223097176004
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 2.5785123946733113
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 2.1428571443342577
         }
       ]
@@ -1462,42 +1512,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 1.6279954361396722
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 1.5813591799781292
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 1.5364601157886084
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 1.4931906614489032
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 1.4514515846674256
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 1.4111512030016833
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 1.3722046599906634
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 1.3345332985622993
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 1.298064089675019
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 1.262729124363368
         }
       ]
@@ -1532,42 +1592,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 1.250665652894738
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 1.212097647369945
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 1.1749400882366194
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 1.1391050584878424
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 1.1045114486065961
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 1.0710843058980972
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 1.0387542441413995
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 1.0074569294310778
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.9771326160211453
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.9477257301246842
         }
       ]
@@ -1601,42 +1671,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 1.433691757037037
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 1.3097137105639747
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 1.1988012003891684
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 1.0989010997169315
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 1.008366520484768
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 0.9258609785984879
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 0.8502884911772741
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 0.7807417033675198
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.7164629354922981
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.6568144490553991
         }
       ]
@@ -1671,42 +1751,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 0.27
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 0.2588888889838889
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 0.2477777777872068
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 0.23666666665580996
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 0.22555555552763767
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 0.21444444449261002
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 0.20333333338056592
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 0.1922222222446371
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.18111111095268878
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.17000000002388493
         }
       ]
@@ -1739,42 +1829,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 0.19
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 0.17888888896041064
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 0.16777777774091887
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 0.1566666666864642
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 0.14555555555832603
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 0.13444444440746017
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 0.12333333334907752
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 0.11222222224463707
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.10111111104440698
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.09000000010205385
         }
       ]
@@ -1807,42 +1907,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 0.08314355000033258
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 0.07614923792042415
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 0.06920261825925629
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 0.06230466668040281
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 0.05545635825552807
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 0.04865866827050564
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 0.04191257227222199
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 0.03521904527797049
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.02857906272272782
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.021993600060587242
         }
       ]
@@ -1873,42 +1983,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": null
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 0.02222222219999992
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 0.014444444543792345
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 0.00666666663837967
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": -0.0011111112118018518
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": -0.008888888864167721
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": -0.016666666692469634
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": -0.024444444344731253
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": -0.03222222224463711
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": -0.040000000058366125
         }
       ]
@@ -1943,42 +2063,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 0.3202277777777778
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 0.27985426337488584
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 0.243772710585424
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 0.21131249998637172
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 0.18193580872267517
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 0.15520628940393846
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 0.1307662161939606
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 0.10831954024289436
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.08761914600666287
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.06845714295222177
         }
       ]
@@ -2013,42 +2143,52 @@
       "history": [
         {
           "period_end": "2015-12-31",
+          "fiscal_year": 2015,
           "value": 0.1441025
         },
         {
           "period_end": "2016-12-31",
+          "fiscal_year": 2016,
           "value": 0.13370814802464584
         },
         {
           "period_end": "2017-12-31",
+          "fiscal_year": 2017,
           "value": 0.12324064810004356
         },
         {
           "period_end": "2018-12-31",
+          "fiscal_year": 2018,
           "value": 0.11269999996304247
         },
         {
           "period_end": "2019-12-31",
+          "fiscal_year": 2019,
           "value": 0.10208620379161504
         },
         {
           "period_end": "2020-12-31",
+          "fiscal_year": 2020,
           "value": 0.09139925932699955
         },
         {
           "period_end": "2021-12-31",
+          "fiscal_year": 2021,
           "value": 0.0806391666632364
         },
         {
           "period_end": "2022-12-31",
+          "fiscal_year": 2022,
           "value": 0.06980592593916564
         },
         {
           "period_end": "2023-12-31",
+          "fiscal_year": 2023,
           "value": 0.05889953704511797
         },
         {
           "period_end": "2024-12-31",
+          "fiscal_year": 2024,
           "value": 0.047920000068041695
         }
       ]
@@ -2166,11 +2306,11 @@
       "Net debt is 3.7x EBITDA: high net leverage, worsening over 3 years.",
       "Cash covers debt due within a year 0.7x: refinancing needed for near-term maturities, worsening over 3 years.",
       "Revenue fell 4.0% on the prior year, growth slowing.",
-      "$977m of debt falls due in FY2025-26 (30% of scheduled debt), more than its $318m of cash: it relies on refinancing or cash flow to repay it."
+      "$977m of debt falls due in 2025-26 (30% of scheduled debt), more than its $318m of cash: it relies on refinancing or cash flow to repay it."
     ],
     "trend": "Over the last three years 0 of 14 metrics improved and 14 worsened. The direction of travel is negative.",
     "questions": [
-      "How will the $977m due in FY2025-26 be refinanced or repaid?",
+      "How will the $977m due in 2025-26 be refinanced or repaid?",
       "What is the plan to bring leverage down, and what debt is due in the next two years?",
       "What committed undrawn facilities are available, and how much headroom is there under covenants?",
       "How much of capex is discretionary, and what are the priorities for free cash flow?"
@@ -2182,32 +2322,32 @@
     "buckets": [
       {
         "key": "y1",
-        "label": "FY2025",
+        "label": "2025",
         "amount": 483568220.0
       },
       {
         "key": "y2",
-        "label": "FY2026",
+        "label": "2026",
         "amount": 493239584.0
       },
       {
         "key": "y3",
-        "label": "FY2027",
+        "label": "2027",
         "amount": 383630788.0
       },
       {
         "key": "y4",
-        "label": "FY2028",
+        "label": "2028",
         "amount": 328826389.0
       },
       {
         "key": "y5",
-        "label": "FY2029",
+        "label": "2029",
         "amount": 274021991.0
       },
       {
         "key": "later",
-        "label": "After FY2029",
+        "label": "After 2029",
         "amount": 1260501160.0
       }
     ],
@@ -2235,5 +2375,113 @@
       "code": "div:10",
       "label": "Mining"
     }
-  ]
+  ],
+  "summary": {
+    "verdict": "Weak",
+    "rating": "weak",
+    "year": 2024,
+    "period_end": "2024-12-31",
+    "sentence": "Debt is high relative to earnings and cash flow and cash falls short of the debt due within a year.",
+    "rows": [
+      {
+        "key": "debt",
+        "label": "Debt",
+        "metric": "debt_to_ebitda",
+        "rating": "weak",
+        "result": "High",
+        "evidence": "Debt equals 4.1 years of operating earnings; a year's operating cash flow would repay 17% of it"
+      },
+      {
+        "key": "interest_cover",
+        "label": "Interest cover",
+        "metric": "ebit_interest",
+        "rating": "adequate",
+        "result": "2.1×",
+        "evidence": "Profit pays the interest bill 2.1 times over"
+      },
+      {
+        "key": "liquidity",
+        "label": "Liquidity",
+        "metric": "current_ratio",
+        "rating": "weak",
+        "result": "Tight",
+        "evidence": "Short-term assets cover short-term obligations 1.3×, but cash covers only 0.7× the debt due within a year",
+        "clause": "cash falls short of the debt due within a year"
+      },
+      {
+        "key": "direction",
+        "label": "Direction",
+        "rating": "weak",
+        "trend": "deteriorating",
+        "result": "Deteriorating",
+        "evidence": "Debt, interest cover and liquidity weakened since 2022"
+      }
+    ],
+    "chart": {
+      "row": "debt",
+      "title": "Debt to operating earnings",
+      "unit": "x",
+      "points": [
+        {
+          "year": 2015,
+          "period_end": "2015-12-31",
+          "value": 1.6666666666666667
+        },
+        {
+          "year": 2016,
+          "period_end": "2016-12-31",
+          "value": 1.845493561109505
+        },
+        {
+          "year": 2017,
+          "period_end": "2017-12-31",
+          "value": 2.0403587438326465
+        },
+        {
+          "year": 2018,
+          "period_end": "2018-12-31",
+          "value": 2.2535211262702837
+        },
+        {
+          "year": 2019,
+          "period_end": "2019-12-31",
+          "value": 2.48768472957509
+        },
+        {
+          "year": 2020,
+          "period_end": "2020-12-31",
+          "value": 2.7461139893614317
+        },
+        {
+          "year": 2021,
+          "period_end": "2021-12-31",
+          "value": 3.0327868849285635
+        },
+        {
+          "year": 2022,
+          "period_end": "2022-12-31",
+          "value": 3.3526011559116387
+        },
+        {
+          "year": 2023,
+          "period_end": "2023-12-31",
+          "value": 3.7116564454248495
+        },
+        {
+          "year": 2024,
+          "period_end": "2024-12-31",
+          "value": 4.117647058372729
+        }
+      ],
+      "reference": {
+        "value": 4.0,
+        "label": "High above this"
+      },
+      "marked": {
+        "year": 2024,
+        "note": "Debt equals 4.1 years of operating earnings; a year's operating cash flow would repay 17% of it"
+      },
+      "rating": "weak"
+    }
+  }
 }

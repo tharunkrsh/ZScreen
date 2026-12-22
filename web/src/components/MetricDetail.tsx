@@ -1,4 +1,5 @@
 import { capitalise, DERIVED_FIELDS, fieldLabel, formatMoney, formatMoneyFull, thresholdsInWords } from '../lib/format';
+import { explain } from '../lib/glossary';
 import type { FieldKey, Metric } from '../types';
 import { HistoryChart } from './HistoryChart';
 import { QuartileStrip } from './SectorPlacement';
@@ -11,11 +12,33 @@ function SourceTag({ metric, field }: { metric: Metric; field: FieldKey }) {
 }
 
 /** Expanded view of one ratio: formula, inputs with sources, thresholds and history. */
-export function MetricDetail({ metric }: { metric: Metric }) {
+/** "In 2025, operating profit of $133.1bn could pay 2025's interest bill 8.9 times." Every number
+ *  is that year's own figure, so the per-year meaning is explicit. */
+export function coverageInWords(metric: Metric, year: number | undefined): string | null {
+  if (metric.key !== 'ebit_interest' && metric.key !== 'ebitda_interest') return null;
+  const interest = metric.inputs.interest_expense;
+  const ebit = metric.inputs.ebit;
+  if (year === undefined || interest == null || ebit == null || metric.value === null) return null;
+  const profit = metric.key === 'ebit_interest' ? ebit : ebit + (metric.inputs.d_and_a ?? 0);
+  const what = metric.key === 'ebit_interest' ? 'operating profit' : 'earnings before depreciation (EBITDA)';
+  if (profit <= 0) return `In ${year}, ${what} was ${formatMoney(profit)}, so it paid none of the ${formatMoney(interest)} interest bill.`;
+  return `In ${year}, ${what} of ${formatMoney(profit)} could pay ${year}’s interest bill of ${formatMoney(interest)} ${metric.value.toFixed(1)} times.`;
+}
+
+export function MetricDetail({ metric, year }: { metric: Metric; year?: number }) {
   const inputs = Object.entries(metric.inputs) as Array<[FieldKey, number | null]>;
+  const meaning = explain(metric.label);
+  const perYear = coverageInWords(metric, year);
   return (
     <div className="grid gap-6 px-1 pb-4 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="space-y-4 text-sm">
+        {(meaning || perYear) && (
+          <div>
+            <h4 className="text-xs text-ink-3">What it measures</h4>
+            {meaning && <p className="mt-0.5 text-ink">{meaning}</p>}
+            {perYear && <p className="mt-1 text-ink">{perYear}</p>}
+          </div>
+        )}
         <div>
           <h4 className="text-xs text-ink-3">Formula</h4>
           <p className="mt-0.5 text-ink">{metric.formula}</p>

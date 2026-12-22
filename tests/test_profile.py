@@ -116,7 +116,7 @@ def _wall_ex(cash, **mat):
 def test_maturity_wall_buckets_and_two_year_share():
     from zscreen.pipeline import maturity_wall
     w = maturity_wall(_wall_ex(500.0, y1=300.0, y2=700.0, y3=200.0, y4=100.0, y5=100.0, later=600.0))
-    assert [b["label"] for b in w["buckets"]] == ["FY2026", "FY2027", "FY2028", "FY2029", "FY2030", "After FY2030"]
+    assert [b["label"] for b in w["buckets"]] == ["2026", "2027", "2028", "2029", "2030", "After 2030"]
     assert w["due_2y"] == 1000.0 and w["scheduled_total"] == 2000.0 and w["share_2y"] == 0.5
     assert w["complete"] and w["cash"] == 500.0
 
@@ -130,7 +130,7 @@ def test_maturity_wall_needs_the_next_two_years():
 def test_maturity_points_flag_debt_due_beyond_cash():
     from zscreen.pipeline import maturity_points, maturity_wall
     pro, against, qs = maturity_points(maturity_wall(_wall_ex(500e6, y1=1e9, y2=1.5e9, y3=1e9)))
-    assert not pro and "$2.5bn" in against[0] and "$500m" in against[0] and "FY2026-27" in qs[0]
+    assert not pro and "$2.5bn" in against[0] and "$500m" in against[0] and "2026-27" in qs[0] and "FY" not in qs[0]
     pro, against, qs = maturity_points(maturity_wall(_wall_ex(5e9, y1=1e9, y2=1.5e9, y3=1e9)))
     assert pro and not against and not qs
 

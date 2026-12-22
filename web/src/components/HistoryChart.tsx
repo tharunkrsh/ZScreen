@@ -1,12 +1,12 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatRatio, yearOf } from '../lib/format';
+import { formatRatio, pointYear } from '../lib/format';
 import type { Metric } from '../types';
 
 const AXIS = { fontSize: 11, fill: 'var(--ink-3)' };
 
 /** Ten-year history of one ratio with the strong and weak thresholds drawn in. */
 export function HistoryChart({ metric }: { metric: Metric }) {
-  const data = metric.history.map((h) => ({ year: yearOf(h.period_end), value: h.value }));
+  const data = metric.history.map((h) => ({ year: pointYear(h), value: h.value }));
   const nums = data.map((d) => d.value).filter((v): v is number => v !== null && Number.isFinite(v));
   const { strong, weak } = metric.thresholds;
   const lo = Math.min(...nums, strong, weak);

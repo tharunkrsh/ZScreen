@@ -1,6 +1,6 @@
 import { ZText } from './ZText';
 import { CartesianGrid, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatNumber, yearOf } from '../lib/format';
+import { formatNumber } from '../lib/format';
 import { TONE_VAR, zoneTone } from '../lib/ratings';
 import type { AltmanLatest, AltmanModel, AltmanScores, AltmanTerm, CompanyProfile, Zone } from '../types';
 import { ZonePill } from './RatingPill';
@@ -188,7 +188,7 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
   const model = altman.primary_model;
   const rows: ChartRow[] = profile.years.map((y) => {
     const s = y.altman ? scoreFor(y.altman, model) : { score: null, zone: null };
-    return { year: yearOf(y.period_end), ...s };
+    return { year: String(y.fiscal_year), ...s };
   });
   const hasHistory = rows.filter((r) => r.score !== null).length >= 2;
   const latestYear = profile.years[profile.years.length - 1];
@@ -213,7 +213,7 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
         </div>
         <div className="min-w-0">
           <h3 className="text-sm font-medium text-ink-2">
-            What makes up the latest score{latestYear ? ` (FY${latestYear.fiscal_year})` : ''}
+            What makes up the latest score{latestYear ? ` (${latestYear.fiscal_year})` : ''}
           </h3>
           <div className="mt-2">
             <Contributions altman={altman} />

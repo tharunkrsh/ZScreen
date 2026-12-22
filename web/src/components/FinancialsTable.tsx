@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DERIVED_FIELDS, fieldLabel, formatDate, formatMoney, formatMoneyFull } from '../lib/format';
+import { Term } from './Term';
 import type { FieldKey, YearRecord } from '../types';
 
 export const ROWS: FieldKey[] = [
@@ -64,7 +65,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
     const v = year.values[field];
     setTip({
       text: sourceOf(year, field),
-      sub: `${fieldLabel(field)}, FY${year.fiscal_year}${v !== undefined ? `: ${formatMoneyFull(v)}` : ''}`,
+      sub: `${fieldLabel(field)}, ${year.fiscal_year} (year ended ${formatDate(year.period_end)})${v !== undefined ? `: ${formatMoneyFull(v)}` : ''}`,
       x: Math.min(Math.max(r.left + r.width / 2, 160), window.innerWidth - 160),
       y: r.bottom + 6,
     });
@@ -112,7 +113,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
           onKeyDown={onKeyDown}
           aria-describedby="fin-help"
         >
-          <caption className="sr-only">Key financials by fiscal year, in US dollars</caption>
+          <caption className="sr-only">Key financials by year, in US dollars</caption>
           <thead>
             <tr className="border-b border-rule-strong">
               <th scope="col" className="sticky left-0 z-10 bg-surface px-3 py-2.5 text-left text-xs font-medium text-ink-3">
@@ -126,7 +127,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
                     i === years.length - 1 ? 'bg-accent-soft/60' : ''
                   }`}
                 >
-                  <span className="block">FY{y.fiscal_year}</span>
+                  <span className="block">{y.fiscal_year}</span>
                   <span className="block text-[0.6875rem] font-normal text-ink-3">{formatDate(y.period_end)}</span>
                 </th>
               ))}
@@ -139,7 +140,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
                   scope="row"
                   className="sticky left-0 z-10 whitespace-nowrap bg-surface px-3 py-2 text-left font-normal text-ink shadow-[1px_0_0_var(--rule)]"
                 >
-                  {fieldLabel(field)}
+                  <Term term={fieldLabel(field)} />
                   {DERIVED_FIELDS[field] && <span className="ml-1 text-xs text-ink-3">(derived)</span>}
                 </th>
                 {years.map((y, c) => {

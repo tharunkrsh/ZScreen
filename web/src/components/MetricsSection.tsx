@@ -1,8 +1,10 @@
 import { METRIC_GROUPS, type CompanyProfile } from '../types';
 import { MetricRow } from './MetricRow';
+import { Term } from './Term';
 import { RatingPill } from './RatingPill';
 
 export function MetricsSection({ profile }: { profile: CompanyProfile }) {
+  const latestYear = profile.years[profile.years.length - 1]?.fiscal_year;
   const groups = METRIC_GROUPS.map((g) => ({ group: g, metrics: profile.metrics.filter((m) => m.group === g) })).filter(
     (g) => g.metrics.length > 0,
   );
@@ -23,13 +25,13 @@ export function MetricsSection({ profile }: { profile: CompanyProfile }) {
           <section key={group} aria-labelledby={`grp-${group}`} className="panel px-3 py-2 sm:px-4">
             <div className="flex items-center justify-between gap-3 border-b border-rule pb-2 pt-1">
               <h3 id={`grp-${group}`} className="font-serif text-lg font-semibold text-ink">
-                {group}
+                <Term term={group} />
               </h3>
               {!profile.financial_company && <RatingPill rating={profile.snapshot.group_ratings[group] ?? 'n/a'} size="sm" />}
             </div>
             <ul>
               {metrics.map((m) => (
-                <MetricRow key={m.key} metric={m} />
+                <MetricRow key={m.key} metric={m} year={latestYear} />
               ))}
             </ul>
           </section>
@@ -38,7 +40,7 @@ export function MetricsSection({ profile }: { profile: CompanyProfile }) {
           <section aria-label="Other ratios" className="panel px-3 py-2 sm:px-4">
             <ul>
               {other.map((m) => (
-                <MetricRow key={m.key} metric={m} />
+                <MetricRow key={m.key} metric={m} year={latestYear} />
               ))}
             </ul>
           </section>

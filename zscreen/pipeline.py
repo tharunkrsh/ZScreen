@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from . import altman, metrics, verdicts
+from . import altman, metrics, summary, verdicts
 from .checks import is_hard_fail, run_checks
 from .classify import FINANCIAL_SECTORS, FINANCIAL_SIC, REIT_SIC, classify  # noqa: F401
 from .edgar import EdgarClient, EdgarError
@@ -354,7 +354,7 @@ def build_profile(
             "thresholds": {"strong": m.strong, "weak": m.weak},
             "inputs": {f: _num(latest_ex.values.get(f)) for f in m.inputs},
             "sources": {f: latest_ex.sources[f] for f in m.inputs if f in latest_ex.sources},
-            "history": [{"period_end": y["period_end"], "value": _num(h.value)}
+            "history": [{"period_end": y["period_end"], "fiscal_year": y["fiscal_year"], "value": _num(h.value)}
                         for y, h in zip(profile["years"], hist)],
         })
 
@@ -395,6 +395,7 @@ def build_profile(
     }
     profile["maturities"] = None if financial else maturity_wall(latest_ex)
     profile["talking_points"] = None if financial else talking_points(profile)
+    profile["summary"] = summary.build(profile) if kind.rated else None
     return profile
 
 
@@ -408,7 +409,7 @@ def maturity_wall(ex: Extraction) -> dict[str, Any] | None:
     if "y1" not in m or "y2" not in m or len(m) < 3:
         return None
     fy = ex.fiscal_year or ex.period_end.year
-    buckets = [{"key": k, "label": (f"FY{fy + i + 1}" if k != "later" else f"After FY{fy + 5}"),
+    buckets = [{"key": k, "label": (str(fy + i + 1) if k != "later" else f"After {fy + 5}"),
                 "amount": _num(m.get(k))} for i, k in enumerate(MATURITY_BUCKETS)]
     scheduled = sum(v for v in m.values())
     due_2y = m["y1"] + m["y2"]
@@ -436,7 +437,7 @@ def maturity_points(wall: dict[str, Any] | None) -> tuple[list[str], list[str], 
         return [], [], []
     due, cash, share = wall["due_2y"], wall["cash"], wall["share_2y"]
     fy = wall["fiscal_year"]
-    years = f"FY{fy + 1}-{str(fy + 2)[-2:]}"
+    years = f"{fy + 1}-{str(fy + 2)[-2:]}"
     pct = f" ({share:.0%} of scheduled debt)" if share is not None else ""
     if cash is not None and due > cash:
         against = [f"{_bn(due)} of debt falls due in {years}{pct}, more than its {_bn(cash)} of cash: "

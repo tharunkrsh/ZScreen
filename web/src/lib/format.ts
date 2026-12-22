@@ -86,6 +86,11 @@ export function formatDate(iso: string | null | undefined): string {
 }
 
 /** "2024-12-31" to "2024". */
+/** The plain year of a history point: its fiscal year, or the year it ended in older data. */
+export function pointYear(p: { period_end: string; fiscal_year?: number }): string {
+  return p.fiscal_year !== undefined ? String(p.fiscal_year) : yearOf(p.period_end);
+}
+
 export function yearOf(iso: string): string {
   return iso.slice(0, 4);
 }

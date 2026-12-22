@@ -82,7 +82,7 @@ FIN_FIELDS = [
 def payload(profile: dict[str, Any], years: int = 5) -> dict[str, Any]:
     """The compact, pre-formatted view of a profile that Claude is given."""
     recent = profile["years"][-years:]
-    fy = [f"FY{y['fiscal_year']}" for y in recent]
+    fy = [str(y['fiscal_year']) for y in recent]
     if len(set(fy)) < len(fy):  # labels must be unique dict keys; fall back to year-end dates
         fy = [y["period_end"] for y in recent]
     financials = {}

@@ -4,15 +4,14 @@ import type { CompanyProfile } from '../types';
 
 const AXIS = { fontSize: 11, fill: 'var(--ink-3)' };
 
-/** The debt maturity wall: principal due each year from the 10-K debt note, against cash on hand. */
-/** Axis label short enough for six bars on a phone: "FY2027" → "FY27", "After FY2031" → "Later".
- *  The tooltip and the chart's description keep the full label. */
+/** Axis label short enough for six bars on a phone: "2027" stays, "After 2031" → "Later".
+ *  Older data says "FY2027": the FY is dropped. The tooltip and description keep the full label. */
 export function shortBucket(label: string): string {
   if (label.startsWith('After')) return 'Later';
-  const m = /^FY(\d{2})(\d{2})$/.exec(label);
-  return m ? `FY${m[2]}` : label;
+  return label.replace(/^FY/, '');
 }
 
+/** The debt maturity wall: principal due each year from the 10-K debt note, against cash on hand. */
 export function MaturityCard({ profile }: { profile: CompanyProfile }) {
   const wall = profile.maturities;
   if (!wall) return null;
@@ -34,7 +33,7 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
         Debt due by year
       </h2>
       <p className="mt-0.5 text-[0.8125rem] text-ink-3">
-        The maturity wall: when the principal falls due, against cash at FY{wall.fiscal_year} year end.
+        The maturity wall: when the principal falls due, against cash at the end of {wall.fiscal_year}.
       </p>
       {summary && (
         <p className="mt-2 max-w-[46rem] text-[0.9375rem] leading-relaxed text-ink-2" data-testid="maturity-summary">

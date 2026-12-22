@@ -40,3 +40,14 @@ export function addRecent(c: RecentCompany): void {
 export function clearRecent(): void {
   write(RECENT_KEY, []);
 }
+
+const FULL_KEY = 'zscreen.fullAnalysis';
+
+/** Whether the visitor last chose to see the full analysis under the summary. */
+export function getShowFull(): boolean {
+  return read<boolean>(FULL_KEY, false) === true;
+}
+
+export function setShowFull(show: boolean): void {
+  write(FULL_KEY, show);
+}

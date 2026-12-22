@@ -50,7 +50,7 @@ def test_payload_is_compact_and_preformatted(prof):
     assert p["company"] == "Quarry Ridge Materials Co"
     assert len(next(iter(p["financials_usd_millions"].values()))) == 5
     assert all("by_year" in m and "latest" in m for m in p["metrics"])
-    assert p["financials_usd_millions"]["Sales"]["FY2024"].startswith("$")
+    assert p["financials_usd_millions"]["Sales"]["2024"].startswith("$")
 
 
 def test_no_key_gives_rules_note_with_notice(prof):

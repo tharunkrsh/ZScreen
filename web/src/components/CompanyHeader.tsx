@@ -103,9 +103,9 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
 
       <dl className={`mt-3 grid grid-cols-2 gap-x-8 gap-y-2 border-t border-rule pt-3 print:grid-cols-5 ${IS_STATIC ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
         <Fact label="Industry">{industry}</Fact>
-        <Fact label="Sector">{profile.sector || '—'}</Fact>
-        <Fact label="Latest fiscal year">
-          {latestYear ? `FY${latestYear.fiscal_year}, ended ${formatDate(profile.latest.period_end)}` : '—'}
+        {profile.sector && <Fact label="Sector">{profile.sector}</Fact>}
+        <Fact label="Latest year">
+          {latestYear ? `${latestYear.fiscal_year}, ended ${formatDate(profile.latest.period_end)}` : '—'}
         </Fact>
         <Fact label="10-K filed">
           {profile.latest.filing_url ? (

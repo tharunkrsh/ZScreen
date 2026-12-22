@@ -17,7 +17,7 @@ const millions = (v: number | null | undefined) => (v === null || v === undefine
  */
 export function financialsCsv(profile: CompanyProfile, fields: FieldKey[]): string {
   const years = profile.years;
-  const head = ['', ...years.map((y) => `FY${y.fiscal_year}`)];
+  const head = ['', ...years.map((y) => String(y.fiscal_year))];
   const lines: string[] = [
     row([`${profile.name} (${profile.ticker}): figures from 10-K filings, via ZScreen`]),
     row(['Generic rules of thumb on 10-K figures, not a credit rating. Check against the filing.']),

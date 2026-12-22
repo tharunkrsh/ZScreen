@@ -55,9 +55,7 @@
 }
 .terminal .btn {
   border-radius: 2px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .terminal h1,
 .terminal h2,
@@ -67,9 +65,7 @@
 .terminal h2,
 .terminal h3 {
   color: var(--accent);
-  text-transform: uppercase;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
+  font-size: 1rem;
 }
 
 @theme inline {
@@ -264,5 +260,31 @@
   a {
     text-decoration: none;
     color: inherit;
+  }
+}
+
+/* A finance term with a plain explanation on hover or tap. */
+.term {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 3px;
+  font: inherit;
+  color: inherit;
+}
+.term:hover,
+.term[aria-expanded='true'] {
+  text-decoration-color: var(--accent);
+}
+@media print {
+  .term {
+    text-decoration: none;
+  }
+}
+
+@media print {
+  /* Print the whole analysis even when it's folded away on screen. */
+  .full-analysis[hidden] {
+    display: block !important;
   }
 }

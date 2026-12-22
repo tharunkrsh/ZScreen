@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { AltmanSection } from '../components/AltmanSection';
 import { CommentaryCard } from '../components/CommentaryCard';
@@ -11,17 +11,23 @@ import { IconDownload } from '../components/Icons';
 import { MaturityCard } from '../components/MaturityCard';
 import { MetricsSection } from '../components/MetricsSection';
 import { SnapshotCard } from '../components/SnapshotCard';
+import { SummaryCard } from '../components/SummaryCard';
 import { TalkingPointsCard } from '../components/TalkingPointsCard';
 import { WaitlistPanel } from '../components/WaitlistPanel';
 import { WarningsList } from '../components/WarningsList';
 import { getCompany } from '../lib/api';
 import { downloadText, financialsCsv } from '../lib/csv';
 import { IS_STATIC } from '../lib/env';
-import { addRecent } from '../lib/storage';
+import { addRecent, getShowFull, setShowFull } from '../lib/storage';
 import { useAsync } from '../lib/useAsync';
 import type { CompanyProfile } from '../types';
 
 function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf: string | null; setAsOf: (d: string | null) => void }) {
+  const summary = profile.summary ?? null;
+  const fullId = useId();
+  const [full, setFull] = useState(getShowFull);
+  // Without a summary (financial companies, older data) the full analysis is the page.
+  const showFull = !summary || full;
   return (
     <article className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
       <CompanyHeader profile={profile} asOfParam={asOf} onAsOfChange={setAsOf} />
@@ -29,6 +35,25 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
       <div className="space-y-4">
         <CompanyNotices profile={profile} />
 
+        {summary && <SummaryCard profile={profile} summary={summary} />}
+        {summary && (
+          <div className="no-print flex justify-center">
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={showFull}
+              aria-controls={fullId}
+              onClick={() => {
+                setShowFull(!showFull);
+                setFull(!showFull);
+              }}
+            >
+              {showFull ? 'Hide the full analysis' : 'Show the full analysis'}
+            </button>
+          </div>
+        )}
+
+        <div id={fullId} hidden={!showFull} className="full-analysis space-y-4">
         <SnapshotCard profile={profile} />
         <TalkingPointsCard profile={profile} />
         {IS_STATIC ? <WaitlistPanel /> : <CommentaryCard ticker={profile.ticker} companyName={profile.name} asOf={asOf} />}
@@ -59,6 +84,7 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
         </section>
 
         <WarningsList profile={profile} />
+        </div>
       </div>
     </article>
   );
