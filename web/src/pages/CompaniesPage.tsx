@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorState } from '../components/ErrorState';
 import { IconArrowDown } from '../components/Icons';
@@ -25,7 +25,6 @@ import {
 import { useAsync } from '../lib/useAsync';
 
 const PAGE = 50;
-const SIZES = [500, 1000, 3000];
 const DEFAULT_SIZE = 1000;
 const FIGURES = SORTS.filter((s) => s.key !== 'relevance' && s.key !== 'credit_profile');
 
@@ -47,6 +46,38 @@ function Select({ label, value, onChange, children }: { label: string; value: st
       >
         {children}
       </select>
+    </label>
+  );
+}
+
+/** Keep the largest N companies: any number, or empty for all of them. */
+function SizeInput({ value, onChange }: { value: number | null; onChange: (n: number | null) => void }) {
+  // What is being typed, so a half-typed or emptied box isn't overwritten; null when not typing.
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? String(value ?? '');
+  return (
+    <label className="block min-w-0">
+      <span className="block text-xs text-ink-3">Size</span>
+      <span className="mt-1 flex h-9 items-center gap-1.5 rounded-md border border-rule-strong bg-surface px-2 text-sm text-ink focus-within:border-accent">
+        {shown !== '' && <span className="shrink-0 text-ink-2">Largest</span>}
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-label="Show only the largest companies: how many (empty for all)"
+          placeholder="All"
+          value={shown}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, '').slice(0, 5);
+            setDraft(digits);
+            if (Number(digits) > 0) onChange(Number(digits));
+            else if (digits === '') onChange(null);
+          }}
+          onBlur={() => setDraft(null)}
+          className="num w-full min-w-0 bg-transparent text-ink placeholder:text-ink-3 focus:outline-none"
+        />
+      </span>
     </label>
   );
 }
@@ -108,7 +139,7 @@ export default function CompaniesPage() {
   const industry = params.get('industry');
   // Browsing starts with well-known companies; a search looks through all of them.
   const sizeParam = params.get('size');
-  const largest = sizeParam === 'all' ? null : SIZES.includes(Number(sizeParam)) ? Number(sizeParam) : query ? null : DEFAULT_SIZE;
+  const largest = sizeParam === 'all' ? null : /^[1-9]\d{0,4}$/.test(sizeParam ?? '') ? Number(sizeParam) : query ? null : DEFAULT_SIZE;
   const shown = Math.max(PAGE, Number(params.get('show')) || 0);
 
   /** Every choice lives in the address, so results can be shared and Back returns to them. */
@@ -204,14 +235,7 @@ export default function CompaniesPage() {
           </Select>
         </div>
         <div className="lg:w-40">
-          <Select label="Size" value={largest === null ? 'all' : String(largest)} onChange={(v) => update({ size: v })}>
-            {SIZES.map((n) => (
-              <option key={n} value={n}>
-                Largest {n.toLocaleString('en-GB')}
-              </option>
-            ))}
-            <option value="all">All sizes</option>
-          </Select>
+          <SizeInput value={largest} onChange={(n) => update({ size: n === null ? 'all' : String(n) })} />
         </div>
         <div className={option.money ? '' : 'col-span-2 sm:col-span-1'}>
           <Select label="Industry" value={industry ?? ''} onChange={(v) => update({ industry: v || null })}>

@@ -1,0 +1,10 @@
+{
+  "debt_ebitda_max": [1.5, 2, 3, 4, 5],
+  "cash_flow_debt_min": [0.6, 0.45, 0.3, 0.2, 0.12],
+  "thin_cover_below": 3,
+  "uncovered_level": 3,
+  "distress_level": 5,
+  "group_weights": { "Leverage": 1.5, "Coverage": 1.5, "Liquidity": 1, "Profitability": 1, "Cash flow": 1 },
+  "strong_from": 1.4,
+  "adequate_from": 0.7
+}

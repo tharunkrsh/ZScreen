@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react';
 import { ZText } from './ZText';
 import { RATING_LABEL, RISK_LABELS, ratingTone, riskLevelTone, TONE_BORDER, TONE_TEXT, type Tone } from '../lib/ratings';
 import { formatNumber, humaniseReason, pluralise, prettyZ } from '../lib/format';
@@ -7,6 +8,9 @@ import { Disclosure } from './Disclosure';
 import { ToneIcon } from './Icons';
 import { RatingPill, ZonePill } from './RatingPill';
 import { RiskScale } from './RiskScale';
+
+// Loaded when first opened: the formula typesetter is large and most visits don't need it.
+const RatingMethod = lazy(() => import('./RatingMethod'));
 
 function OverallBadge({ rating }: { rating: Rating }) {
   const tone = ratingTone(rating);
@@ -63,7 +67,7 @@ export function SnapshotCard({ profile }: { profile: CompanyProfile }) {
   const { snapshot, altman } = profile;
   const tone = ratingTone(snapshot.overall);
   const risk = snapshot.risk_profile ?? null;
-  const method = risk?.method || snapshot.method;
+  const [methodOpened, setMethodOpened] = useState(false);
   const rated = snapshot.counts.strong + snapshot.counts.adequate + snapshot.counts.weak;
   const total = rated + snapshot.counts['n/a'];
   // The second opinion: Z'' beside a manufacturer's Z or Z', the original Z beside Z''.
@@ -112,9 +116,15 @@ export function SnapshotCard({ profile }: { profile: CompanyProfile }) {
             </p>
           </div>
 
-          <Disclosure summary="How is this worked out?" className="no-print mt-3">
-            <ZText text={method} />
-          </Disclosure>
+          {snapshot.overall !== 'n/a' && (
+            <Disclosure summary="How is this worked out?" className="no-print mt-3" onOpen={() => setMethodOpened(true)}>
+              {methodOpened && (
+                <Suspense fallback={<p>Loading…</p>}>
+                  <RatingMethod profile={profile} />
+                </Suspense>
+              )}
+            </Disclosure>
+          )}
         </div>
 
         <div className="border-t border-rule bg-surface-2 p-4 sm:p-5 md:border-l md:border-t-0 print:border-l print:border-t-0">

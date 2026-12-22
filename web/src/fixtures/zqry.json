@@ -2301,7 +2301,7 @@
       "weak": 5,
       "n/a": 0
     },
-    "method": "Financial risk profile only: business risk (industry, market position, scale) is not assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate 2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, 20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one for tight liquidity (liquidity group weak). Operating profit below the interest bill means no better than intermediate, however little debt there is, and an Altman score in the Distress zone means no better than aggressive (Z and Z'' only: Z', used when a manufacturer's market value isn't available, is shown but doesn't move the profile). This is not a credit rating.",
+    "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (60%, 45%, 30%, 20%, 12%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating.",
     "risk_profile": {
       "level": 6,
       "key": "highly_leveraged",
@@ -2324,7 +2324,7 @@
       "adjustments": [
         "One level weaker: tight liquidity."
       ],
-      "method": "Financial risk profile only: business risk (industry, market position, scale) is not assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate 2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, 20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one for tight liquidity (liquidity group weak). Operating profit below the interest bill means no better than intermediate, however little debt there is, and an Altman score in the Distress zone means no better than aggressive (Z and Z'' only: Z', used when a manufacturer's market value isn't available, is shown but doesn't move the profile). This is not a credit rating."
+      "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (60%, 45%, 30%, 20%, 12%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating."
     }
   },
   "warnings": [],

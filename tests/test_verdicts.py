@@ -160,3 +160,21 @@ def test_uncovered_interest_never_improves_a_weaker_profile():
 def test_uncovered_interest_caps_the_average_when_debt_is_not_tagged():
     s = snapshot(_all("strong"), Zone.SAFE, {"ebit": 5, "interest_expense": 10})
     assert s.risk_profile is None and s.overall == "adequate"
+
+
+def test_the_page_explains_the_cutoffs_actually_used():
+    import json
+    from pathlib import Path
+
+    from zscreen import verdicts as vd
+
+    shown = json.loads((Path(__file__).parents[1] / "web/src/lib/riskScale.json").read_text(encoding="utf-8"))
+    assert shown["debt_ebitda_max"] == vd.DEBT_EBITDA_MAX
+    assert shown["cash_flow_debt_min"] == vd.CFO_DEBT_MIN
+    assert shown["thin_cover_below"] == BY_KEY["ebitda_interest"].weak
+    assert shown["group_weights"] == vd._GROUP_WEIGHT
+    a, s = shown["adequate_from"], shown["strong_from"]
+    assert [vd._avg_to_rating(x) for x in (s, s - 0.01, a, a - 0.01)] == ["strong", "adequate", "adequate", "weak"]
+    light = {**LIGHT_DEBT, "ebit": 5}
+    assert risk_profile(light, {}, {}, None)["level"] == shown["uncovered_level"]
+    assert risk_profile({**light, "ebit": 50}, {}, {}, Zone.DISTRESS)["level"] == shown["distress_level"]

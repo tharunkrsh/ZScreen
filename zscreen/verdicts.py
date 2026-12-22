@@ -165,17 +165,11 @@ RISK_LEVELS = [
 DEBT_EBITDA_MAX = [1.5, 2.0, 3.0, 4.0, 5.0]
 CFO_DEBT_MIN = [0.60, 0.45, 0.30, 0.20, 0.12]
 RISK_METHOD = (
-    "Financial risk profile only: business risk (industry, market position, scale) is not "
-    "assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables "
-    "rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate "
-    "2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash "
-    "flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, "
-    "20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker "
-    "level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one "
-    "for tight liquidity (liquidity group weak). Operating profit below the interest bill means no "
-    "better than intermediate, however little debt there is, and an Altman score in the Distress zone means "
-    "no better than aggressive (Z and Z'' only: Z', used when a manufacturer's market value isn't "
-    "available, is shown but doesn't move the profile). This is not a credit rating."
+    "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, "
+    "3x, 4x, 5x) and operating cash flow / debt (60%, 45%, 30%, 20%, 12%). The two levels are "
+    "averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. "
+    "Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the "
+    "Distress zone means level 5 at best. Financial risk only; not a credit rating."
 )
 
 
@@ -248,12 +242,10 @@ def _overall_from_level(level: int) -> str:
 
 
 METHOD = (
-    "Each metric is rated strong / adequate / weak against fixed rules of thumb for a "
-    "non-financial company. Ratings are averaged within each group (leverage, coverage, "
-    "liquidity, profitability, cash flow), then across groups, with leverage and coverage "
-    "counting 1.5x. A Distress-zone Altman score caps the overall view at adequate, and a "
-    "Distress zone with weak leverage or coverage sets it to weak. Operating profit below the "
-    "interest bill also caps it at adequate."
+    "Each ratio scores 2 (strong), 1 (adequate) or 0 (weak). Scores are averaged by group, then "
+    "across groups, with leverage and coverage counting 1.5 times. 1.4 or more is strong, 0.7 or "
+    "more is adequate. Operating profit below interest, or an Altman score in the Distress zone, "
+    "means adequate at best; Distress with weak leverage or coverage means weak."
 )
 _GROUP_WEIGHT = {"Leverage": 1.5, "Coverage": 1.5, "Liquidity": 1.0, "Profitability": 1.0, "Cash flow": 1.0}
 
