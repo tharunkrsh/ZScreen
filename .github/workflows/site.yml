@@ -4,7 +4,7 @@
 #   secrets.ZSCREEN_USER_AGENT     "ZScreen <your name> <your email>"  (SEC requires a contact)
 #   secrets.CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit" permission
 #   secrets.CLOUDFLARE_ACCOUNT_ID  your Cloudflare account id
-#   vars.CF_PAGES_PROJECT          Pages project name (default: zscreen; created on the first run)
+#   vars.CF_PAGES_PROJECT          Pages project name (default: zscreen-credit; created on the first run)
 #   vars.WAITLIST_URL              optional: link for the "AI credit notes" waitlist
 #   vars.FEEDBACK_URL              optional: feedback form link ("Tell us what's missing" in the footer)
 #
@@ -103,5 +103,5 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # The first run creates the Pages project; later runs skip that step.
           preCommands: |
-            npx wrangler pages project create ${{ vars.CF_PAGES_PROJECT || 'zscreen' }} --production-branch=main || true
-          command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT || 'zscreen' }} --branch=main
+            npx wrangler pages project create ${{ vars.CF_PAGES_PROJECT || 'zscreen-credit' }} --production-branch=main || true
+          command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT || 'zscreen-credit' }} --branch=main

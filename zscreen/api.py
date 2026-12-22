@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from . import __version__, commentary, peers
+from .classify import FEATURED_LIVE
 from .edgar import EdgarClient, EdgarError
 from .pipeline import build_profile
 from .prices import PriceFn, yfinance_close
@@ -27,7 +28,6 @@ from .prices import PriceFn, yfinance_close
 STATIC_DIR = Path(__file__).parent / "static"
 UNIVERSE_CSV = Path("data/universe.csv")
 SECTOR_STATS_JSON = Path("site/data/sectors.json")  # written by `zscreen build-site site ...`
-FEATURED_LIVE = ["AAPL", "MSFT", "KO", "F", "BA", "INTC", "T", "NKE"]
 
 
 class CommentaryRequest(BaseModel):

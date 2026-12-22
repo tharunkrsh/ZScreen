@@ -110,3 +110,9 @@ def classify(sic: int | None, sector: str = "", sic_description: str = "") -> Cl
         if div:
             groups += (PeerGroup("division", f"div:{div[0]:02d}", div[1]),)
     return Classification(sic, financial, reit, sic in MANUFACTURING_SIC, groups)
+
+
+# The well-known companies the home page offers as starting points, in this order. Companies whose
+# figures have a known gap (Ford's debt is tagged only by segment) are left out: they stay
+# searchable, but a first visit should not open on an n/a.
+FEATURED_LIVE = ["AAPL", "MSFT", "KO", "CCL", "BA", "INTC", "T", "NKE"]

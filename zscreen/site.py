@@ -27,11 +27,11 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from . import __version__, peers
+from .classify import FEATURED_LIVE
 from .edgar import EdgarError
 from .pipeline import build_profile, foreign_annual_form, not_covered_reason
 from .prices import no_prices
 
-FEATURED_LIVE = ["AAPL", "MSFT", "KO", "F", "BA", "INTC", "T", "NKE"]
 _SAFE_TICKER = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,11}$")
 
 
