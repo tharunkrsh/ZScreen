@@ -70,3 +70,31 @@ export const GLOSSARY: Record<string, string> = {
 export function explain(term: string): string | null {
   return GLOSSARY[term] ?? null;
 }
+
+function currencyName(code: string): string {
+  try {
+    return new Intl.DisplayNames(['en-GB'], { type: 'currency' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** What "IFRS, in GBP" means: the accounting rules and the currency. */
+export function explainAccounts(accounting: string, currency: string): string {
+  const rules =
+    accounting === 'IFRS'
+      ? 'IFRS is the set of accounting rules used in the UK, Europe and most other countries. US companies use a different set, US GAAP, so some figures aren’t defined in quite the same way.'
+      : 'US GAAP is the set of accounting rules US companies use. Most other countries use IFRS, so some figures aren’t defined in quite the same way.';
+  const name = currencyName(currency);
+  return `${rules} The figures are in the currency the company reports in, ${name === currency ? currency : `${name} (${currency})`}. Nothing is converted.`;
+}
+
+/** What the filing is, for the "20-F filed" label. */
+export function explainFiling(form: string): string {
+  const what = form.startsWith('20-F')
+    ? 'The 20-F is the annual report that companies based outside the US file with the SEC, the US markets regulator, when their shares trade there. It does the same job as a US company’s 10-K.'
+    : form.startsWith('40-F')
+      ? 'The 40-F is the annual report that larger Canadian companies file with the SEC, the US markets regulator, when their shares trade in the US. It does the same job as a US company’s 10-K.'
+      : 'The 10-K is the annual report that US-listed companies file with the SEC, the US markets regulator, with their full accounts.';
+  return `${what} This is the date it was filed; the link opens it on the SEC’s website.`;
+}

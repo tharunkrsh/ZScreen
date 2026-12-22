@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { formatDate } from '../lib/format';
 import { IS_STATIC } from '../lib/env';
 import type { CompanyProfile } from '../types';
+import { explainAccounts, explainFiling } from '../lib/glossary';
 import { IconExternal, IconPrint } from './Icons';
+import { useExplanation } from './Term';
 
 interface Props {
   profile: CompanyProfile;
@@ -17,6 +19,22 @@ function Fact({ label, children, className = '' }: { label: string; children: Re
   return (
     <div className={`min-w-0 ${className}`}>
       <dt className="text-xs text-ink-3">{label}</dt>
+      <dd className="num mt-0.5 text-sm text-ink">{children}</dd>
+    </div>
+  );
+}
+
+/** A fact with an explanation, shown when you hover over its label or its value. */
+function ExplainedFact({ label, help, children }: { label: string; help: string; children: ReactNode }) {
+  const { area, button, tip } = useExplanation(help);
+  return (
+    <div {...area} className="w-fit min-w-0 max-w-full">
+      <dt className="text-xs text-ink-3">
+        <button {...button} className="term">
+          {label}
+        </button>
+        {tip}
+      </dt>
       <dd className="num mt-0.5 text-sm text-ink">{children}</dd>
     </div>
   );
@@ -108,9 +126,11 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
           {latestYear ? `${latestYear.fiscal_year}, ended ${formatDate(profile.latest.period_end)}` : '—'}
         </Fact>
         {(profile.accounting === 'IFRS' || (profile.currency ?? 'USD') !== 'USD') && (
-          <Fact label="Accounts">{`${profile.accounting ?? 'US GAAP'}, in ${profile.currency ?? 'USD'}`}</Fact>
+          <ExplainedFact label="Accounts" help={explainAccounts(profile.accounting ?? 'US GAAP', profile.currency ?? 'USD')}>
+            {`${profile.accounting ?? 'US GAAP'}, in ${profile.currency ?? 'USD'}`}
+          </ExplainedFact>
         )}
-        <Fact label={`${profile.form ?? '10-K'} filed`}>
+        <ExplainedFact label={`${profile.form ?? '10-K'} filed`} help={explainFiling(profile.form ?? '10-K')}>
           {profile.latest.filing_url ? (
             <a href={profile.latest.filing_url} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1">
               {formatDate(profile.latest.filed)}
@@ -120,7 +140,7 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
           ) : (
             formatDate(profile.latest.filed)
           )}
-        </Fact>
+        </ExplainedFact>
         <Fact label="Data as of" className={IS_STATIC ? '' : 'hidden print:block'}>{formatDate(profile.as_of)}</Fact>
       </dl>
     </header>

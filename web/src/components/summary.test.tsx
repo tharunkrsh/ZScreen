@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import zqry from '../fixtures/zqry.json';
-import { explain } from '../lib/glossary';
+import { explain, explainAccounts, explainFiling } from '../lib/glossary';
 import type { CompanyProfile } from '../types';
 import { coverageInWords } from './MetricDetail';
 import { niceTicks, SummaryCard } from './SummaryCard';
@@ -26,6 +26,21 @@ describe('summary card', () => {
     const text = coverageInWords(m, 2024)!;
     expect(text).toMatch(/^In 2024, operating profit of \$[\d.]+(bn|m) could pay 2024’s interest bill of \$[\d.]+(bn|m) [\d.]+ times\.$/);
     expect(explain('Interest cover')?.toLowerCase()).toContain('how many times a year’s operating profit could pay that year’s interest bill');
+  });
+});
+
+describe('header explanations', () => {
+  it('says what the accounting rules and the currency are', () => {
+    const gsk = explainAccounts('IFRS', 'GBP');
+    expect(gsk).toContain('accounting rules used in the UK');
+    expect(gsk).toContain('(GBP)');
+    expect(explainAccounts('US GAAP', 'CNY')).toMatch(/^US GAAP is the set of accounting rules US companies use/);
+  });
+
+  it('says what each annual report form is', () => {
+    expect(explainFiling('20-F')).toContain('based outside the US');
+    expect(explainFiling('40-F')).toContain('Canadian');
+    expect(explainFiling('10-K')).toMatch(/^The 10-K is the annual report/);
   });
 });
 

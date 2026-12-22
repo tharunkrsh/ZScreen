@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ratingTone, TONE_TEXT, TONE_VAR } from '../lib/ratings';
 import type { CompanyProfile, Summary, SummaryChart, SummaryRow } from '../types';
@@ -60,6 +61,8 @@ export function niceTicks(lo: number, hi: number): number[] {
 }
 
 function TrendChart({ chart }: { chart: SummaryChart }) {
+  // What the dashed line means, shown while you hover over (or tap) the chart.
+  const [active, setActive] = useState(false);
   const data = chart.points.map((p) => ({ year: p.year, value: p.value }));
   const vals = data.map((d) => d.value).filter((v): v is number => v !== null && Number.isFinite(v));
   if (chart.reference) vals.push(chart.reference.value);
@@ -67,7 +70,8 @@ function TrendChart({ chart }: { chart: SummaryChart }) {
   const last = data[data.length - 1];
   const tone = TONE_VAR[ratingTone(chart.rating)];
   const first = data.find((d) => d.value !== null);
-  // The reference label sits just above its line: when the line is near the top, leave room for it.
+  // The reference label sits just above its line: when the line is near the top, leave room for it
+  // (always, so the chart doesn't jump when the label appears).
   const top = ticks[ticks.length - 1];
   const refNearTop = !!chart.reference && top - chart.reference.value <= (top - ticks[0]) * 0.12;
 
@@ -79,7 +83,9 @@ function TrendChart({ chart }: { chart: SummaryChart }) {
       <div
         className="mt-2 h-36 w-full"
         role="img"
-        aria-label={`${chart.title} by year. ${chart.marked.year}: ${chart.marked.note}.`}
+        aria-label={`${chart.title} by year. ${chart.marked.year}: ${chart.marked.note}.${chart.reference ? ` Dashed line at ${chart.reference.label}.` : ''}`}
+        onMouseEnter={() => setActive(true)}
+        onMouseLeave={() => setActive(false)}
       >
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: refNearTop ? 20 : 8, right: 12, bottom: 0, left: 0 }}>
@@ -91,7 +97,7 @@ function TrendChart({ chart }: { chart: SummaryChart }) {
                 y={chart.reference.value}
                 stroke="var(--ink-3)"
                 strokeDasharray="4 4"
-                label={{ value: chart.reference.label, position: 'insideBottomLeft', fill: 'var(--ink-3)', fontSize: 11 }}
+                label={active ? { value: chart.reference.label, position: 'insideBottomLeft', fill: 'var(--ink-2)', fontSize: 11 } : undefined}
               />
             )}
             <Tooltip
