@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import threading
 from collections import OrderedDict
+from functools import lru_cache
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -19,7 +20,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
-from . import __version__, commentary, peers
+from . import __version__, cases, commentary, peers
 from .classify import FEATURED_LIVE
 from .edgar import EdgarClient, EdgarError
 from .pipeline import build_profile
@@ -82,6 +83,12 @@ def _load_sector_stats(path: Path) -> dict[str, Any] | None:
         return peers.from_json(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError, KeyError, TypeError):
         return None
+
+
+@lru_cache(maxsize=1)
+def _cases() -> tuple[dict[str, Any], ...]:
+    """The practice cases. Made-up companies, so the same in every mode; built once."""
+    return tuple(cases.build_cases())
 
 
 def create_app(demo: bool = False, offline: bool = False, client: Any = None,
@@ -231,6 +238,17 @@ def create_app(demo: bool = False, offline: bool = False, client: Any = None,
         body = body or CommentaryRequest()
         p = profile(ticker, body.as_of)
         return commentary.generate(p, refresh=body.refresh)
+
+    @app.get("/api/cases")
+    def case_list() -> dict[str, Any]:
+        return cases.case_index(list(_cases()))
+
+    @app.get("/api/cases/{case_id}")
+    def case_detail(case_id: str) -> dict[str, Any]:
+        found = next((c for c in _cases() if c["id"] == case_id), None)
+        if found is None:
+            raise _err(404, "not_found", f"No practice case {case_id}")
+        return found
 
     @app.get("/api/{rest:path}", include_in_schema=False)
     def api_404(rest: str):

@@ -26,6 +26,9 @@ def test_demo_build_writes_every_file(tmp_path):
     meta = _read(data / "meta.json")
     assert meta["demo"] is True and meta["companies"] == 8
     assert len(_read(data / "featured.json")["companies"]) == 8
+    cases_index = _read(data / "cases" / "index.json")
+    assert len(cases_index["cases"]) == 10
+    assert all((data / "cases" / f"{c['id']}.json").exists() for c in cases_index["cases"])
 
 
 def test_static_profiles_use_public_float(tmp_path):

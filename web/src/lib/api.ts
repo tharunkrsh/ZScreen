@@ -5,6 +5,8 @@ import type {
   CompanyProfile,
   FeaturedResponse,
   Health,
+  PracticeCase,
+  PracticeIndex,
   SearchResponse,
 } from '../types';
 
@@ -79,6 +81,18 @@ export async function getCompany(ticker: string, asOf?: string): Promise<Company
   if (MOCK) return (await mock()).mockCompany(ticker, asOf);
   const qs = asOf ? `?${new URLSearchParams({ as_of: asOf }).toString()}` : '';
   return request<CompanyProfile>(`/api/company/${encodeURIComponent(ticker)}${qs}`);
+}
+
+export async function getCases(): Promise<PracticeIndex> {
+  if (STATIC) return (await staticData()).staticCases();
+  if (MOCK) return (await mock()).mockCases();
+  return request<PracticeIndex>('/api/cases');
+}
+
+export async function getCase(id: string): Promise<PracticeCase> {
+  if (STATIC) return (await staticData()).staticCase(id);
+  if (MOCK) return (await mock()).mockCase(id);
+  return request<PracticeCase>(`/api/cases/${encodeURIComponent(id)}`);
 }
 
 export async function draftCommentary(ticker: string, body: CommentaryRequest): Promise<Commentary> {

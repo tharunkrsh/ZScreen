@@ -9,6 +9,8 @@ import { TermsPage } from './pages/TermsPage';
 
 // The company page carries the charting library, so load it on demand.
 const CompanyPage = lazy(() => import('./pages/CompanyPage'));
+const PracticeListPage = lazy(() => import('./pages/PracticeListPage'));
+const PracticeCasePage = lazy(() => import('./pages/PracticeCasePage'));
 
 export function App() {
   return (
@@ -21,6 +23,22 @@ export function App() {
             element={
               <Suspense fallback={<CompanySkeleton />}>
                 <CompanyPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="practice"
+            element={
+              <Suspense fallback={null}>
+                <PracticeListPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="practice/:id"
+            element={
+              <Suspense fallback={<CompanySkeleton />}>
+                <PracticeCasePage />
               </Suspense>
             }
           />

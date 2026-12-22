@@ -61,6 +61,13 @@ export function HomePage() {
         <div className="mt-8">
           <SearchBox size="lg" autoFocus />
         </div>
+        <p className="mt-3 text-sm text-ink-2">
+          Or try a{' '}
+          <Link to="/practice" className="link">
+            timed practice case
+          </Link>
+          : a made-up company, a lending call, and the answer at the end.
+        </p>
 
         {recent.length > 0 && (
           <div className="mt-6">

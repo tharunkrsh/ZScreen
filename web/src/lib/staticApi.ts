@@ -5,6 +5,8 @@ import type {
   Health,
   SearchResponse,
   SearchResult,
+  PracticeCase,
+  PracticeIndex,
   StaticMeta,
   StaticSearchIndex,
 } from '../types';
@@ -127,4 +129,12 @@ export async function staticCompany(ticker: string): Promise<CompanyProfile> {
   // Foreign filers (20-F / 40-F) have a small page so search finds them; it says why there's no data.
   if (p.status === 'not_covered') throw new ApiError('not_covered', p.reason, 404);
   return p;
+}
+
+export function staticCases(): Promise<PracticeIndex> {
+  return getStatic<PracticeIndex>('cases/index.json', 'No practice cases are available.');
+}
+
+export function staticCase(id: string): Promise<PracticeCase> {
+  return getStatic<PracticeCase>(`cases/${encodeURIComponent(id)}.json`, `There is no practice case ${id}.`);
 }

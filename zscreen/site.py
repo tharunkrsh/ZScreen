@@ -7,6 +7,8 @@ company's profile with the same code the local app uses, and writes:
     data/search.json            [[ticker, name, cik], ...] for client-side search
     data/featured.json          the companies shown on the home page
     data/company/{TICKER}.json  the full profile, as /api/company/{ticker} returns it
+    data/cases/index.json       the practice cases (no answers), the risk checklist and the calls
+    data/cases/{id}.json        one practice case: accounts, answer and full analysis
 
 Market value comes from the public float on each 10-K cover (no price feed is licensed for
 redistribution), so Altman X4 is an approximation and the profile says so.
@@ -26,7 +28,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from . import __version__, peers
+from . import __version__, cases, peers
 from .classify import FEATURED_LIVE
 from .edgar import EdgarError
 from .pipeline import build_profile, foreign_annual_form, not_covered_reason
@@ -227,6 +229,10 @@ def build_site(
     search.sort(key=lambda s: s[0])
     _dump(data / "search.json", {"companies": search})
     _dump(data / "featured.json", {"companies": [f for f in featured if f["ticker"] in have]})
+    built_cases = cases.build_cases()
+    _dump(data / "cases" / "index.json", cases.case_index(built_cases))
+    for c in built_cases:
+        _dump(data / "cases" / f"{c['id']}.json", c)
     _dump(data / "meta.json", {
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "as_of": as_of.isoformat(),

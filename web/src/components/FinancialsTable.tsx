@@ -49,8 +49,19 @@ function sourceOf(year: YearRecord, field: FieldKey): string {
  * Key figures by fiscal year, latest on the right. Hover or focus a figure to see its XBRL tag.
  * Keyboard: Tab into the table, then use the arrow keys, Home and End.
  */
-export function FinancialsTable({ years }: { years: YearRecord[] }) {
+export function FinancialsTable({
+  years,
+  labels,
+  sources = true,
+}: {
+  years: YearRecord[];
+  /** Row labels in place of the defaults (practice cases: UK or US wording). */
+  labels?: Partial<Record<FieldKey, string>>;
+  /** Show each figure's XBRL tag on hover. Off for made-up practice accounts. */
+  sources?: boolean;
+}) {
   const currency = useCurrency();
+  const label = (f: FieldKey) => labels?.[f] ?? fieldLabel(f);
   const [tip, setTip] = useState<Tip | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, Math.max(years.length - 1, 0)]);
   const tableRef = useRef<HTMLTableElement>(null);
@@ -66,8 +77,8 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
     const r = el.getBoundingClientRect();
     const v = year.values[field];
     setTip({
-      text: sourceOf(year, field),
-      sub: `${fieldLabel(field)}, ${year.fiscal_year} (year ended ${formatDate(year.period_end)})${v !== undefined ? `: ${formatMoneyFull(v, currency)}` : ''}`,
+      text: sources ? sourceOf(year, field) : label(field),
+      sub: `${label(field)}, ${year.fiscal_year} (year ended ${formatDate(year.period_end)})${v !== undefined ? `: ${formatMoneyFull(v, currency)}` : ''}`,
       x: Math.min(Math.max(r.left + r.width / 2, 160), window.innerWidth - 160),
       y: r.bottom + 6,
     });
@@ -115,11 +126,11 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
           onKeyDown={onKeyDown}
           aria-describedby="fin-help"
         >
-          <caption className="sr-only">Key financials by year, in US dollars</caption>
+          <caption className="sr-only">Key financials by year, in {currency === 'USD' ? 'US dollars' : currency}</caption>
           <thead>
             <tr className="border-b border-rule-strong">
               <th scope="col" className="sticky left-0 z-10 bg-surface px-3 py-2.5 text-left text-xs font-medium text-ink-3">
-                US$
+                {currency === 'USD' ? 'US$' : currency}
               </th>
               {years.map((y, i) => (
                 <th
@@ -142,7 +153,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
                   scope="row"
                   className="sticky left-0 z-10 whitespace-nowrap bg-surface px-3 py-2 text-left font-normal text-ink shadow-[1px_0_0_var(--rule)]"
                 >
-                  <Term term={fieldLabel(field)} />
+                  <Term term={label(field)} />
                   {DERIVED_FIELDS[field] && <span className="ml-1 text-xs text-ink-3">(derived)</span>}
                 </th>
                 {years.map((y, c) => {
@@ -175,7 +186,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
         </table>
       </div>
       <p id="fin-help" className="no-print mt-2 text-xs text-ink-3">
-        Hover over or tab to a figure to see the XBRL tag it came from. Use the arrow keys to move between figures.
+        {sources ? 'Hover over or tab to a figure to see the XBRL tag it came from. ' : ''}Use the arrow keys to move between figures.
       </p>
       {tip && (
         <div

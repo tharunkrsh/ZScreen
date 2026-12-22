@@ -8,6 +8,8 @@ import type {
   FeaturedCompany,
   FeaturedResponse,
   Health,
+  PracticeCase,
+  PracticeIndex,
   SearchResponse,
 } from '../types';
 
@@ -142,4 +144,19 @@ export async function mockCommentary(ticker: string, body: CommentaryRequest): P
     review_note: 'Drafted from the filing figures above. Review before use.',
     figure_check: body.refresh ? { checked: 14, unmatched: ['9.7', '-$2,135m'] } : { checked: 14, unmatched: [] },
   };
+}
+
+export async function mockCases(): Promise<PracticeIndex> {
+  await delay(200);
+  return (await import('../fixtures/cases-index.json')).default as PracticeIndex;
+}
+
+/** Every id opens the same fixture case (c1), renamed, so the list can be clicked through. */
+export async function mockCase(id: string): Promise<PracticeCase> {
+  await delay(300);
+  const index = await mockCases();
+  const row = index.cases.find((c) => c.id === id);
+  if (!row) throw new ApiError('not_found', `There is no practice case ${id}.`, 404);
+  const c = structuredClone((await import('../fixtures/case-c1.json')).default) as unknown as PracticeCase;
+  return { ...c, ...row };
 }

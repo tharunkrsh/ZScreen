@@ -415,3 +415,48 @@ export type ApiErrorCode = 'not_found' | 'not_covered' | 'offline_not_cached' | 
 export interface ApiErrorBody {
   detail: { code: ApiErrorCode; message: string } | string;
 }
+
+/* ---------- Practice cases ---------- */
+
+export interface PracticeCaseSummary {
+  id: string;
+  name: string;
+  industry: string;
+  years: number;
+  first_year: number;
+  last_year: number;
+}
+
+export interface PracticeChoice {
+  id: string;
+  text: string;
+}
+
+export interface PracticeIndex {
+  cases: PracticeCaseSummary[];
+  /** The same risk checklist for every case. */
+  risks: PracticeChoice[];
+  /** lend, conditions, decline. */
+  calls: PracticeChoice[];
+}
+
+export interface PracticeAnswer {
+  pattern: string;
+  call: string;
+  /** Calls that are close enough to count as partly right. */
+  acceptable: string[];
+  why: string;
+  twist: string;
+  /** Risks the figures show, worked out from the accounts. */
+  key_risks: string[];
+  /** For every risk on the checklist: the figures that show it, or show it isn't there. */
+  findings: Record<string, string>;
+}
+
+/** Text in a case carries money as {m:VALUE} tokens, formatted in the reader's currency. */
+export interface PracticeCase extends PracticeCaseSummary {
+  description: string;
+  ask: string;
+  answer: PracticeAnswer;
+  profiles: Record<'GBP' | 'USD', CompanyProfile>;
+}

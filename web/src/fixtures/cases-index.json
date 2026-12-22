@@ -1,0 +1,132 @@
+{
+ "cases": [
+  {
+   "id": "c1",
+   "name": "Harrow & Finch Stores",
+   "industry": "Department stores",
+   "years": 7,
+   "first_year": 2019,
+   "last_year": 2025
+  },
+  {
+   "id": "c2",
+   "name": "Whitcombe Speciality Chemicals",
+   "industry": "Speciality chemicals",
+   "years": 8,
+   "first_year": 2018,
+   "last_year": 2025
+  },
+  {
+   "id": "c3",
+   "name": "Ashdown Packaging",
+   "industry": "Packaging",
+   "years": 6,
+   "first_year": 2020,
+   "last_year": 2025
+  },
+  {
+   "id": "c4",
+   "name": "Voltway Charging",
+   "industry": "Electric-vehicle charging",
+   "years": 5,
+   "first_year": 2021,
+   "last_year": 2025
+  },
+  {
+   "id": "c5",
+   "name": "Calder Machine Tools",
+   "industry": "Machine tools",
+   "years": 8,
+   "first_year": 2018,
+   "last_year": 2025
+  },
+  {
+   "id": "c6",
+   "name": "Fernlea Care Homes",
+   "industry": "Care homes",
+   "years": 6,
+   "first_year": 2020,
+   "last_year": 2025
+  },
+  {
+   "id": "c7",
+   "name": "Penrith Axle & Drive",
+   "industry": "Vehicle parts",
+   "years": 8,
+   "first_year": 2018,
+   "last_year": 2025
+  },
+  {
+   "id": "c8",
+   "name": "Mill Lane Bakeries",
+   "industry": "Bakeries",
+   "years": 8,
+   "first_year": 2018,
+   "last_year": 2025
+  },
+  {
+   "id": "c9",
+   "name": "Pantry Run",
+   "industry": "Meal-kit delivery",
+   "years": 5,
+   "first_year": 2021,
+   "last_year": 2025
+  },
+  {
+   "id": "c10",
+   "name": "Brockwell Home & Garden",
+   "industry": "DIY and garden retail",
+   "years": 7,
+   "first_year": 2019,
+   "last_year": 2025
+  }
+ ],
+ "risks": [
+  {
+   "id": "high_leverage",
+   "text": "Debt is high relative to earnings"
+  },
+  {
+   "id": "thin_cover",
+   "text": "Profit barely covers the interest bill"
+  },
+  {
+   "id": "refinancing",
+   "text": "Half or more of the debt falls due within two years"
+  },
+  {
+   "id": "tight_liquidity",
+   "text": "Short-term obligations exceed short-term assets"
+  },
+  {
+   "id": "cash_burn",
+   "text": "The business uses more cash than it generates"
+  },
+  {
+   "id": "shrinking",
+   "text": "Sales or margins are in decline"
+  },
+  {
+   "id": "cyclical_peak",
+   "text": "Profits look near a cyclical high"
+  },
+  {
+   "id": "payouts",
+   "text": "Borrowing has funded a payout to the owners"
+  }
+ ],
+ "calls": [
+  {
+   "id": "lend",
+   "text": "Lend"
+  },
+  {
+   "id": "conditions",
+   "text": "Lend, with conditions"
+  },
+  {
+   "id": "decline",
+   "text": "Decline"
+  }
+ ]
+}

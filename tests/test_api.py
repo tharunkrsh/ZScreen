@@ -126,3 +126,13 @@ def test_sector_comparison_on_latest_view_only():
     assert any(m["sector"] for m in latest["metrics"])
     past = c.get("/api/company/ZQRY", params={"as_of": "2024-06-30"}).json()
     assert all(m["sector"] is None for m in past["metrics"])
+
+
+def test_practice_cases(demo):
+    index = demo.get("/api/cases").json()
+    assert len(index["cases"]) == 10 and "answer" not in index["cases"][0]
+    case = demo.get(f"/api/cases/{index['cases'][0]['id']}").json()
+    assert case["answer"]["call"] in {c["id"] for c in index["calls"]}
+    assert set(case["profiles"]) == {"GBP", "USD"}
+    r = demo.get("/api/cases/nope")
+    assert r.status_code == 404 and r.json()["detail"]["code"] == "not_found"

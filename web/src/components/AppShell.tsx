@@ -47,6 +47,9 @@ export function AppShell() {
       <header className="no-print border-b border-rule bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
         <nav aria-label="Main" className="mx-auto flex h-12 max-w-7xl items-center gap-4 px-4 sm:px-6">
           <Wordmark />
+          <Link to="/practice" className="shrink-0 text-sm text-ink-2 hover:text-ink">
+            Practice cases
+          </Link>
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
             {!onHome && (
               <div className="w-full max-w-xs">
