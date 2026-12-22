@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ErrorState } from '../components/ErrorState';
 import { SearchBox } from '../components/SearchBox';
 import { Skeleton } from '../components/Skeleton';

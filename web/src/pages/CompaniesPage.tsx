@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { ErrorState } from '../components/ErrorState';
 import { IconArrowDown } from '../components/Icons';
 import { Skeleton } from '../components/Skeleton';

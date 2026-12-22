@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { searchCompanies } from '../lib/api';
 import { IS_MOCK } from '../lib/env';
 import type { SearchResult } from '../types';

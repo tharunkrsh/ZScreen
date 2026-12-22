@@ -1,4 +1,4 @@
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router';
 import { useHealth } from '../lib/health';
 import { SearchBox } from './SearchBox';
 import { FEEDBACK_URL } from '../lib/env';

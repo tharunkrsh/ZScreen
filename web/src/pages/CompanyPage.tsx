@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router';
 import { AltmanSection } from '../components/AltmanSection';
 import { CommentaryCard } from '../components/CommentaryCard';
 import { CompanyHeader } from '../components/CompanyHeader';

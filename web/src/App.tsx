@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { CompanySkeleton } from './components/CompanySkeleton';
 import { HealthProvider } from './lib/health';

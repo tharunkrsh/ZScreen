@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { describeError } from '../lib/api';
 import { ApiError } from '../lib/apiError';
 import { IconAlert } from './Icons';
