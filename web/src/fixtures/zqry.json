@@ -2262,6 +2262,7 @@
         2.6
       ]
     },
+    "moves_verdict": true,
     "market_equity_source": "shares x close on period end",
     "why_model": "Not a manufacturer: Z'' (no sales/assets term, book equity).",
     "check_next": [
@@ -2300,7 +2301,7 @@
       "weak": 5,
       "n/a": 0
     },
-    "method": "Financial risk profile only: business risk (industry, market position, scale) is not assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate 2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, 20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one for tight liquidity (liquidity group weak), and an Altman score in the Distress zone means no better than aggressive. This is not a credit rating.",
+    "method": "Financial risk profile only: business risk (industry, market position, scale) is not assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate 2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, 20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one for tight liquidity (liquidity group weak), and an Altman score in the Distress zone means no better than aggressive (Z and Z'' only: Z', used when a manufacturer's market value isn't available, is shown but doesn't move the profile). This is not a credit rating.",
     "risk_profile": {
       "level": 6,
       "key": "highly_leveraged",
@@ -2323,7 +2324,7 @@
       "adjustments": [
         "One level weaker: tight liquidity."
       ],
-      "method": "Financial risk profile only: business risk (industry, market position, scale) is not assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate 2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, 20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one for tight liquidity (liquidity group weak), and an Altman score in the Distress zone means no better than aggressive. This is not a credit rating."
+      "method": "Financial risk profile only: business risk (industry, market position, scale) is not assessed. Two core ratios are placed on a six-level scale modelled on the leverage tables rating agencies publish: debt / EBITDA (minimal below 1.5x, modest 1.5-2x, intermediate 2-3x, significant 3-4x, aggressive 4-5x, highly leveraged above 5x) and operating cash flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, 20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one for tight liquidity (liquidity group weak), and an Altman score in the Distress zone means no better than aggressive (Z and Z'' only: Z', used when a manufacturer's market value isn't available, is shown but doesn't move the profile). This is not a credit rating."
     }
   },
   "warnings": [],
@@ -2397,7 +2398,7 @@
     "cash": 317614594.0,
     "operating_cash_flow": 543070138.0,
     "complete": true,
-    "source": "Debt maturity table in the 10-K debt note (principal; excludes leases and discounts)"
+    "source": "Debt maturity table in the annual report's debt note (principal; excludes leases and discounts)"
   },
   "peer_groups": [
     {
@@ -2416,6 +2417,9 @@
       "label": "Mining"
     }
   ],
+  "currency": "USD",
+  "accounting": "US GAAP",
+  "form": "10-K",
   "summary": {
     "verdict": "Weak",
     "rating": "weak",

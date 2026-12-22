@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 const SECTIONS: Array<{ title: string; body: string }> = [
   {
     title: 'What ZScreen is',
-    body: 'ZScreen shows figures and ratios worked out automatically from the annual reports (Form 10-K) that companies file with the US Securities and Exchange Commission.',
+    body: 'ZScreen shows figures and ratios worked out automatically from the annual reports (Forms 10-K, 20-F and 40-F) that companies file with the US Securities and Exchange Commission. Figures stay in the currency each company reports in; nothing is converted.',
   },
   {
     title: 'Not advice',
@@ -11,7 +11,7 @@ const SECTIONS: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Accuracy',
-    body: 'Figures are extracted by software and can be wrong or incomplete: companies tag their filings differently, restate earlier years, and report unusual items. Market value is approximated from the public float on the 10-K cover. Check anything you rely on against the filing itself.',
+    body: 'Figures are extracted by software and can be wrong or incomplete: companies tag their filings differently, restate earlier years, and report unusual items. Market value is approximated from the public float on the 10-K cover; foreign filers have none, so their Altman score uses book equity. Check anything you rely on against the filing itself.',
   },
   {
     title: 'No warranty',

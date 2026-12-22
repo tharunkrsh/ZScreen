@@ -1,4 +1,4 @@
-"""Compare ZScreen's latest-year figures with the statements in each company's 10-K.
+"""Compare ZScreen's latest-year figures with the statements in each company's annual report (10-K, 20-F, 40-F).
 
 For each ticker this builds the profile from SEC's XBRL data (as the app does), then opens the
 10-K's own statement pages (the R pages SEC renders for every filing: balance sheet, income
@@ -63,7 +63,7 @@ def _num(text: str) -> float | None:
 
 def _scale(header: str) -> float:
     h = header.lower()
-    m = re.search(r"\$\s*in\s*(billions|millions|thousands)", h)
+    m = re.search(r"(?:\$|£|€|¥|\b[a-z]{3})\s*in\s*(billions|millions|thousands)", h)
     if m:
         return {"billions": 1e9, "millions": 1e6, "thousands": 1e3}[m.group(1)]
     if "shares in" in h:  # "shares in Millions" scales share counts, not dollars

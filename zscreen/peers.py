@@ -100,6 +100,10 @@ def peer_row(profile: dict[str, Any]) -> dict[str, Any] | None:
         goodness[ALTMAN_BY_MODEL[a["primary_model"]].key] = a["primary_score"]
     years = profile.get("years") or [{}]
     revenue = (years[-1].get("values") or {}).get("sales")
+    if (profile.get("currency") or "USD") != "USD":
+        # The revenue floor is in dollars and nothing is converted, so a company reporting in
+        # another currency is placed against its peers but isn't counted among them.
+        revenue = None
     return {"ticker": profile["ticker"], "period_end": latest["period_end"], "revenue": revenue,
             "groups": [[g["code"], g["label"]] for g in groups], "goodness": goodness}
 

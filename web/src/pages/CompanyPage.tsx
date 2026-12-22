@@ -18,6 +18,7 @@ import { WaitlistPanel } from '../components/WaitlistPanel';
 import { WarningsList } from '../components/WarningsList';
 import { getCompany } from '../lib/api';
 import { downloadText, financialsCsv } from '../lib/csv';
+import { CurrencyContext } from '../lib/currency';
 import { IS_STATIC } from '../lib/env';
 import { addRecent, getShowFull, setShowFull } from '../lib/storage';
 import { useAsync } from '../lib/useAsync';
@@ -30,6 +31,7 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
   // Without a summary (financial companies, older data) the full analysis is the page.
   const showFull = !summary || full;
   return (
+    <CurrencyContext.Provider value={profile.currency ?? 'USD'}>
     <article className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
       <CompanyHeader profile={profile} asOfParam={asOf} onAsOfChange={setAsOf} />
 
@@ -69,7 +71,7 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
               <h2 id="fin-title" className="font-serif text-2xl font-semibold text-ink">
                 Financials
               </h2>
-              <p className="mt-1 text-sm text-ink-2">Figures from each year’s 10-K. EBITDA, free cash flow and net debt are calculated.</p>
+              <p className="mt-1 text-sm text-ink-2">Figures from each year’s {profile.form ?? '10-K'}{(profile.currency ?? 'USD') !== 'USD' ? `, in ${profile.currency}` : ''}. EBITDA, free cash flow and net debt are calculated.</p>
             </div>
             <button
               type="button"
@@ -89,6 +91,7 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
         </div>
       </div>
     </article>
+    </CurrencyContext.Provider>
   );
 }
 

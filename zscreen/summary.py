@@ -44,11 +44,22 @@ _CLAUSE = {
 }
 
 
-def money(v: float) -> str:
-    """$1.7bn / $850m, for evidence lines."""
+# Symbols for the common reporting currencies; any other shows its ISO code (CAD 1.2bn).
+CURRENCY_SYMBOLS = {"USD": "$", "GBP": "£", "EUR": "€", "JPY": "¥"}
+
+
+def money(v: float, currency: str = "USD") -> str:
+    """$1.7bn / £850m / CAD 3.2bn, for evidence lines. Never converted between currencies."""
     sign = "-" if v < 0 else ""
     v = abs(v)
-    return f"{sign}${v / 1e9:,.1f}bn" if v >= 1e9 else f"{sign}${v / 1e6:,.0f}m"
+    sym = CURRENCY_SYMBOLS.get(currency, f"{currency} ")
+    if v >= 999.95e9:
+        return f"{sign}{sym}{v / 1e12:,.1f}tn"
+    return f"{sign}{sym}{v / 1e9:,.1f}bn" if v >= 999.5e6 else f"{sign}{sym}{v / 1e6:,.0f}m"
+
+
+def _cur(profile: dict[str, Any]) -> str:
+    return profile.get("currency") or "USD"
 
 
 def _times(v: float) -> str:
@@ -118,7 +129,7 @@ def _row(profile: dict[str, Any], key: str, label: str, metric_key: str, year: i
         interest, ebit = inputs.get("interest_expense"), inputs.get("ebit")
         if _not_covered(m):
             if ebit is not None and ebit < 0 and interest:
-                evidence = f"An operating loss against {money(interest)} of interest in {year}"
+                evidence = f"An operating loss against {money(interest, _cur(profile))} of interest in {year}"
             else:
                 evidence = f"Operating profit paid only {_times(value)} the {year} interest bill"
             return {**row, "rating": WEAK, "result": "Not covered", "evidence": evidence}
@@ -259,7 +270,7 @@ def build(profile: dict[str, Any]) -> dict[str, Any] | None:
     rows = [_row(profile, k, label, mk, year) for k, label, mk in ROWS]
     direction = _direction(profile, since)
     altman = profile.get("altman") or {}
-    distress = altman.get("primary_zone") == "Distress"
+    distress = altman.get("primary_zone") == "Distress" and altman.get("moves_verdict", True)
     return {
         "verdict": VERDICT[overall],
         "rating": overall,
@@ -287,29 +298,29 @@ def check_next(profile: dict[str, Any]) -> list[dict[str, str]] | None:
     if fcf is None:
         out.append({"label": "Free cash flow", "text": "Not measurable: the filing lacks operating cash flow or capital spending"})
     elif fcf < 0:
-        out.append({"label": "Free cash flow", "text": f"{money(fcf)} in {year}: the business used more cash than it made"})
+        out.append({"label": "Free cash flow", "text": f"{money(fcf, _cur(profile))} in {year}: the business used more cash than it made"})
     else:
-        out.append({"label": "Free cash flow", "text": f"{money(fcf)} in {year}"})
+        out.append({"label": "Free cash flow", "text": f"{money(fcf, _cur(profile))} in {year}"})
 
     cover = _metric(profile, "ebit_interest") or {}
     ebit, interest = (cover.get("inputs") or {}).get("ebit"), (cover.get("inputs") or {}).get("interest_expense")
     if cover.get("value") is None and not interest:
         out.append({"label": "Interest cover", "text": "Not measurable: the filing reports no interest figure"})
     elif ebit is not None and ebit <= 0:
-        out.append({"label": "Interest cover", "text": f"Not covered: an operating loss against {money(interest)} of interest in {year}"})
+        out.append({"label": "Interest cover", "text": f"Not covered: an operating loss against {money(interest, _cur(profile))} of interest in {year}"})
     elif cover.get("value") is not None:
         out.append({"label": "Interest cover", "text": f"{_times(cover['value'])} in {year}"})
 
     wall = profile.get("maturities")
     if wall and wall.get("due_2y") is not None:
         fy = wall["fiscal_year"]
-        text = f"{money(wall['due_2y'])} due in {fy + 1}-{str(fy + 2)[-2:]}"
+        text = f"{money(wall['due_2y'], _cur(profile))} due in {fy + 1}-{str(fy + 2)[-2:]}"
         if wall.get("cash") is not None:
-            text += f", against {money(wall['cash'])} of cash"
+            text += f", against {money(wall['cash'], _cur(profile))} of cash"
         out.append({"label": "Debt due within two years", "text": text})
     elif values.get("debt_current") is not None:
-        out.append({"label": "Debt due within a year", "text": f"{money(values['debt_current'])} at the end of {year}"
-                    + (f", against {money(values['cash'])} of cash" if values.get("cash") is not None else "")})
+        out.append({"label": "Debt due within a year", "text": f"{money(values['debt_current'], _cur(profile))} at the end of {year}"
+                    + (f", against {money(values['cash'], _cur(profile))} of cash" if values.get("cash") is not None else "")})
     else:
         out.append({"label": "Debt due soon", "text": "Not measurable: no debt maturity table could be read from the filing"})
     return out

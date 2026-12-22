@@ -206,6 +206,11 @@ export function AltmanSection({ profile }: { profile: CompanyProfile }) {
         <ZonePill zone={altman.primary_zone} />
       </div>
       <p className="mt-1 max-w-prose text-sm text-ink-2"><ZText text={altman.reading} /></p>
+      {altman.moves_verdict === false && (
+        <p className="mt-1 max-w-prose text-[0.8125rem] text-ink-3">
+          <ZText text="Shown for reference: Z' uses book equity because no market value is available here, and book equity understates listed companies with large buybacks or intangibles. It doesn't move the credit profile." />
+        </p>
+      )}
       {altman.sector && <SectorLine s={altman.sector} />}
       {altman.check_next && altman.check_next.length > 0 && (
         <div className="mt-3 border-l-2 border-rule-strong pl-3" data-testid="check-next">

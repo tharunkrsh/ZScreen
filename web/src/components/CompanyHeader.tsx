@@ -107,12 +107,15 @@ export function CompanyHeader({ profile, asOfParam, onAsOfChange }: Props) {
         <Fact label="Latest year">
           {latestYear ? `${latestYear.fiscal_year}, ended ${formatDate(profile.latest.period_end)}` : '—'}
         </Fact>
-        <Fact label="10-K filed">
+        {(profile.accounting === 'IFRS' || (profile.currency ?? 'USD') !== 'USD') && (
+          <Fact label="Accounts">{`${profile.accounting ?? 'US GAAP'}, in ${profile.currency ?? 'USD'}`}</Fact>
+        )}
+        <Fact label={`${profile.form ?? '10-K'} filed`}>
           {profile.latest.filing_url ? (
             <a href={profile.latest.filing_url} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1">
               {formatDate(profile.latest.filed)}
               <IconExternal width={13} height={13} />
-              <span className="sr-only">(opens the 10-K on SEC EDGAR)</span>
+              <span className="sr-only">(opens the {profile.form ?? '10-K'} on SEC EDGAR)</span>
             </a>
           ) : (
             formatDate(profile.latest.filed)

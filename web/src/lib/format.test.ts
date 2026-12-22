@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatMoney, formatRatio, humaniseReason, MINUS, thresholdsInWords, tidyDisplay } from './format';
+import { formatDate, formatMoney, formatMoneyFull, formatRatio, humaniseReason, MINUS, thresholdsInWords, tidyDisplay } from './format';
 
 describe('formatMoney', () => {
   it('uses bn, m and k', () => {
@@ -15,6 +15,12 @@ describe('formatMoney', () => {
   it('steps up a unit when rounding reaches 1000', () => {
     expect(formatMoney(999_970_000)).toBe('$1.0bn');
     expect(formatMoney(960_000_000)).toBe('$960m');
+  });
+  it('uses the reporting currency, never converting', () => {
+    expect(formatMoney(1_700_000_000, 'GBP')).toBe('£1.7bn');
+    expect(formatMoney(-850_000_000, 'EUR')).toBe(`${MINUS}€850m`);
+    expect(formatMoney(3_200_000_000, 'CAD')).toBe('CAD 3.2bn');
+    expect(formatMoneyFull(1234, 'JPY')).toBe('¥1,234');
   });
   it('shows a dash for missing values', () => {
     expect(formatMoney(null)).toBe('—');

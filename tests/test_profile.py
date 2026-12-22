@@ -85,7 +85,7 @@ def test_real_filing_link_only_outside_demo():
 
 def test_no_filings_before_as_of(demo):
     p = build_profile(demo, "ZHAL", 9900001, demo.price, as_of=date(2010, 1, 1), demo=True)
-    assert p["years"] == [] and "no 10-K" in p["reason"]
+    assert p["years"] == [] and "no annual-report balance sheet" in p["reason"]
 
 
 def test_talking_points_give_both_sides_and_no_verdict(demo):

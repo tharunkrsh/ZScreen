@@ -91,6 +91,8 @@ export interface AltmanLatest extends AltmanScores {
   cutoffs: Record<AltmanModel, [number, number]>;
   market_equity_source: string;
   why_model: string;
+  /** False for Z' (a stand-in for a missing market value): shown, but it doesn't move the verdict. */
+  moves_verdict?: boolean;
   /** Where the score sits among peers scored on the same version. Optional: older data has none. */
   sector?: SectorPlacement | null;
   /** In the grey or distress zone: the figures to look at next. */
@@ -245,6 +247,12 @@ export interface CompanyProfile {
   sector_stats_as_of?: string | null;
   /** Plain-English summary for the top of the page; null for financial companies. Optional: older static data has none. */
   summary?: Summary | null;
+  /** Reporting currency (ISO code); figures are never converted. Older data has none: USD. */
+  currency?: string;
+  /** "US GAAP" or "IFRS". */
+  accounting?: string;
+  /** Annual report form of the latest year: 10-K, 20-F or 40-F. */
+  form?: string;
   /** Debt and interest cover if operating profit falls 10/20/30%. Optional: older static data has none. */
   downside?: Downside | null;
 }

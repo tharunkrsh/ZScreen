@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatMoney } from '../lib/format';
+import { useCurrency } from '../lib/currency';
+import { formatMoney as fmtMoney } from '../lib/format';
 import type { CompanyProfile } from '../types';
 
 const AXIS = { fontSize: 11, fill: 'var(--ink-3)' };
@@ -13,6 +14,8 @@ export function shortBucket(label: string): string {
 
 /** The debt maturity wall: principal due each year from the 10-K debt note, against cash on hand. */
 export function MaturityCard({ profile }: { profile: CompanyProfile }) {
+  const currency = useCurrency();
+  const formatMoney = (v: number | null | undefined) => fmtMoney(v, currency);
   const wall = profile.maturities;
   if (!wall) return null;
   const data = wall.buckets.map((b, i) => ({ label: b.label, amount: b.amount, near: i < 2 }));

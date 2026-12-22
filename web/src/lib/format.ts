@@ -19,9 +19,21 @@ const MONEY_UNITS: Array<[number, string]> = [
   [1e3, 'k'],
 ];
 
-/** Raw USD to a short label: $5.0bn, $350m, $45.2m, $12k, −$1.2bn. */
-export function formatMoney(v: number | null | undefined): string {
+/** Symbols for the common reporting currencies; any other shows its ISO code (CAD 3.2bn). */
+const CURRENCY_SYMBOLS: Record<string, string> = { USD: '$', GBP: '£', EUR: '€', JPY: '¥' };
+
+/** The prefix for a currency: $, £, €, ¥, or the code and a space. */
+export function currencySymbol(currency = 'USD'): string {
+  return CURRENCY_SYMBOLS[currency] ?? `${currency} `;
+}
+
+/**
+ * Money in the company's reporting currency, short: $5.0bn, £350m, €45.2m, $12k, −$1.2bn.
+ * Never converted: figures stay in the currency the company reports in.
+ */
+export function formatMoney(v: number | null | undefined, currency = 'USD'): string {
   if (!isNum(v)) return DASH;
+  const sym = currencySymbol(currency);
   const abs = Math.abs(v);
   const scaledText = (size: number, suffix: string): string => {
     const scaled = abs / size;
@@ -31,23 +43,23 @@ export function formatMoney(v: number | null | undefined): string {
   };
   const i = MONEY_UNITS.findIndex(([size]) => abs >= size);
   if (i === -1) {
-    // Below $1k; rounding may still reach 1000.
-    return abs.toFixed(0) === '1000' ? `${sign(v)}$1.0k` : `${sign(v)}$${abs.toFixed(0)}`;
+    // Below 1k; rounding may still reach 1000.
+    return abs.toFixed(0) === '1000' ? `${sign(v)}${sym}1.0k` : `${sign(v)}${sym}${abs.toFixed(0)}`;
   }
   const [size, suffix] = MONEY_UNITS[i]!;
   const text = scaledText(size, suffix);
   // Rounding 999.97m gives "1000": step up to the next unit instead ($1.0bn).
   if (Number(text) >= 1000 && i > 0) {
     const [bigSize, bigSuffix] = MONEY_UNITS[i - 1]!;
-    return `${sign(v)}$${scaledText(bigSize, bigSuffix)}${bigSuffix}`;
+    return `${sign(v)}${sym}${scaledText(bigSize, bigSuffix)}${bigSuffix}`;
   }
-  return `${sign(v)}$${text}${suffix}`;
+  return `${sign(v)}${sym}${text}${suffix}`;
 }
 
-/** Full USD with thousands separators, for tooltips: $4,605,411,617. */
-export function formatMoneyFull(v: number | null | undefined): string {
+/** Full amount with thousands separators, for tooltips: $4,605,411,617. */
+export function formatMoneyFull(v: number | null | undefined, currency = 'USD'): string {
   if (!isNum(v)) return DASH;
-  return `${sign(v)}$${Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  return `${sign(v)}${currencySymbol(currency)}${Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 }
 
 /** Ratio value: unit "x" gives 2.4x, unit "%" treats the value as a fraction (0.123 gives 12.3%). */

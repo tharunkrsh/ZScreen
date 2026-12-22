@@ -12,17 +12,20 @@ const row = (items: (string | number | null | undefined)[]) => items.map(cell).j
 const millions = (v: number | null | undefined) => (v === null || v === undefined ? null : v / 1e6);
 
 /**
- * The company's figures as a CSV for a spreadsheet: financials by fiscal year (USD millions),
+ * The company's figures as a CSV for a spreadsheet: financials by fiscal year (millions, in the
+ * reporting currency),
  * the key ratios by year, and the debt maturity table, with sources and the filing links.
  */
 export function financialsCsv(profile: CompanyProfile, fields: FieldKey[]): string {
   const years = profile.years;
+  const cur = profile.currency ?? 'USD';
+  const form = profile.form ?? '10-K';
   const head = ['', ...years.map((y) => String(y.fiscal_year))];
   const lines: string[] = [
-    row([`${profile.name} (${profile.ticker}): figures from 10-K filings, via ZScreen`]),
-    row(['Generic rules of thumb on 10-K figures, not a credit rating. Check against the filing.']),
+    row([`${profile.name} (${profile.ticker}): figures from ${form} filings, via ZScreen`]),
+    row([`Generic rules of thumb on ${form} figures, not a credit rating. Check against the filing.`]),
     '',
-    row(['Financials (USD millions)', ...head.slice(1)]),
+    row([`Financials (${cur} millions)`, ...head.slice(1)]),
     row(['Period end', ...years.map((y) => y.period_end)]),
     ...fields.map((f) => row([fieldLabel(f), ...years.map((y) => millions(y.values[f]))])),
     '',
@@ -39,7 +42,7 @@ export function financialsCsv(profile: CompanyProfile, fields: FieldKey[]): stri
   ];
   const wall = profile.maturities;
   if (wall) {
-    lines.push('', row(['Debt due by year (USD millions)', ...wall.buckets.map((b) => b.label)]));
+    lines.push('', row([`Debt due by year (${cur} millions)`, ...wall.buckets.map((b) => b.label)]));
     lines.push(row(['Principal due', ...wall.buckets.map((b) => millions(b.amount))]));
   }
   lines.push('', row(['Filing', ...years.map((y) => y.filing_url ?? '')]));

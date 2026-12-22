@@ -173,7 +173,8 @@ RISK_METHOD = (
     "20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker "
     "level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one "
     "for tight liquidity (liquidity group weak), and an Altman score in the Distress zone means "
-    "no better than aggressive. This is not a credit rating."
+    "no better than aggressive (Z and Z'' only: Z', used when a manufacturer's market value isn't "
+    "available, is shown but doesn't move the profile). This is not a credit rating."
 )
 
 

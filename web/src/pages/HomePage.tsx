@@ -55,7 +55,7 @@ export function HomePage() {
           Build a credit view on any US company before your interview.
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-2">
-          Type a ticker. ZScreen reads ten years of the company’s 10-K filings, rates 14 credit ratios, places it on a six-level
+          Type a ticker. ZScreen reads up to ten years of the company’s SEC annual reports, rates 14 credit ratios, places it on a six-level
           financial risk scale and the Altman Z scale, and gives you points for and against lending, with the filing behind every number.
         </p>
         <div className="mt-8">

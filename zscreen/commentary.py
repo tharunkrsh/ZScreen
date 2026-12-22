@@ -204,7 +204,7 @@ def rules_note(profile: dict[str, Any]) -> Note:
         "Are there off-balance-sheet obligations (leases, guarantees, pensions) not captured in these figures?",
     ]
     if profile.get("warnings"):
-        questions.append("Can the flagged data-quality points be confirmed against the 10-K itself?")
+        questions.append("Can the flagged data-quality points be confirmed against the annual report itself?")
     return Note(summary=summary, strengths=strong or ["No metric rates as strong."],
                 risks=risks or ["No metric rates as weak."], trend=trend, questions=questions)
 

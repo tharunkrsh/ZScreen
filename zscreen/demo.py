@@ -29,7 +29,7 @@ class FactsBuilder:
         fact = {"end": end, "val": val, "accn": accn, "form": form, "filed": filed}
         if start:
             fact["start"] = start
-        units = self.doc["facts"][taxonomy].setdefault(tag, {"units": {}})["units"]
+        units = self.doc["facts"].setdefault(taxonomy, {}).setdefault(tag, {"units": {}})["units"]
         units.setdefault(unit, []).append(fact)
         return self
 

@@ -41,7 +41,7 @@ export function talkingPointsText(tp: TalkingPoints, name: string, ticker: strin
     'Questions to ask management',
     list(tp.questions),
     '',
-    'From ZScreen: generic rules of thumb on 10-K figures, not a credit rating. Check against the filing.',
+    'From ZScreen: generic rules of thumb on annual-report figures, not a credit rating. Check against the filing.',
   ].join('\n');
 }
 

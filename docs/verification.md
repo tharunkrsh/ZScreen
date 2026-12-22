@@ -1,4 +1,4 @@
-# Checks against real 10-K filings
+# Checks against real filings (10-K, 20-F)
 
 Each company's latest-year figures in ZScreen are compared with the statements in its 10-K on
 sec.gov: revenue, operating income, total assets, total debt, cash, interest expense and operating
@@ -89,3 +89,44 @@ covered, extra tickers for share classes), 8,085 files in all (Cloudflare's free
 20,000), 224 MB. Of the 4,019 non-financial companies, 2,399 have a risk profile; 1,614 have no
 tagged debt figure, mostly small companies with no borrowings, and show the strong / adequate /
 weak view instead. 1,001 financial companies are not rated.
+
+## Foreign filers, 20-F and 40-F (22 Dec 2026)
+
+Companies that file a 20-F (or a Canadian 40-F) are now read from the same SEC data: 580 tag
+their accounts with US GAAP labels and 591 with IFRS labels. Figures stay in the currency each
+company reports in (USD 861 pages, CAD 199, CNY 152, EUR 95, GBP 44, JPY 38, and others); nothing
+is converted. Foreign filers get no market value, so their Altman score uses book equity (Z' or
+Z''): a US-listed ADR can stand for several ordinary shares, and prices are in dollars when the
+accounts may not be. Companies reporting in another currency are placed against their sector
+peers but not counted as peers, because the peer revenue floor is in dollars.
+
+Twelve companies were checked against the statements in their latest 20-F with
+`scripts/verify_filings.py` (AstraZeneca, BP, Shell, GSK, Unilever, Diageo, Rio Tinto, SAP,
+Toyota, Sony, Honda, TSMC). Revenue, operating profit, total assets, cash, operating cash flow,
+current assets and liabilities, total liabilities and shareholders' equity match a statement line
+or, where the label differs (turnover, sales revenues), the reported figure. Total debt matches
+the borrowing lines on the balance sheet, leases excluded.
+
+### Fixes these checks led to
+
+- Debt is the balance-sheet borrowing lines (non-current plus current), not the company's own
+  "Borrowings" total, which some tag as net debt (GSK) or with leases included (AstraZeneca).
+  The total is used only when nothing else is tagged, with a note.
+- One current figure tagged as both short-term borrowings and the current portion of long-term
+  borrowings is counted once (Novo Nordisk). Sony shows the Borrowings total can't decide this:
+  it covers long-term debt only.
+- Interest is the total interest line, then finance costs. SAP's finance costs are nearly three
+  times its interest (fair-value losses); TSMC's "interest on borrowings" leaves out its bonds.
+- D&A is never taken from a figure that includes impairments; it is added up from depreciation
+  and amortisation when no total is tagged (AstraZeneca).
+
+### Known gaps
+
+- 110 IFRS filers don't tag retained earnings (BP, Unilever, Novartis, TotalEnergies, Sanofi):
+  no Altman score, with the reason shown. Their ratios and risk profile are unaffected.
+- IFRS filers have no debt maturity table in the SEC data (the maturity analysis is tagged by
+  dimension, which company facts don't carry).
+- Carmakers with a finance arm (Toyota, Honda, as with Ford and GM) carry the finance arm's debt
+  in total debt, so leverage reads high; rating agencies look at the industrial business alone.
+- 102 foreign filers have no balance sheet in a form ZScreen can read and still open to "not
+  covered".

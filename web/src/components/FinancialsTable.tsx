@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCurrency } from '../lib/currency';
 import { DERIVED_FIELDS, fieldLabel, formatDate, formatMoney, formatMoneyFull } from '../lib/format';
 import { Term } from './Term';
 import type { FieldKey, YearRecord } from '../types';
@@ -49,6 +50,7 @@ function sourceOf(year: YearRecord, field: FieldKey): string {
  * Keyboard: Tab into the table, then use the arrow keys, Home and End.
  */
 export function FinancialsTable({ years }: { years: YearRecord[] }) {
+  const currency = useCurrency();
   const [tip, setTip] = useState<Tip | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, Math.max(years.length - 1, 0)]);
   const tableRef = useRef<HTMLTableElement>(null);
@@ -65,7 +67,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
     const v = year.values[field];
     setTip({
       text: sourceOf(year, field),
-      sub: `${fieldLabel(field)}, ${year.fiscal_year} (year ended ${formatDate(year.period_end)})${v !== undefined ? `: ${formatMoneyFull(v)}` : ''}`,
+      sub: `${fieldLabel(field)}, ${year.fiscal_year} (year ended ${formatDate(year.period_end)})${v !== undefined ? `: ${formatMoneyFull(v, currency)}` : ''}`,
       x: Math.min(Math.max(r.left + r.width / 2, 160), window.innerWidth - 160),
       y: r.bottom + 6,
     });
@@ -163,7 +165,7 @@ export function FinancialsTable({ years }: { years: YearRecord[] }) {
                         v !== undefined && v < 0 && field !== 'net_debt' ? 'text-weak' : 'text-ink'
                       } ${c < years.length - PRINT_YEARS ? 'print:hidden' : ''} ${c === years.length - 1 ? 'bg-accent-soft/60 font-medium' : ''}`}
                     >
-                      {v === undefined ? <span className="text-ink-3">—</span> : formatMoney(v)}
+                      {v === undefined ? <span className="text-ink-3">—</span> : formatMoney(v, currency)}
                     </td>
                   );
                 })}

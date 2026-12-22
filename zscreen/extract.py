@@ -18,7 +18,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
+# US annual reports, and foreign private issuers' annual reports (20-F; 40-F for Canadian filers).
+ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A", "20-F", "20-F/A", "40-F", "40-F/A"}
+ORIGINAL_FORMS = ("10-K", "10-KT", "20-F", "40-F")
 FULL_YEAR_DAYS = range(350, 381)
 
 # Ordered tag preferences per field (us-gaap taxonomy).
@@ -119,6 +121,51 @@ INSTRUMENT_DEBT_GROUPS = [["NotesPayable", "SeniorNotes", "UnsecuredDebt"], ["Se
 TOTAL_DEBT_TAGS = ["DebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
                    "DebtLongtermAndShorttermCombinedAmount"]
 
+# -- IFRS (ifrs-full taxonomy), for foreign filers reporting under IFRS --------------------
+# Same field names as above. Checked against the 591 IFRS filers in the SEC bulk data.
+IFRS_INSTANT_TAGS: dict[str, list[str]] = {
+    "current_assets": ["CurrentAssets"],
+    "current_liabilities": ["CurrentLiabilities"],
+    "total_assets": ["Assets"],
+    "total_liabilities": ["Liabilities"],
+    "retained_earnings": ["RetainedEarnings"],
+    "book_equity": ["EquityAttributableToOwnersOfParent", "Equity"],
+}
+IFRS_DURATION_TAGS: dict[str, list[str]] = {
+    "ebit": ["ProfitLossFromOperatingActivities"],
+    "sales": ["Revenue", "RevenueFromContractsWithCustomers", "RevenueFromSaleOfGoods"],
+}
+IFRS_OPTIONAL_INSTANT_TAGS: dict[str, list[str]] = {
+    "cash": ["CashAndCashEquivalents", "Cash"],
+    "short_term_investments": ["CurrentInvestments", "ShorttermDepositsNotClassifiedAsCashEquivalents"],
+    "receivables": ["TradeAndOtherCurrentReceivables", "CurrentTradeReceivables"],
+    "inventory": ["Inventories"],
+}
+IFRS_OPTIONAL_DURATION_TAGS: dict[str, list[str]] = {
+    # Total interest first. Finance costs next: it can also hold lease and pension interest and,
+    # at a few companies, fair-value losses (SAP's is nearly three times its interest). Interest
+    # on borrowings last: at some companies it leaves out bonds (TSMC's is 1% of its interest).
+    "interest_expense": ["InterestExpense", "FinanceCosts", "InterestExpenseOnBorrowings",
+                         "InterestExpenseForFinancialLiabilitiesNotAtFairValueThroughProfitOrLoss"],
+    "d_and_a": ["DepreciationAndAmortisationExpense", "AdjustmentsForDepreciationAndAmortisationExpense"],
+    "net_income": ["ProfitLossAttributableToOwnersOfParent", "ProfitLoss"],
+    "operating_cash_flow": ["CashFlowsFromUsedInOperatingActivities"],
+    "capex": ["PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities",
+              "PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets"],
+    "gross_profit": ["GrossProfit"],
+}
+IFRS_INTEREST_PAID_TAGS = ["InterestPaidClassifiedAsOperatingActivities", "InterestPaidClassifiedAsFinancingActivities"]
+IFRS_PRETAX_TAGS = ["ProfitLossBeforeTax"]
+IFRS_TOTAL_EQUITY_TAGS = ["Equity"]
+# Borrowings: the balance-sheet lines (non-current, current), excluding lease liabilities as for
+# US filers. "Borrowings" alone is only a fallback: some companies tag net debt or a total
+# including leases under it (GSK tags its net debt; AstraZeneca includes leases).
+IFRS_NONCURRENT_BORROWING_TAGS = ["LongtermBorrowings"]
+IFRS_CURRENT_COMBINED_TAGS = ["CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings"]
+IFRS_SHORT_BORROWING_TAGS = ["ShorttermBorrowings"]
+IFRS_CURRENT_LTD_TAGS = ["CurrentPortionOfLongtermBorrowings"]
+IFRS_TOTAL_BORROWING_TAGS = ["Borrowings"]
+
 REQUIRED = [
     "current_assets",
     "current_liabilities",
@@ -144,7 +191,9 @@ class Extraction:
     shares_date: date | None = None  # cover-page date the share count is measured at
     public_float: float | None = None
     fiscal_year: int | None = None  # the company's own label (dei fy), else inferred
-    form: str = ""  # 10-K, 10-KT ...
+    form: str = ""  # 10-K, 10-KT, 20-F, 40-F ...
+    taxonomy: str = "us-gaap"  # or "ifrs-full"
+    currency: str = "USD"  # the reporting currency; figures are never converted
     notes: list[str] = field(default_factory=list)
     maturities: dict[str, float] = field(default_factory=dict)  # y1..y5, later -> principal due
 
@@ -162,6 +211,35 @@ def _facts(doc: dict[str, Any], taxonomy: str, tag: str, unit: str) -> list[dict
         return doc["facts"][taxonomy][tag]["units"][unit]
     except KeyError:
         return []
+
+
+@dataclass(frozen=True)
+class Basis:
+    """How a company reports: its accounting taxonomy and currency."""
+
+    taxonomy: str
+    currency: str
+
+
+US_BASIS = Basis("us-gaap", "USD")
+
+
+def detect_basis(doc: dict[str, Any], as_of: date) -> Basis:
+    """The taxonomy and currency of the company's latest annual balance sheet known by as_of
+    (US GAAP in dollars when there's none). A company that changed either is read on its
+    current basis only."""
+    best: tuple[str, int] | None = None
+    basis = US_BASIS
+    for taxonomy in ("us-gaap", "ifrs-full"):
+        units = doc.get("facts", {}).get(taxonomy, {}).get("Assets", {}).get("units", {})
+        for unit, facts in units.items():
+            annual = _annual_known_by(facts, as_of)
+            if not annual:
+                continue
+            key = (max(f["filed"] for f in annual), len(annual))
+            if best is None or key > best:
+                best, basis = key, Basis(taxonomy, unit)
+    return basis
 
 
 def _annual_known_by(facts: list[dict[str, Any]], as_of: date) -> list[dict[str, Any]]:
@@ -195,8 +273,9 @@ def find_periods(doc: dict[str, Any], as_of: date) -> list[tuple[date, str, date
     year (the others are comparatives). If a year was covered by more than one
     original 10-K (rare), the later filing wins.
     """
-    assets = _annual_known_by(_facts(doc, "us-gaap", "Assets", "USD"), as_of)
-    originals = [f for f in assets if f["form"] in ("10-K", "10-KT")] or assets
+    b = detect_basis(doc, as_of)
+    assets = _annual_known_by(_facts(doc, b.taxonomy, "Assets", b.currency), as_of)
+    originals = [f for f in assets if f["form"] in ORIGINAL_FORMS] or assets
     by_filing: dict[tuple[str, str], dict[str, Any]] = {}
     for f in originals:
         key = (f.get("accn", ""), f["filed"])
@@ -211,9 +290,10 @@ def find_periods(doc: dict[str, Any], as_of: date) -> list[tuple[date, str, date
 
 
 def find_period(doc: dict[str, Any], as_of: date) -> tuple[date, str, date] | None:
-    """Fiscal year end of the latest 10-K filed on or before as_of."""
-    assets = _annual_known_by(_facts(doc, "us-gaap", "Assets", "USD"), as_of)
-    originals = [f for f in assets if f["form"] in ("10-K", "10-KT")] or assets
+    """Fiscal year end of the latest annual report filed on or before as_of."""
+    b = detect_basis(doc, as_of)
+    assets = _annual_known_by(_facts(doc, b.taxonomy, "Assets", b.currency), as_of)
+    originals = [f for f in assets if f["form"] in ORIGINAL_FORMS] or assets
     if not originals:
         return None
     latest_filed = max(f["filed"] for f in originals)
@@ -263,7 +343,10 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
     ex = Extraction(cik=int(doc.get("cik", 0)), name=doc.get("entityName", ""))
     ex.period_end, ex.accession, ex.filed = period
     pe = ex.period_end
-    own = [f for f in _facts(doc, "us-gaap", "Assets", "USD")
+    b = detect_basis(doc, as_of)
+    ex.taxonomy, ex.currency = b.taxonomy, b.currency
+    ifrs = b.taxonomy == "ifrs-full"
+    own = [f for f in _facts(doc, b.taxonomy, "Assets", b.currency)
            if f.get("accn") == ex.accession and f.get("end") == pe.isoformat()]
     ex.form = own[0].get("form", "") if own else ""
     fy = own[0].get("fy") if own else None
@@ -272,36 +355,40 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
 
     def first(tags: list[str], duration: bool) -> tuple[float, str] | None:
         for tag in tags:
-            v = _pick(_facts(doc, "us-gaap", tag, "USD"), pe, duration, as_of)
+            v = _pick(_facts(doc, b.taxonomy, tag, b.currency), pe, duration, as_of)
             if v is not None:
                 return v, tag
         return None
 
-    for name, tags in INSTANT_TAGS.items():
-        hit = first(tags, duration=False)
-        if hit:
-            ex.values[name], ex.sources[name] = hit
-    for name, tags in DURATION_TAGS.items():
-        hit = first(tags, duration=True)
-        if hit:
-            ex.values[name], ex.sources[name] = hit
-    for name, tags in OPTIONAL_INSTANT_TAGS.items():
-        hit = first(tags, duration=False)
-        if hit:
-            ex.values[name], ex.sources[name] = hit
-    for name, tags in OPTIONAL_DURATION_TAGS.items():
-        hit = first(tags, duration=True)
-        if hit:
-            ex.values[name], ex.sources[name] = hit
+    for tagmap, duration in ((IFRS_INSTANT_TAGS if ifrs else INSTANT_TAGS, False),
+                             (IFRS_DURATION_TAGS if ifrs else DURATION_TAGS, True),
+                             (IFRS_OPTIONAL_INSTANT_TAGS if ifrs else OPTIONAL_INSTANT_TAGS, False),
+                             (IFRS_OPTIONAL_DURATION_TAGS if ifrs else OPTIONAL_DURATION_TAGS, True)):
+        for name, tags in tagmap.items():
+            hit = first(tags, duration=duration)
+            if hit:
+                ex.values[name], ex.sources[name] = hit
+    if ifrs and "d_and_a" not in ex.values:
+        # No total: add up the parts. Impairment-inclusive totals are never used.
+        dep = (first(["DepreciationExpense"], duration=True)
+               or first(["DepreciationPropertyPlantAndEquipment"], duration=True))
+        rou = None if dep and dep[1] == "DepreciationExpense" else first(["DepreciationRightofuseAssets"], duration=True)
+        amo = first(["AmortisationExpense", "AmortisationIntangibleAssetsOtherThanGoodwill"], duration=True)
+        if dep:
+            parts = [p for p in (dep, rou, amo) if p]
+            ex.values["d_and_a"] = sum(p[0] for p in parts)
+            ex.sources["d_and_a"] = " + ".join(p[1] for p in parts)
+            if not amo:
+                ex.notes.append("D&A is depreciation only: no amortisation figure is tagged")
     if "interest_expense" in ex.values:
         ex.values["interest_expense"] = abs(ex.values["interest_expense"])  # a cost, whatever sign was filed (Disney)
     if "interest_expense" not in ex.values:
-        hit = first(INTEREST_PAID_TAGS, duration=True)
+        hit = first(IFRS_INTEREST_PAID_TAGS if ifrs else INTEREST_PAID_TAGS, duration=True)
         if hit:
             ex.values["interest_expense"] = abs(hit[0])
             ex.sources["interest_expense"] = f"{hit[1]} (cash interest paid)"
             ex.notes.append("interest expense isn't tagged: cash interest paid is used instead")
-    _debt(ex, first)
+    (_debt_ifrs if ifrs else _debt)(ex, first)
     for bucket, tags in MATURITY_TAGS:
         hit = first(tags, duration=False)
         if hit:
@@ -309,15 +396,16 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
 
     # Fallback: total liabilities = (liabilities + equity) - total equity.
     if "total_liabilities" not in ex.values:
-        le = first(["LiabilitiesAndStockholdersEquity"], duration=False)
-        eq = first(TOTAL_EQUITY_TAGS, duration=False)
+        le_tag = "EquityAndLiabilities" if ifrs else "LiabilitiesAndStockholdersEquity"
+        le = first([le_tag], duration=False)
+        eq = first(IFRS_TOTAL_EQUITY_TAGS if ifrs else TOTAL_EQUITY_TAGS, duration=False)
         if le and eq:
             ex.values["total_liabilities"] = le[0] - eq[0]
-            ex.sources["total_liabilities"] = f"LiabilitiesAndStockholdersEquity - {eq[1]}"
+            ex.sources["total_liabilities"] = f"{le_tag} - {eq[1]}"
 
     # Fallback: EBIT = pre-tax income + interest expense.
     if "ebit" not in ex.values:
-        pt = first(PRETAX_TAGS, duration=True)
+        pt = first(IFRS_PRETAX_TAGS if ifrs else PRETAX_TAGS, duration=True)
         if pt:
             # Uses the interest figure found above, which may be cash interest paid.
             ie = ex.values.get("interest_expense")
@@ -440,6 +528,59 @@ def _debt(ex: Extraction, first) -> None:
         ex.notes.append("total debt isn't tagged as a single figure, so debt ratios can't be worked out. "
                         "Companies with no borrowings often tag none; others report debt only by business "
                         "segment (such as a finance arm) or under their own tags. Check the balance sheet")
+        return
+    ex.values["total_debt"], ex.sources["total_debt"] = total, total_src
+    if cur is not None:
+        ex.values["debt_current"], ex.sources["debt_current"] = cur, cur_src
+
+
+def _debt_ifrs(ex: Extraction, first) -> None:
+    """Total borrowings and the current part for an IFRS filer, excluding lease liabilities.
+
+    - current: the combined current line, else short-term borrowings plus the current portion
+      of long-term borrowings;
+    - total: non-current (LongtermBorrowings) plus current; else the company's own Borrowings
+      total (which may include leases or be net of cash, so it's noted); else current only.
+    """
+    combined = first(IFRS_CURRENT_COMBINED_TAGS, duration=False)
+    short = first(IFRS_SHORT_BORROWING_TAGS, duration=False)
+    cur_ltd = first(IFRS_CURRENT_LTD_TAGS, duration=False)
+    noncur = first(IFRS_NONCURRENT_BORROWING_TAGS, duration=False)
+    all_in = first(IFRS_TOTAL_BORROWING_TAGS, duration=False)
+
+    def close(a: float, b: float) -> bool:
+        return abs(a - b) <= 0.005 * max(abs(a), abs(b), 1.0)
+
+    if combined:
+        cur, cur_src = combined
+    elif short and cur_ltd:
+        # Some companies tag one current figure under both names (Novo Nordisk): count it once.
+        # The company's own Borrowings total can't settle it: at some it covers long-term
+        # borrowings only (Sony).
+        if close(short[0], cur_ltd[0]):
+            cur, cur_src = short
+        else:
+            cur, cur_src = short[0] + cur_ltd[0], f"{short[1]} + {cur_ltd[1]}"
+    elif short or cur_ltd:
+        cur, cur_src = short or cur_ltd
+    else:
+        cur, cur_src = None, ""
+    if noncur:
+        total = noncur[0] + (cur or 0.0)
+        total_src = noncur[1] + (f" + {cur_src}" if cur is not None else "")
+    elif all_in:
+        total, total_src = all_in
+        ex.notes.append("total debt is the company's own Borrowings figure, which can include lease "
+                        "liabilities; check the borrowings note")
+    elif cur is not None:
+        total, total_src = cur, cur_src
+        if _implausible(ex, total):
+            return
+        ex.notes.append("only short-term borrowings are tagged; check the balance sheet for long-term borrowings")
+    else:
+        ex.notes.append("borrowings aren't tagged, so debt ratios can't be worked out. Check the balance sheet")
+        return
+    if _implausible(ex, total):
         return
     ex.values["total_debt"], ex.sources["total_debt"] = total, total_src
     if cur is not None:

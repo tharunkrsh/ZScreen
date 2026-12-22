@@ -124,6 +124,11 @@ def score_extraction(ex: Extraction, sic: int | None, ticker: str, price_fn: Pri
         ys.reason = "failed checks: " + "; ".join(hard)
         return ys
 
+    if ex.currency != "USD" or ex.form.startswith(("20-F", "40-F")):
+        # Foreign filers: no market value. Prices and the public float are in dollars and the
+        # accounts may not be (nothing is converted), and a US-listed ADR can stand for several
+        # ordinary shares, so shares x price would be wrong. The Altman score uses book equity.
+        return _score_altman(ex, sic, ys)
     if ex.shares_outstanding:
         ys.price = _price(price_fn, ticker, ex.period_end, ex.shares_date)
         if ys.price is not None:
@@ -133,7 +138,10 @@ def score_extraction(ex: Extraction, sic: int | None, ticker: str, price_fn: Pri
         ys.market_equity = ex.public_float
         ys.market_equity_source = "public float (10-K cover; excludes affiliates, mid-year date)"
         ys.warnings.append("market value from public float")
+    return _score_altman(ex, sic, ys)
 
+
+def _score_altman(ex: Extraction, sic: int | None, ys: YearScore) -> YearScore:
     v = ex.values
     fin = altman.Financials(
         current_assets=v["current_assets"],
@@ -149,7 +157,8 @@ def score_extraction(ex: Extraction, sic: int | None, ticker: str, price_fn: Pri
     ys.score = altman.score(fin, sic)
     ys.status = "scored" if ys.market_equity is not None else "partial"
     if ys.market_equity is None:
-        ys.reason = "no market value: original Z not computed"
+        ys.reason = ("no market value: original Z not computed" if not ex.form.startswith(("20-F", "40-F"))
+                     else "foreign filer, so no market value is used: original Z not computed")
     if v["retained_earnings"] < 0 or v["book_equity"] < 0:
         ys.warnings.append("negative retained earnings or book equity (often buybacks): read X2/X4 with care")
     return ys
@@ -293,7 +302,7 @@ def build_profile(
         if form:
             profile["status"], profile["reason"] = "not_covered", not_covered_reason(form)
         else:
-            profile["reason"] = f"no 10-K balance sheet filed on or before {as_of}"
+            profile["reason"] = f"no annual-report balance sheet filed on or before {as_of}"
         return profile
 
     year_scores: list[YearScore] = []
@@ -327,6 +336,9 @@ def build_profile(
 
     latest_ex, latest_ys = history[-1], year_scores[-1]
     profile["name"] = profile["name"] or latest_ex.name
+    profile["currency"] = latest_ex.currency
+    profile["accounting"] = "IFRS" if latest_ex.taxonomy == "ifrs-full" else "US GAAP"
+    profile["form"] = latest_ex.form.split("/")[0] or "10-K"
     profile["latest"] = {
         "period_end": latest_ex.period_end.isoformat(),
         "filed": latest_ex.filed.isoformat() if latest_ex.filed else None,
@@ -365,6 +377,11 @@ def build_profile(
         })
 
     zone = latest_ys.score.primary_zone if latest_ys.score else None
+    # Z' stands in for Z when a listed manufacturer's market value isn't available here: shown,
+    # but it doesn't move the verdict (book equity understates listed companies with large
+    # buybacks or intangibles). Z and Z'' are the textbook versions and do.
+    if latest_ys.score and latest_ys.score.primary_model == "Z'":
+        zone = None
     if latest_ys.score:
         s = latest_ys.score
         model = s.primary_model
@@ -376,6 +393,7 @@ def build_profile(
             **_altman_dict(s),
             "reading": verdicts.altman_reading(model, s.primary_score, s.primary_zone, hist_scores),
             "cutoffs": {m: list(c) for m, c in altman.CUTOFFS.items()},
+            "moves_verdict": model != "Z'",
             "market_equity_source": latest_ys.market_equity_source,
             "why_model": {
                 "Z": "Manufacturer (SIC 2000-3999) with a market value: original Z.",
@@ -434,16 +452,16 @@ def maturity_wall(ex: Extraction) -> dict[str, Any] | None:
         "cash": _num(ex.values.get("cash")),
         "operating_cash_flow": _num(ex.values.get("operating_cash_flow")),
         "complete": len(m) == len(MATURITY_BUCKETS),
-        "source": "Debt maturity table in the 10-K debt note (principal; excludes leases and discounts)",
+        "source": "Debt maturity table in the annual report's debt note (principal; excludes leases and discounts)",
     }
 
 
-def _bn(v: float) -> str:
-    return f"${v / 1e9:,.1f}bn" if abs(v) >= 1e9 else f"${v / 1e6:,.0f}m"
-
-
-def maturity_points(wall: dict[str, Any] | None) -> tuple[list[str], list[str], list[str]]:
+def maturity_points(wall: dict[str, Any] | None, currency: str = "USD") -> tuple[list[str], list[str], list[str]]:
     """(for, against, questions) points from the maturity wall."""
+
+    def _bn(v: float) -> str:
+        return summary.money(v, currency)
+
     if not wall or not wall["due_2y"]:
         return [], [], []
     due, cash, share = wall["due_2y"], wall["cash"], wall["share_2y"]
@@ -473,7 +491,8 @@ def foreign_annual_form(submissions: dict[str, Any]) -> str | None:
 
 
 def not_covered_reason(form: str) -> str:
-    return f"Files a {form} with the SEC, not a 10-K. Foreign filers are not covered yet."
+    return (f"Files a {form} with the SEC, and its annual figures aren't tagged in a form ZScreen "
+            "can read (no balance sheet in the SEC's XBRL data).")
 
 
 def talking_points(profile: dict[str, Any]) -> dict[str, Any]:
@@ -489,7 +508,7 @@ def talking_points(profile: dict[str, Any]) -> dict[str, Any]:
     pro = [m["reading"] for m in mets if m["rating"] == "strong"][:3]
     adequate = sorted((m for m in mets if m["rating"] == "adequate"), key=lambda m: order.get(m["group"], 9))
     pro += [m["reading"] for m in adequate][: max(0, 3 - len(pro))]
-    m_for, m_against, m_q = maturity_points(profile.get("maturities"))
+    m_for, m_against, m_q = maturity_points(profile.get("maturities"), profile.get("currency") or "USD")
     against = [r for r in note.risks if r != "No metric rates as weak."] + m_against
     return {"for": (pro + m_for) or ["No ratio rates strong or adequate."],
             "against": against or note.risks, "trend": note.trend, "questions": m_q + note.questions}

@@ -104,7 +104,7 @@ export function describeError(err: unknown): { title: string; message: string; h
         return {
           title: 'Not covered yet',
           message: err.message,
-          hint: 'ZScreen reads US annual reports (Form 10-K). Companies that report on Form 20-F or 40-F, usually foreign companies listed in the US, are not covered yet.',
+          hint: 'Search for another company.',
         };
       case 'offline_not_cached':
         return {

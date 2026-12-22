@@ -65,7 +65,7 @@ export function AppShell() {
         <div className="mx-auto max-w-7xl px-4 py-4 text-[0.8125rem] leading-relaxed text-ink-3 sm:px-6">
           <p className="max-w-3xl">
             Ratings use generic rules of thumb, not rating-agency criteria. Altman Z is a distress signal, not a probability of default.
-            Figures come from company 10-K filings via SEC EDGAR XBRL data; check anything you rely on against the filing.
+            Figures come from company annual reports (10-K, 20-F, 40-F) via SEC EDGAR XBRL data, in the currency each company reports in; check anything you rely on against the filing.
           </p>
           <div className="no-print mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
             {health?.static && health.built_at && <span>Data from SEC EDGAR, updated {formatDate(health.built_at)}</span>}
