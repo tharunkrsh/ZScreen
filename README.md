@@ -1,8 +1,8 @@
 # ZScreen
 
-**Type in a company, get a bank's view of it in seconds. Covers 7,950 companies, built for banking interview prep.**
+**Credit walkthroughs and timed practice cases for credit and finance interviews, completely free.**
 
-Completely free, and built for credit analyst, rating agency and leveraged finance interviews. Live at **https://zscreen-credit.pages.dev**.
+Built for credit analyst, rating agency and leveraged finance interviews. Live at **https://zscreen-credit.pages.dev**.
 
 <img src="docs/img/gsk-summary.png" width="375" alt="ZScreen on a phone: GSK plc's summary card. An adequate credit profile: moderate debt, interest cover of 11.3 times, tight liquidity at 0.8 times, and a mixed direction, with a chart of liquidity from 2018 to 2025.">
 
