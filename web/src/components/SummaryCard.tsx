@@ -67,6 +67,9 @@ function TrendChart({ chart }: { chart: SummaryChart }) {
   const last = data[data.length - 1];
   const tone = TONE_VAR[ratingTone(chart.rating)];
   const first = data.find((d) => d.value !== null);
+  // The reference label sits just above its line: when the line is near the top, leave room for it.
+  const top = ticks[ticks.length - 1];
+  const refNearTop = !!chart.reference && top - chart.reference.value <= (top - ticks[0]) * 0.12;
 
   return (
     <figure className="m-0 mt-4 border-t border-rule pt-4">
@@ -79,7 +82,7 @@ function TrendChart({ chart }: { chart: SummaryChart }) {
         aria-label={`${chart.title} by year. ${chart.marked.year}: ${chart.marked.note}.`}
       >
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+          <LineChart data={data} margin={{ top: refNearTop ? 20 : 8, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--rule)" vertical={false} />
             <XAxis dataKey="year" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--rule-strong)' }} interval="preserveStartEnd" minTickGap={16} />
             <YAxis domain={[ticks[0], ticks[ticks.length - 1]]} ticks={ticks} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={fmtX} width={44} />

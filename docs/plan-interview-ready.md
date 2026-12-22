@@ -1,6 +1,6 @@
 # ZScreen: interview-ready plan
 
-Agreed in the grilling of 20–22 December 2026. Nothing below is built yet.
+Agreed in the grilling of 20–22 December 2026. All eight steps were built and deployed on 22 December 2026.
 
 ## Goal
 

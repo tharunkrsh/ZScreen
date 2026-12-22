@@ -4,13 +4,22 @@
 
 Built for credit analyst, rating agency and leveraged finance interviews. Live at **https://zscreen-credit.pages.dev**.
 
-**The problem.** The standard credit interview question is "walk me through this company: would you lend to it?". Candidates prepare with spreadsheets built by hand from annual reports, or with terminals that cost about $32,000 a year. Neither tells them, in plain words, what matters.
+<img src="docs/img/gsk-summary.png" width="375" alt="ZScreen on a phone: GSK plc's summary card. An adequate credit profile: moderate debt, interest cover of 11.3 times, tight liquidity at 0.8 times, and a mixed direction, with a chart of liquidity from 2018 to 2025.">
 
-**What it does.** Pick a US-listed company. The top of the page gives a verdict in ten seconds: one sentence, then debt, interest cover, liquidity and direction, each with the figure behind it. A downside table shows what happens if operating profit falls 10, 20 or 30%. Below that sits the full analysis: 14 credit ratios against sector peers, the Altman bankruptcy-risk score, debt falling due by year, and talking points. Every number traces back to the line in the filing it came from.
+**The problem.** The standard credit interview question is "walk me through this company: would you lend to it?", often as a timed case study. Candidates prepare with spreadsheets built by hand from annual reports, or with terminals that cost about $32,000 a year. Neither explains, in plain words, what each number means.
 
-**How it's built.** A Python pipeline reads SEC's bulk XBRL filings (over 10 GB) every night, extracts and checks each company's figures, and publishes a static React site to Cloudflare Pages: no servers, no running cost.
+**Who it's for.** Candidates for credit analyst, rating agency and leveraged finance roles, in the UK and the US.
 
-> **Status:** checked against the 10-Ks of 100 real companies ([docs/verification.md](docs/verification.md)): 96 match, 4 are [known issues](KNOWN_ISSUES.md) shown with a warning on their pages. A full build on SEC's bulk data covers 5,020 US companies with 0 errors.
+**What it does.** Two modes:
+
+- **Company walkthroughs.** Pick any company that files annual reports with the SEC: US companies, and UK, European and Asian companies listed in the US (20-F and 40-F filers, in their own currency). The top of the page gives a verdict in seconds: one sentence, then debt, interest cover, liquidity and direction, each with the figure behind it. A downside table shows what happens if operating profit falls 10, 20 or 30%. Below sit 14 credit ratios against sector peers, the Altman bankruptcy-risk score, debt falling due by year, and talking points. Every number traces back to the line in the filing it came from.
+- **Practice cases.** Ten made-up companies built on five classic credit stories (buyout-loaded retailer, cyclical at the peak, refinancing wall, cash burner, steady business), with UK or US accounts and a 45-minute timer. You make a lending call and tick the risks you see; the reveal grades both and shows the full analysis and the twist.
+
+**What was built.** A Python pipeline reads SEC's bulk XBRL filings (over 10 GB, US GAAP and IFRS) every night, extracts and checks each company's figures, and publishes a static React site to Cloudflare Pages: no servers, no running cost, no sign-up.
+
+**The numbers.** 7,950 companies covered, across 115 peer groups, rebuilt nightly with 0 errors. Checked against the annual reports of 112 real companies ([docs/verification.md](docs/verification.md)): of 100 10-Ks, 96 match and 4 are [known issues](KNOWN_ISSUES.md) shown with a warning on their pages; 12 20-F filers were checked against their statements.
+
+<!-- What I learned from users: to add after the outreach conversations (docs/outreach.md). -->
 
 ## Quick start
 
@@ -32,7 +41,7 @@ ZSCREEN_USER_AGENT="ZScreen Your Name you@example.com"   # SEC requires a name a
 ANTHROPIC_API_KEY=sk-ant-...                             # optional: AI commentary
 ```
 
-then run `zscreen serve`. Any US-listed company that files 10-Ks with SEC works, by ticker.
+then run `zscreen serve`. Any company that files 10-K, 20-F or 40-F annual reports with the SEC works, by ticker. `zscreen serve --demo` also serves the practice cases at `/practice`.
 
 ## What you see
 
@@ -46,7 +55,7 @@ then run `zscreen serve`. Any US-listed company that files 10-Ks with SEC works,
 | Liquidity | Current ratio, quick ratio, cash / short-term debt |
 | Profitability | EBITDA margin, operating margin, return on assets, revenue growth |
 | Cash flow | FCF / debt, FCF margin |
-| Altman Z | Z or Z'' over 10 years against the zone bands, and what each ratio contributes |
+| Altman Z | Z, Z' or Z'' over 10 years against the zone bands, and what each ratio contributes |
 | Financials | 10 years of the underlying figures; hover any cell for its XBRL tag |
 
 Click any metric for its formula, inputs, source tags, thresholds and 10-year chart. Pick an "as of" date to see the company as it looked then, using only filings published by that date. The page prints as a clean summary.
@@ -64,7 +73,7 @@ zscreen build-site site --facts-zip companyfacts.zip \
     --submissions-zip submissions.zip --tickers-json company_tickers.json --web web/dist-static
 ```
 
-Differences from the local app: figures refresh daily, there is no "as of" date picker, AI commentary is off (a waitlist link shows instead when `VITE_WAITLIST_URL` is set), foreign filers (Form 20-F or 40-F) are searchable but open to a "not covered yet" page, and market value for Altman X4 comes from the public float on the 10-K cover rather than a share price, because no free price feed allows redistribution. Public float leaves out shares held by insiders and is measured mid-year, so X4 reads slightly low; the page says so.
+Differences from the local app: figures refresh daily, there is no "as of" date picker, AI commentary is off (a waitlist link shows instead when `VITE_WAITLIST_URL` is set), foreign filers (Form 20-F or 40-F) whose annual figures aren't tagged in the SEC data open to a "not covered" page, and market value for Altman X4 comes from the public float on the 10-K cover rather than a share price, because no free price feed allows redistribution. Public float leaves out shares held by insiders and is measured mid-year, so X4 reads slightly low; the page says so.
 
 ## Command line
 
@@ -95,13 +104,16 @@ Zones: Safe > 2.99, Grey 1.81–2.99, Distress < 1.81.
 **Z'' (1995)**, for non-manufacturers: drops X5 and uses book equity in X4.
 Z'' = 6.56·X1 + 3.26·X2 + 6.72·X3 + 1.05·X4(book). Zones: Safe > 2.60, Grey 1.10–2.60, Distress < 1.10.
 
-SIC 2000–3999 with a market value uses Z; everything else uses Z''. Both are always computed.
+**Z' (1983)**, for manufacturers without a market value (including foreign filers, whose US-listed shares can stand for several ordinary shares): the original formula refitted with book equity in X4.
+Z' = 0.717·X1 + 0.847·X2 + 3.107·X3 + 0.420·X4(book) + 0.998·X5. Zones: Safe > 2.90, Grey 1.23–2.90, Distress < 1.23. Shown for reference; it doesn't move the risk profile.
+
+SIC 2000–3999 with a market value uses Z, without one Z'; everything else uses Z''.
 
 ## Data
 
 | Need | Source |
 |---|---|
-| Financials | SEC EDGAR XBRL Company Facts API |
+| Financials | SEC EDGAR XBRL Company Facts (US GAAP and IFRS) |
 | SIC code, company name | SEC EDGAR submissions API |
 | Ticker → CIK | SEC company tickers list |
 | Share price | yfinance (close on the fiscal year end), local app only; the hosted site uses 10-K public float |

@@ -51,23 +51,19 @@ export function HomePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <section className="mx-auto max-w-2xl pb-9 pt-10 sm:pt-14" aria-labelledby="home-title">
-        <h1 id="home-title" className="font-serif text-[2.25rem] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[2.875rem]">
-          Build a credit view on any US company before your interview.
+        <h1 id="home-title" className="font-serif text-[2rem] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[2.5rem]">
+          Credit walkthroughs and timed practice cases for credit and finance interviews, completely free.
         </h1>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-2">
-          Type a ticker. ZScreen reads up to ten years of the company’s SEC annual reports, rates 14 credit ratios, places it on a six-level
-          financial risk scale and the Altman Z scale, and gives you points for and against lending, with the filing behind every number.
+        <p className="mt-4 text-lg leading-relaxed text-ink-2">Built for credit analyst, rating agency and leveraged finance interviews.</p>
+
+        <h2 className="mt-9 text-base font-semibold text-ink">Company walkthroughs</h2>
+        <p className="mt-1 max-w-xl leading-relaxed text-ink-2">
+          Any company that files annual reports with the SEC, including UK and European companies listed in the US. In seconds: its debt,
+          interest cover and liquidity, what each number means, and the line in the annual report behind it.
         </p>
-        <div className="mt-8">
+        <div className="mt-4">
           <SearchBox size="lg" autoFocus />
         </div>
-        <p className="mt-3 text-sm text-ink-2">
-          Or try a{' '}
-          <Link to="/practice" className="link">
-            timed practice case
-          </Link>
-          : a made-up company, a lending call, and the answer at the end.
-        </p>
 
         {recent.length > 0 && (
           <div className="mt-6">
@@ -99,6 +95,16 @@ export function HomePage() {
             </ul>
           </div>
         )}
+
+        <h2 className="mt-9 text-base font-semibold text-ink">Practice cases</h2>
+        <p className="mt-1 max-w-xl leading-relaxed text-ink-2">
+          A made-up company, its accounts and a request to borrow, on a 45-minute timer. Make your call, then see the answer and which risks
+          you caught.
+        </p>
+        <Link to="/practice" className="btn mt-4">
+          Start a practice case
+        </Link>
+        <p className="mt-6 text-sm text-ink-3">Free, no sign-up.</p>
       </section>
 
       <section aria-labelledby="featured-title" className="border-t border-rule pt-6">
@@ -119,7 +125,7 @@ export function HomePage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-ink-2">No featured companies yet. Search for any US-listed company above.</p>
+              <p className="text-ink-2">No featured companies yet. Search for any company above.</p>
             ))}
         </div>
       </section>
