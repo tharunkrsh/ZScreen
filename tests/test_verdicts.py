@@ -138,3 +138,25 @@ def test_risk_profile_distress_floor_and_no_debt():
 
 def test_risk_profile_needs_debt_figure():
     assert risk_profile({"ebit": 1, "d_and_a": 1, "operating_cash_flow": 1}, {}, {}, None) is None
+
+
+# Little debt and strong cash flow, so the core ratios alone say minimal.
+LIGHT_DEBT = {"total_debt": 100, "d_and_a": 200, "operating_cash_flow": 200, "interest_expense": 10}
+
+
+@pytest.mark.parametrize("ebit,level", [(-5, 3), (9, 3), (10, 1), (50, 1)])
+def test_profile_not_strong_when_profit_does_not_cover_interest(ebit, level):
+    rp = risk_profile({**LIGHT_DEBT, "ebit": ebit}, {}, {}, None)
+    assert rp["base_level"] == 1 and rp["level"] == level
+    assert any("doesn't cover interest" in a for a in rp["adjustments"]) == (level == 3)
+    assert snapshot(_all("strong"), Zone.SAFE, {**LIGHT_DEBT, "ebit": ebit}).overall == ("adequate" if level == 3 else "strong")
+
+
+def test_uncovered_interest_never_improves_a_weaker_profile():
+    vals = {"total_debt": 900, "ebit": 5, "d_and_a": 95, "operating_cash_flow": 50, "interest_expense": 10}
+    assert risk_profile(vals, {}, {}, None)["level"] == 6
+
+
+def test_uncovered_interest_caps_the_average_when_debt_is_not_tagged():
+    s = snapshot(_all("strong"), Zone.SAFE, {"ebit": 5, "interest_expense": 10})
+    assert s.risk_profile is None and s.overall == "adequate"

@@ -172,7 +172,8 @@ RISK_METHOD = (
     "flow / debt, a stand-in for funds from operations / debt (above 60%, 45-60%, 30-45%, "
     "20-30%, 12-20%, below 12%). The profile is the average of the two, rounded to the weaker "
     "level. It moves one level weaker for thin interest cover (EBITDA / interest weak) and one "
-    "for tight liquidity (liquidity group weak), and an Altman score in the Distress zone means "
+    "for tight liquidity (liquidity group weak). Operating profit below the interest bill means no "
+    "better than intermediate, however little debt there is, and an Altman score in the Distress zone means "
     "no better than aggressive (Z and Z'' only: Z', used when a manufacturer's market value isn't "
     "available, is shown but doesn't move the profile). This is not a credit rating."
 )
@@ -192,6 +193,12 @@ def _level_cfo_debt(cfo: float, debt: float) -> int:
         return 1
     r = cfo / debt
     return next((i + 1 for i, floor in enumerate(CFO_DEBT_MIN) if r > floor), 6)
+
+
+def interest_uncovered(values: dict[str, float]) -> bool:
+    """Operating profit (EBIT) didn't pay the year's interest bill."""
+    ebit, interest = values.get("ebit"), values.get("interest_expense")
+    return ebit is not None and interest is not None and interest > 0 and ebit < interest
 
 
 def risk_profile(values: dict[str, float], verdicts: dict[str, Verdict],
@@ -225,6 +232,9 @@ def risk_profile(values: dict[str, float], verdicts: dict[str, Verdict],
     if group_ratings.get("Liquidity") == WEAK and level < 6:
         level += 1
         adjustments.append("One level weaker: tight liquidity.")
+    if interest_uncovered(values) and level < 3:
+        level = 3
+        adjustments.append("Set to intermediate: operating profit doesn't cover interest.")
     if altman_zone is Zone.DISTRESS and level < 5:
         level = 5
         adjustments.append("Set to aggressive: Altman score in the Distress zone.")
@@ -242,7 +252,8 @@ METHOD = (
     "non-financial company. Ratings are averaged within each group (leverage, coverage, "
     "liquidity, profitability, cash flow), then across groups, with leverage and coverage "
     "counting 1.5x. A Distress-zone Altman score caps the overall view at adequate, and a "
-    "Distress zone with weak leverage or coverage sets it to weak."
+    "Distress zone with weak leverage or coverage sets it to weak. Operating profit below the "
+    "interest bill also caps it at adequate."
 )
 _GROUP_WEIGHT = {"Leverage": 1.5, "Coverage": 1.5, "Liquidity": 1.0, "Profitability": 1.0, "Cash flow": 1.0}
 
@@ -278,6 +289,8 @@ def snapshot(verdicts: dict[str, Verdict], altman_zone: Zone | None,
             overall = WEAK
         elif overall == STRONG:
             overall = ADEQUATE
+    if overall == STRONG and values is not None and interest_uncovered(values):
+        overall = ADEQUATE
 
     # Headline: overall view plus the word for each of the main groups.
     words = {
