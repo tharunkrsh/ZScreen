@@ -8,6 +8,75 @@
     <meta name="description" content="Credit walkthroughs and timed practice cases for credit and finance interviews, completely free." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ZScreen</title>
+    <script>
+      // The site is rebuilt every night. For a minute or two during an update, or in a tab left open
+      // since before one, the page can ask for a script the server no longer has. Without this the
+      // reader sees a blank page. Instead: say so, and reload until the new version answers.
+      (function () {
+        var KEY = 'zscreen.reload';
+        var GIVE_UP = 3 * 60 * 1000; // stop reloading by itself after this long
+        var FORGET = 10 * 60 * 1000; // a failure later than this is a new one
+        var handled = false;
+
+        function show(text, button) {
+          if (!document.body) return document.addEventListener('DOMContentLoaded', function () { show(text, button); });
+          var box = document.createElement('div');
+          box.setAttribute('role', 'alert');
+          box.style.cssText = 'position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:16px;align-items:center;' +
+            'justify-content:center;padding:24px;text-align:center;background:#07080a;color:#ece6d0;font:16px/1.5 system-ui,sans-serif';
+          var p = document.createElement('p');
+          p.textContent = text;
+          box.appendChild(p);
+          if (button) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = 'Reload';
+            b.style.cssText = 'padding:8px 16px;border:0;border-radius:4px;background:#ffa31a;color:#07080a;font:inherit;font-weight:600;cursor:pointer';
+            b.onclick = function () { location.reload(); };
+            box.appendChild(b);
+          }
+          document.body.appendChild(box);
+        }
+
+        function recover() {
+          if (handled) return;
+          handled = true;
+          if (navigator.onLine === false) return show('You’re offline. Reload when you’re connected again.', true);
+          var now = Date.now(), first = 0, wait = 5000;
+          try {
+            first = Number(sessionStorage.getItem(KEY)) || 0;
+            if (now - first > FORGET) {
+              first = now;
+              wait = 500; // usually one quick reload is enough
+              sessionStorage.setItem(KEY, String(now));
+            }
+          } catch (e) {
+            first = 0; // no storage, so no way to count: leave it to the reader
+          }
+          if (now - first > GIVE_UP) return show('This page didn’t load properly.', true);
+          show('ZScreen is updating. This page will reload by itself in a moment.', false);
+          setTimeout(function () { location.reload(); }, wait);
+        }
+
+        function ours(url) {
+          return Boolean(url) && url.indexOf(location.origin + '/assets/') === 0;
+        }
+
+        // A script of ours that failed to load (these errors don't bubble, so capture them).
+        window.addEventListener('error', function (e) {
+          if (e.target && e.target.tagName === 'SCRIPT' && ours(e.target.src)) recover();
+        }, true);
+        // A stylesheet of ours that is missing or isn't one. Browsers don't always raise an error for that.
+        window.addEventListener('load', function () {
+          var links = document.querySelectorAll('link[rel="stylesheet"]');
+          for (var i = 0; i < links.length; i++) {
+            if (ours(links[i].href) && !(links[i].sheet && links[i].sheet.cssRules.length)) recover();
+          }
+        });
+        // A page loaded on demand that failed to load.
+        window.addEventListener('vite:preloadError', recover);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
