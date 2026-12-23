@@ -213,7 +213,7 @@ def _outgrowing_cash(c: Facts) -> Memo:
          "Lend up to 80% of invoices less than 90 days old, counting no more than 20% from any one customer. If good invoices "
          "fall, so does the loan.",
          f"A target to bring the average down from {days:.0f} days to 60 within 18 months, with a list of who owes what every month.",
-         "Before lending: check a sample of invoices with the customers, and see what was written off in the last three years."],
+         "Before lending: check a sample of invoices with customers, and see what was written off lately."],
         ["First: customers paying their invoices. That happens every month, so we find out quickly if it stops.",
          f"Second: collecting the invoices ourselves. 80% of all {m(v['rec'])} is {m(v['rec'] * 0.8)}, barely more than the "
          f"{m(debt)} owed, and that includes the old ones. So the limit must follow the good invoices."],
@@ -352,9 +352,10 @@ def _acquisition(c: Facts) -> Memo:
         [f"First: the two companies' cash flow, about {m(fcf)} a year after our interest if dividends stop, against {m(repay)} for "
          f"us and about {m(old)} of old debt. With profit {cut:.0%} lower it would be {m(fcf_low)}, which only just covers both. (We "
          "assume the snack maker spends its yearly depreciation on equipment.)",
-         f"The rest needs refinancing: {m(c.due[4])} of old debt in {c.year + 5}, and {m(loan - 6 * repay)} of ours a year or two later.",
          f"Second: selling the snack maker. We have lent {loan / t_ebitda:.1f}× its EBITDA against a price of "
-         f"{price / t_ebitda:.0f}×, so it could sell for well below that price and still repay us."],
+         f"{price / t_ebitda:.0f}×, so it could sell for well below that price and still repay us.",
+         f"Either way, some debt must be refinanced: {m(c.due[4])} of old debt in {c.year + 5}, and {m(loan - 6 * repay)} of ours a "
+         "year or two later."],
     ]
 
 
