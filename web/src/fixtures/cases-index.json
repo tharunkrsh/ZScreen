@@ -25,11 +25,27 @@
    "last_year": 2025
   },
   {
+   "id": "c11",
+   "name": "Tarnbrook Electrical Supplies",
+   "industry": "Electrical wholesale",
+   "years": 6,
+   "first_year": 2020,
+   "last_year": 2025
+  },
+  {
    "id": "c4",
    "name": "Voltway Charging",
    "industry": "Electric-vehicle charging",
    "years": 5,
    "first_year": 2021,
+   "last_year": 2025
+  },
+  {
+   "id": "c13",
+   "name": "Lowmoor Water",
+   "industry": "Water supply",
+   "years": 8,
+   "first_year": 2018,
    "last_year": 2025
   },
   {
@@ -41,43 +57,27 @@
    "last_year": 2025
   },
   {
-   "id": "c6",
-   "name": "Fernlea Care Homes",
+   "id": "c12",
+   "name": "Ellerdine Care",
    "industry": "Care homes",
    "years": 6,
    "first_year": 2020,
    "last_year": 2025
   },
   {
-   "id": "c7",
-   "name": "Penrith Axle & Drive",
-   "industry": "Vehicle parts",
+   "id": "c15",
+   "name": "Penhallow Biscuits",
+   "industry": "Biscuits and cakes",
+   "years": 6,
+   "first_year": 2020,
+   "last_year": 2025
+  },
+  {
+   "id": "c14",
+   "name": "Eastvale Newspapers",
+   "industry": "Local newspapers",
    "years": 8,
    "first_year": 2018,
-   "last_year": 2025
-  },
-  {
-   "id": "c8",
-   "name": "Mill Lane Bakeries",
-   "industry": "Bakeries",
-   "years": 8,
-   "first_year": 2018,
-   "last_year": 2025
-  },
-  {
-   "id": "c9",
-   "name": "Pantry Run",
-   "industry": "Meal-kit delivery",
-   "years": 5,
-   "first_year": 2021,
-   "last_year": 2025
-  },
-  {
-   "id": "c10",
-   "name": "Brockwell Home & Garden",
-   "industry": "DIY and garden retail",
-   "years": 7,
-   "first_year": 2019,
    "last_year": 2025
   }
  ],
@@ -113,6 +113,14 @@
   {
    "id": "payouts",
    "text": "Borrowing has funded a payout to the owners"
+  },
+  {
+   "id": "slow_cash",
+   "text": "Customers are taking longer to pay, or stock is piling up"
+  },
+  {
+   "id": "one_off",
+   "text": "A one-off gain makes the latest profit look better than it is"
   }
  ],
  "calls": [

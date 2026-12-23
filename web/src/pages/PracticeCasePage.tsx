@@ -6,9 +6,11 @@ import { ErrorState } from '../components/ErrorState';
 import { FinancialsTable, ROWS } from '../components/FinancialsTable';
 import { MaturityCard } from '../components/MaturityCard';
 import { MetricsSection } from '../components/MetricsSection';
+import { OneOffCard } from '../components/OneOffCard';
 import { Skeleton } from '../components/Skeleton';
 import { SummaryCard } from '../components/SummaryCard';
 import { getCase, getCases } from '../lib/api';
+import { ApiError } from '../lib/apiError';
 import { CurrencyContext } from '../lib/currency';
 import { formatMoney } from '../lib/format';
 import {
@@ -326,7 +328,8 @@ function CaseView({ c, index }: { c: PracticeCase; index: PracticeIndex }) {
               </h2>
               <p className="text-sm text-ink-3">
                 EBITDA, free cash flow and net debt are worked out from the other lines. Cash changes each year by free cash flow, plus new
-                borrowing{profile.years.some((y) => y.values.equity_raised) ? ' and shares sold' : ''}, less dividends.
+                borrowing{profile.years.some((y) => y.values.equity_raised) ? ' and shares sold' : ''}
+                {profile.years.some((y) => y.values.asset_sales) ? ' and property sold' : ''}, less dividends.
               </p>
               <FinancialsTable years={profile.years} rows={caseRows(ROWS, profile.years)} labels={ACCOUNT_LABELS[locale]} sources={false} />
             </section>
@@ -359,6 +362,7 @@ function CaseView({ c, index }: { c: PracticeCase; index: PracticeIndex }) {
             <Reveal c={c} index={index} state={state} currency={currency} />
             <h2 className="font-serif text-2xl font-semibold text-ink">The full analysis</h2>
             {profile.summary && <SummaryCard summary={profile.summary} />}
+            {profile.one_offs && <OneOffCard oneOffs={profile.one_offs} practice />}
             {profile.downside && <DownsideCard downside={profile.downside} />}
             <MetricsSection profile={profile} />
             <MaturityCard profile={profile} />
@@ -382,6 +386,18 @@ export default function PracticeCasePage() {
         <Skeleton className="h-10 w-1/2" />
         <Skeleton className="h-32 w-full" />
         <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  if (state.status === 'error' && state.error instanceof ApiError && state.error.code === 'not_found')
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div role="alert" className="panel p-6 sm:p-8">
+          <h1 className="font-serif text-2xl font-semibold text-ink">This case isn’t here</h1>
+          <p className="mt-1 text-ink-2">Some early cases have been replaced with new ones.</p>
+          <Link to="/practice" className="btn mt-4">
+            See all practice cases
+          </Link>
+        </div>
       </div>
     );
   if (state.status === 'error')

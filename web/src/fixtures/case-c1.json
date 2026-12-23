@@ -33,9 +33,11 @@
    "refinancing": "8% of scheduled debt falls due by 2027.",
    "tight_liquidity": "Short-term assets cover short-term obligations 1.7× in 2025.",
    "cash_burn": "Free cash flow was {m:16994511} in 2025.",
-   "shrinking": "Sales fell 3% in 2025; the operating margin is 4.8% against 6.1% three years earlier.",
+   "shrinking": "Sales fell 3% in 2025; the operating margin is 4.8%, against 6.1% three years earlier.",
    "cyclical_peak": "The operating margin reached 5.7% in 2023, against 6.6% on average over 2019 to 2023.",
-   "payouts": "In 2021 debt rose 4.0× and {m:683807242} was paid to the owners."
+   "payouts": "In 2021 debt rose 4.0× and {m:683807242} was paid to the owners.",
+   "slow_cash": "Customers owe 7 days of sales in 2025, against 7 in 2022; stock is 62 days of sales, against 62.",
+   "one_off": "No one-off gain in the accounts."
   }
  },
  "profiles": {
@@ -84,7 +86,9 @@
       "fcf": 93681040.0,
       "net_debt": 144596403.0,
       "dividends": 0,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -156,7 +160,8 @@
       "fcf_to_debt": 0.44791666746354913,
       "fcf_margin": 0.05375000011618546
      },
-     "warnings": []
+     "warnings": [],
+     "one_offs": []
     },
     {
      "period_end": "2020-12-31",
@@ -188,7 +193,9 @@
       "fcf": 85962158.0,
       "net_debt": 145711861.0,
       "dividends": 87077616,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -260,7 +267,8 @@
       "fcf_to_debt": 0.4110104172555628,
       "fcf_margin": 0.04788470882425593
      },
-     "warnings": []
+     "warnings": [],
+     "one_offs": []
     },
     {
      "period_end": "2021-12-31",
@@ -292,7 +300,9 @@
       "fcf": 43690440.0,
       "net_debt": 785828662.0,
       "dividends": 683807242,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -366,7 +376,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2022-12-31",
@@ -398,7 +409,9 @@
       "fcf": 38079888.0,
       "net_debt": 783777837.0,
       "dividends": 36029063,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -472,7 +485,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2023-12-31",
@@ -504,7 +518,9 @@
       "fcf": 31590949.0,
       "net_debt": 780079027.0,
       "dividends": 27892139,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -578,7 +594,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2024-12-31",
@@ -610,7 +627,9 @@
       "fcf": 24353298.0,
       "net_debt": 774752741.0,
       "dividends": 19027012,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -684,7 +703,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2025-12-31",
@@ -716,7 +736,9 @@
       "fcf": 16994511.0,
       "net_debt": 767062916.0,
       "dividends": 9304686,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -790,7 +812,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     }
    ],
    "metrics": [
@@ -1895,6 +1918,7 @@
    "currency": "GBP",
    "accounting": "US GAAP",
    "form": "10-K",
+   "one_offs": null,
    "summary": {
     "verdict": "Weak",
     "rating": "weak",
@@ -2117,7 +2141,9 @@
       "fcf": 93681040.0,
       "net_debt": 144596403.0,
       "dividends": 0,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -2189,7 +2215,8 @@
       "fcf_to_debt": 0.44791666746354913,
       "fcf_margin": 0.05375000011618546
      },
-     "warnings": []
+     "warnings": [],
+     "one_offs": []
     },
     {
      "period_end": "2020-12-31",
@@ -2221,7 +2248,9 @@
       "fcf": 85962158.0,
       "net_debt": 145711861.0,
       "dividends": 87077616,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -2293,7 +2322,8 @@
       "fcf_to_debt": 0.4110104172555628,
       "fcf_margin": 0.04788470882425593
      },
-     "warnings": []
+     "warnings": [],
+     "one_offs": []
     },
     {
      "period_end": "2021-12-31",
@@ -2325,7 +2355,9 @@
       "fcf": 43690440.0,
       "net_debt": 785828662.0,
       "dividends": 683807242,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -2399,7 +2431,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2022-12-31",
@@ -2431,7 +2464,9 @@
       "fcf": 38079888.0,
       "net_debt": 783777837.0,
       "dividends": 36029063,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -2505,7 +2540,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2023-12-31",
@@ -2537,7 +2573,9 @@
       "fcf": 31590949.0,
       "net_debt": 780079027.0,
       "dividends": 27892139,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -2611,7 +2649,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2024-12-31",
@@ -2643,7 +2682,9 @@
       "fcf": 24353298.0,
       "net_debt": 774752741.0,
       "dividends": 19027012,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -2717,7 +2758,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     },
     {
      "period_end": "2025-12-31",
@@ -2749,7 +2791,9 @@
       "fcf": 16994511.0,
       "net_debt": 767062916.0,
       "dividends": 9304686,
-      "equity_raised": 0
+      "equity_raised": 0,
+      "one_off_gain": 0,
+      "asset_sales": 0
      },
      "sources": {
       "current_assets": "AssetsCurrent",
@@ -2823,7 +2867,8 @@
      },
      "warnings": [
       "negative retained earnings or book equity (often buybacks): read X2/X4 with care"
-     ]
+     ],
+     "one_offs": []
     }
    ],
    "metrics": [
@@ -3928,6 +3973,7 @@
    "currency": "USD",
    "accounting": "US GAAP",
    "form": "10-K",
+   "one_offs": null,
    "summary": {
     "verdict": "Weak",
     "rating": "weak",

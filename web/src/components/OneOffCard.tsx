@@ -7,7 +7,7 @@ function shown(display: string): string {
 }
 
 /** Large one-off gains or write-downs inside the latest operating profit, and the ratios without them. */
-export function OneOffCard({ oneOffs }: { oneOffs: OneOffs }) {
+export function OneOffCard({ oneOffs, practice = false }: { oneOffs: OneOffs; /** A made-up practice company. */ practice?: boolean }) {
   const { headline, meaning, repeats, rows } = oneOffs;
   return (
     <section aria-labelledby="oneoff-title" className="panel print-avoid-break p-4 sm:p-6">
@@ -51,7 +51,11 @@ export function OneOffCard({ oneOffs }: { oneOffs: OneOffs }) {
           <li key={l}>{l}</li>
         ))}
       </ul>
-      <p className="mt-3 text-[0.8125rem] text-ink-3">The credit profile and every other ratio on this page use the reported figures. A company can have other one-off items that ZScreen couldn’t find.</p>
+      <p className="mt-3 text-[0.8125rem] text-ink-3">
+        {practice
+          ? 'The rest of this analysis uses the reported figures.'
+          : 'The credit profile and every other ratio on this page use the reported figures. A company can have other one-off items that ZScreen couldn’t find.'}
+      </p>
     </section>
   );
 }

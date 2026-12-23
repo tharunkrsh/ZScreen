@@ -52,7 +52,9 @@ export type FieldKey =
   | 'net_debt'
   /** Practice cases only: not read from real filings. */
   | 'dividends'
-  | 'equity_raised';
+  | 'equity_raised'
+  | 'one_off_gain'
+  | 'asset_sales';
 
 /** Values present for a year. Missing fields are simply absent. */
 export type FieldValues = Partial<Record<FieldKey, number>>;

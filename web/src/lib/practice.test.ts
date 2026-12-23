@@ -35,7 +35,17 @@ describe('practice cases', () => {
 
   it('adds the lines needed to follow the cash, and only those with figures', () => {
     const years = c1.profiles.GBP.years as unknown as YearRecord[];
-    expect(caseRows(['fcf', 'cash', 'current_assets'], years)).toEqual(['fcf', 'dividends', 'cash', 'current_assets', 'inventory']);
+    expect(caseRows(['fcf', 'cash', 'current_assets'], years)).toEqual([
+      'fcf',
+      'dividends',
+      'cash',
+      'current_assets',
+      'receivables',
+      'inventory',
+    ]);
+    // A one-off gain and property sold show only in a case that has them.
+    const sold = [{ ...years[0], values: { ...years[0].values, one_off_gain: 24e6, asset_sales: 56e6 } }];
+    expect(caseRows(['ebit', 'fcf'], sold)).toEqual(['ebit', 'one_off_gain', 'fcf', 'asset_sales']);
   });
 
   it('has a UK and a US label for the main lines', () => {

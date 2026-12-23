@@ -19,8 +19,9 @@ export const ACCOUNT_LABELS: Record<Locale, Partial<Record<FieldKey, string>>> =
     total_debt: 'Borrowings',
     current_liabilities: 'Creditors due within one year',
     interest_expense: 'Finance costs',
+    receivables: 'Owed by customers (trade debtors)',
     inventory: 'Stock',
-    current_assets: 'Current assets, including stock',
+    current_assets: 'Current assets',
   },
   us: {
     sales: 'Revenue',
@@ -34,15 +35,20 @@ export const ACCOUNT_LABELS: Record<Locale, Partial<Record<FieldKey, string>>> =
     total_debt: 'Total debt',
     current_liabilities: 'Current liabilities',
     interest_expense: 'Interest expense',
+    receivables: 'Accounts receivable',
     inventory: 'Inventory',
-    current_assets: 'Current assets, including inventory',
+    current_assets: 'Current assets',
   },
 };
 
 /** Rows for the practice accounts: the usual ones plus the lines needed to follow the cash. A line
  *  that is nil in every year is left out. */
 export function caseRows(rows: FieldKey[], years: YearRecord[]): FieldKey[] {
-  const extra: Partial<Record<FieldKey, FieldKey[]>> = { fcf: ['equity_raised', 'dividends'], current_assets: ['inventory'] };
+  const extra: Partial<Record<FieldKey, FieldKey[]>> = {
+    ebit: ['one_off_gain'],
+    fcf: ['asset_sales', 'equity_raised', 'dividends'],
+    current_assets: ['receivables', 'inventory'],
+  };
   return rows
     .flatMap((r) => [r, ...(extra[r] ?? [])])
     .filter((r) => rows.includes(r) || years.some((y) => Boolean(y.values[r])));
