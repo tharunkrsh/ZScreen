@@ -13,9 +13,9 @@ import {
   filterScreen,
   formatFigure,
   hasFigure,
+  results,
   searchScreen,
   sortOption,
-  sortScreen,
   SORTS,
   type Direction,
   type ScreenNote,
@@ -50,21 +50,30 @@ function Select({ label, value, onChange, children }: { label: string; value: st
   );
 }
 
-/** Keep the largest N companies: any number, or empty for all of them. */
-function SizeInput({ value, onChange }: { value: number | null; onChange: (n: number | null) => void }) {
+interface CountInputProps {
+  label: string;
+  /** Word before the number: "First" 10, "Largest" 1000. */
+  prefix: string;
+  description: string;
+  value: number | null;
+  onChange: (n: number | null) => void;
+}
+
+/** A number of companies: any number, or empty for all of them. */
+function CountInput({ label, prefix, description, value, onChange }: CountInputProps) {
   // What is being typed, so a half-typed or emptied box isn't overwritten; null when not typing.
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? String(value ?? '');
   return (
     <label className="block min-w-0">
-      <span className="block text-xs text-ink-3">Size</span>
+      <span className="block text-xs text-ink-3">{label}</span>
       <span className="mt-1 flex h-9 items-center gap-1.5 rounded-md border border-rule-strong bg-surface px-2 text-sm text-ink focus-within:border-accent">
-        {shown !== '' && <span className="shrink-0 text-ink-2">Largest</span>}
+        {shown !== '' && <span className="shrink-0 text-ink-2">{prefix}</span>}
         <input
           type="text"
           inputMode="numeric"
           autoComplete="off"
-          aria-label="Show only the largest companies: how many (empty for all)"
+          aria-label={description}
           placeholder="All"
           value={shown}
           onFocus={(e) => e.target.select()}
@@ -80,6 +89,10 @@ function SizeInput({ value, onChange }: { value: number | null; onChange: (n: nu
       </span>
     </label>
   );
+}
+
+function countParam(v: string | null): number | null {
+  return /^[1-9]\d{0,4}$/.test(v ?? '') ? Number(v) : null;
 }
 
 function Arrow({ dir }: { dir: Direction }) {
@@ -139,7 +152,8 @@ export default function CompaniesPage() {
   const industry = params.get('industry');
   // Browsing starts with well-known companies; a search looks through all of them.
   const sizeParam = params.get('size');
-  const largest = sizeParam === 'all' ? null : /^[1-9]\d{0,4}$/.test(sizeParam ?? '') ? Number(sizeParam) : query ? null : DEFAULT_SIZE;
+  const largest = sizeParam === 'all' ? null : (countParam(sizeParam) ?? (query ? null : DEFAULT_SIZE));
+  const first = countParam(params.get('first'));
   const shown = Math.max(PAGE, Number(params.get('show')) || 0);
 
   /** Every choice lives in the address, so results can be shared and Back returns to them. */
@@ -174,9 +188,9 @@ export default function CompaniesPage() {
   // Nothing is converted, so amounts of money are ranked one currency at a time.
   const wanted = params.get('currency');
   const currency = option.money ? (currencies.some(([c]) => c === wanted) ? wanted : (currencies[0]?.[0] ?? null)) : null;
-  const rows = useMemo(
-    () => sortScreen(filterScreen(beforeCurrency, { profile: null, industry: null, largest: null, currency }), sort, dir),
-    [beforeCurrency, currency, sort, dir],
+  const { rows, total } = useMemo(
+    () => results(found, { profile, industry, largest, currency }, sort, dir, first),
+    [found, profile, industry, largest, currency, sort, dir, first],
   );
   const missing = useMemo(() => rows.filter((r) => !hasFigure(r, sort)).length, [rows, sort]);
 
@@ -204,7 +218,7 @@ export default function CompaniesPage() {
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-3 border-y border-rule py-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-end">
-        <div className="col-span-2 flex items-end gap-2 sm:col-span-3 lg:w-[21rem]">
+        <div className="col-span-2 flex items-end gap-2 sm:col-span-3 lg:w-[19rem]">
           <div className="min-w-0 flex-1">
             <Select label="Sort by" value={sort} onChange={(v) => sortBy(v as SortKey)}>
               {SORTS.map((s) => (
@@ -226,7 +240,25 @@ export default function CompaniesPage() {
             </button>
           )}
         </div>
-        <div className="lg:w-40">
+        <div className="lg:w-28">
+          <CountInput
+            label="Show"
+            prefix="First"
+            description="Show the first how many companies, after sorting (empty for all)"
+            value={first}
+            onChange={(n) => update({ first: n === null ? null : String(n) })}
+          />
+        </div>
+        <div className="lg:w-36">
+          <CountInput
+            label="Pick from"
+            prefix="Largest"
+            description="Pick from the largest how many companies, before sorting (empty for all)"
+            value={largest}
+            onChange={(n) => update({ size: n === null ? 'all' : String(n) })}
+          />
+        </div>
+        <div className="lg:w-36">
           <Select label="Credit profile" value={profile ?? ''} onChange={(v) => update({ profile: v || null })}>
             <option value="">All</option>
             <option value="strong">Strong</option>
@@ -234,10 +266,7 @@ export default function CompaniesPage() {
             <option value="weak">Weak</option>
           </Select>
         </div>
-        <div className="lg:w-40">
-          <SizeInput value={largest} onChange={(n) => update({ size: n === null ? 'all' : String(n) })} />
-        </div>
-        <div className={option.money ? '' : 'col-span-2 sm:col-span-1'}>
+        <div className="lg:w-72">
           <Select label="Industry" value={industry ?? ''} onChange={(v) => update({ industry: v || null })}>
             <option value="">All</option>
             {industry && !industries.some(([name]) => name === industry) && <option value={industry}>{industry} (0)</option>}
@@ -249,7 +278,7 @@ export default function CompaniesPage() {
           </Select>
         </div>
         {option.money && currency && (
-          <div className="lg:w-36">
+          <div className="col-span-2 sm:col-span-1 lg:w-32">
             <Select label="Reports in" value={currency} onChange={(v) => update({ currency: v })}>
               {currencies.map(([c, n]) => (
                 <option key={c} value={c}>
@@ -271,7 +300,8 @@ export default function CompaniesPage() {
         <>
           <p className="mt-3 text-sm text-ink-2" role="status">
             <span className="font-semibold text-ink">
-              {rows.length.toLocaleString('en-GB')} {rows.length === 1 ? 'company' : 'companies'}
+              {rows.length < total && `First ${rows.length.toLocaleString('en-GB')} of `}
+              {total.toLocaleString('en-GB')} {total === 1 ? 'company' : 'companies'}
             </span>
             {missing > 0 &&
               (missing < rows.length

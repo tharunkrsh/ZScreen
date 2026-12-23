@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import file from '../fixtures/screen.json';
 import type { ScreenFile } from '../types';
-import { decodeScreen, filterScreen, formatFigure, matchTier, searchScreen, sortScreen, type ScreenRow } from './screen';
+import { decodeScreen, filterScreen, formatFigure, matchTier, results, searchScreen, sortScreen, type ScreenRow } from './screen';
 
 let n = 0;
 function row(over: Partial<ScreenRow>): ScreenRow {
@@ -69,6 +69,23 @@ describe('company list', () => {
     const f = { profile: 'strong', industry: 'Other', largest: 100, currency: 'USD' };
     expect(names(filterScreen(rows, f))).toEqual(['a']);
     expect(filterScreen(rows, { profile: null, industry: null, largest: null, currency: null })).toHaveLength(4);
+  });
+
+  it('keeps the first N after sorting, so each sort picks its own companies', () => {
+    const rows = [
+      row({ name: 'giant', rank: 0, ebitda: 900, current_ratio: 1 }),
+      row({ name: 'large', rank: 1, ebitda: 500, current_ratio: 2 }),
+      row({ name: 'small', rank: 2, ebitda: 5, current_ratio: 9 }),
+      row({ name: 'tiny', rank: 3, ebitda: 1, current_ratio: 50 }),
+    ];
+    const all = { profile: null, industry: null, largest: null, currency: null };
+    expect(names(results(rows, all, 'ebitda', 'desc', 2).rows)).toEqual(['giant', 'large']);
+    expect(names(results(rows, all, 'current_ratio', 'desc', 2).rows)).toEqual(['tiny', 'small']);
+    expect(names(results(rows, all, 'ebitda', 'asc', 2).rows)).toEqual(['tiny', 'small']);
+    // "Pick from" the largest three narrows the choice first.
+    expect(names(results(rows, { ...all, largest: 3 }, 'current_ratio', 'desc', 2).rows)).toEqual(['small', 'large']);
+    expect(results(rows, all, 'ebitda', 'desc', 2).total).toBe(4);
+    expect(results(rows, all, 'ebitda', 'desc', null).rows).toHaveLength(4);
   });
 
   it('formats figures in the company’s own currency', () => {

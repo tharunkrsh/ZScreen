@@ -152,6 +152,15 @@ export function filterScreen(rows: ScreenRow[], f: Filters): ScreenRow[] {
   );
 }
 
+/**
+ * The list to show: filter, sort, then keep the first N. The cut comes after the sort, so
+ * "first 10" by current ratio and by EBITDA are different companies.
+ */
+export function results(rows: ScreenRow[], f: Filters, key: SortKey, dir: Direction, first: number | null) {
+  const sorted = sortScreen(filterScreen(rows, f), key, dir);
+  return { rows: first === null ? sorted : sorted.slice(0, first), total: sorted.length };
+}
+
 /** Values of a column with how many companies have each, most common first. */
 export function countBy(rows: ScreenRow[], key: 'industry' | 'currency'): Array<[string, number]> {
   const n = new Map<string, number>();
