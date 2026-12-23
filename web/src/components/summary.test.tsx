@@ -7,6 +7,7 @@ import { coverageInWords } from './MetricDetail';
 import { niceTicks, SummaryCard } from './SummaryCard';
 import { DownsideCard } from './DownsideCard';
 import { AltmanSection } from './AltmanSection';
+import { OneOffCard } from './OneOffCard';
 
 const p = zqry as unknown as CompanyProfile;
 
@@ -52,6 +53,27 @@ describe('downside card', () => {
     for (const pct of ['−10%', '−20%', '−30%']) expect(html).toContain(pct);
     expect(html).toContain(String(d.year));
     for (const line of d.lines) expect(html).toContain(line);
+  });
+});
+
+describe('one-off items card', () => {
+  it('shows profit and the ratios with and without the item, and says the ratings use reported figures', () => {
+    const html = renderToString(
+      <OneOffCard
+        oneOffs={{
+          year: 2025,
+          headline: 'The 2025 operating profit includes a $9.7bn gain from selling assets.',
+          meaning: ['A sale happens once.'],
+          repeats: ['Large sale gains also appeared in 2022 and 2023.'],
+          rows: [
+            { key: 'ebit', label: 'Operating profit', reported: { display: '$4.3bn', rating: 'n/a' }, without: { display: '-$5.4bn', rating: 'n/a' } },
+            { key: 'ebit_interest', label: 'Interest cover', reported: { display: '1.5x', rating: 'weak' }, without: { display: 'Not covered', rating: 'weak' } },
+          ],
+        }}
+      />,
+    );
+    for (const text of ['One-off items in profit', '$9.7bn gain', 'As reported', 'Without', '1.5×', 'Not covered', 'A sale happens once.', '2022 and 2023', 'use the reported figures'])
+      expect(html).toContain(text);
   });
 });
 

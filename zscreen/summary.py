@@ -128,6 +128,14 @@ def _debt_from_risk(risk: dict[str, Any]) -> dict[str, Any] | None:
     return {"rating": rating, "result": _DEBT_WORD[rating], "evidence": text[0].upper() + text[1:]}
 
 
+def _one_off(profile: dict[str, Any]) -> str:
+    """What to add to a sentence about operating profit when a one-off item moved it a lot."""
+    o = profile.get("one_offs")
+    if not o:
+        return ""
+    return f", {'helped by' if o['helped'] else 'after'} {o['what']}"
+
+
 def _row(profile: dict[str, Any], key: str, label: str, metric_key: str, year: int) -> dict[str, Any]:
     m = _metric(profile, metric_key) or {}
     risk = (profile.get("snapshot") or {}).get("risk_profile")
@@ -152,8 +160,8 @@ def _row(profile: dict[str, Any], key: str, label: str, metric_key: str, year: i
                 evidence = f"An operating loss against {money(interest, _cur(profile))} of interest in {year}"
             else:
                 evidence = f"Operating profit paid only {_times(value)} the {year} interest bill"
-            return {**row, "rating": WEAK, "result": "Not covered", "evidence": evidence}
-        return {**row, "result": _times(value), "evidence": f"Profit pays the interest bill {value:,.1f} times over"}
+            return {**row, "rating": WEAK, "result": "Not covered", "evidence": evidence + _one_off(profile)}
+        return {**row, "result": _times(value), "evidence": f"Profit pays the interest bill {value:,.1f} times over{_one_off(profile)}"}
     # Liquidity: the group's rating (it is what the verdict uses), told through the current ratio,
     # plus the weak measure when the group is weaker than the current ratio alone suggests.
     group = (profile.get("snapshot") or {}).get("group_ratings", {}).get("Liquidity", rating)

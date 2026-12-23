@@ -10,6 +10,7 @@ import { FinancialsTable, ROWS as FIN_ROWS } from '../components/FinancialsTable
 import { IconDownload } from '../components/Icons';
 import { MaturityCard } from '../components/MaturityCard';
 import { MetricsSection } from '../components/MetricsSection';
+import { OneOffCard } from '../components/OneOffCard';
 import { SnapshotCard } from '../components/SnapshotCard';
 import { SummaryCard } from '../components/SummaryCard';
 import { DownsideCard } from '../components/DownsideCard';
@@ -39,6 +40,7 @@ function CompanyView({ profile, asOf, setAsOf }: { profile: CompanyProfile; asOf
         <CompanyNotices profile={profile} />
 
         {summary && <SummaryCard profile={profile} summary={summary} />}
+        {summary && profile.one_offs && <OneOffCard oneOffs={profile.one_offs} />}
         {summary && profile.downside && <DownsideCard downside={profile.downside} />}
         {summary && (
           <div className="no-print flex justify-center">

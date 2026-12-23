@@ -118,6 +118,7 @@ def payload(profile: dict[str, Any], years: int = 5) -> dict[str, Any]:
         "metrics": mets,
         "financials_usd_millions": financials,
         "data_warnings": profile.get("warnings", []),
+        **({"one_off_items": o["headline"]} if (o := profile.get("one_offs")) else {}),
     }
 
 

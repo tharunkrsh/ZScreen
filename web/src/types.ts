@@ -258,6 +258,8 @@ export interface CompanyProfile {
   form?: string;
   /** Debt and interest cover if operating profit falls 10/20/30%. Optional: older static data has none. */
   downside?: Downside | null;
+  /** Large one-off items in the latest operating profit; null when there are none. Optional: older static data has none. */
+  one_offs?: OneOffs | null;
 }
 
 export interface DownsideCell {
@@ -275,6 +277,21 @@ export interface Downside {
   falls: number[];
   rows: { key: string; label: string; cells: DownsideCell[]; thresholds: { strong: number; weak: number } }[];
   lines: string[];
+}
+
+export interface OneOffCell {
+  display: string;
+  rating: Rating;
+}
+
+export interface OneOffs {
+  year: number;
+  headline: string;
+  /** What this kind of item means, in plain words. */
+  meaning: string[];
+  /** Set when earlier years had items of the same kind. */
+  repeats: string[];
+  rows: { key: string; label: string; reported: OneOffCell; without: OneOffCell }[];
 }
 
 /** One row of the plain summary: a bold result and grey evidence. */

@@ -88,4 +88,6 @@ def build(profile: dict[str, Any]) -> dict[str, Any] | None:
     if turns:
         pct, label = min(turns)
         lines.append(f"{label} turns weak once operating profit falls {pct}%.")
+    if one_off := profile.get("one_offs"):
+        lines.append(f"The {year} profit used here {one_off['has']} {one_off['what']}.")
     return {**base, "rows": rows, "lines": lines}

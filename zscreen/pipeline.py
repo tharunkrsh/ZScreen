@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from . import altman, downside, metrics, summary, verdicts
+from . import altman, downside, metrics, oneoffs, summary, verdicts
 from .checks import is_hard_fail, run_checks
 from .classify import FINANCIAL_SECTORS, FINANCIAL_SIC, REIT_SIC, classify  # noqa: F401
 from .edgar import EdgarClient, EdgarError
@@ -331,6 +331,7 @@ def build_profile(
             "altman_reason": ys.reason,
             "metrics": {k: _num(v.value) for k, v in mv.items()},
             "warnings": [n for n in ex.notes if not n.startswith("missing ")] + ys.warnings,
+            "one_offs": ex.one_offs,
         })
         prior = ex.values
 
@@ -427,6 +428,7 @@ def build_profile(
         "risk_profile": snap.risk_profile,
     }
     profile["maturities"] = None if financial else maturity_wall(latest_ex)
+    profile["one_offs"] = oneoffs.build(profile) if kind.rated else None
     profile["talking_points"] = None if financial else talking_points(profile)
     profile["summary"] = summary.build(profile) if kind.rated else None
     profile["downside"] = downside.build(profile) if kind.rated else None
@@ -531,6 +533,7 @@ def talking_points(profile: dict[str, Any]) -> dict[str, Any]:
     adequate = sorted((m for m in mets if m["rating"] == "adequate"), key=lambda m: order.get(m["group"], 9))
     pro += [m["reading"] for m in adequate][: max(0, 3 - len(pro))]
     m_for, m_against, m_q = maturity_points(profile.get("maturities"), profile.get("currency") or "USD")
-    against = [r for r in note.risks if r != "No metric rates as weak."] + m_against
-    return {"for": (pro + m_for) or ["No ratio rates strong or adequate."],
-            "against": against or note.risks, "trend": note.trend, "questions": m_q + note.questions}
+    o_for, o_against, o_q = oneoffs.points(profile.get("one_offs"))
+    against = o_against + [r for r in note.risks if r != "No metric rates as weak."] + m_against
+    return {"for": (o_for + pro + m_for) or ["No ratio rates strong or adequate."],
+            "against": against or note.risks, "trend": note.trend, "questions": o_q + m_q + note.questions}

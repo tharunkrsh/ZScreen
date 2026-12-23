@@ -4,7 +4,7 @@ tagging pattern with FactsBuilder; the numbers are from the filing, in millions.
 from datetime import date
 
 from conftest import FactsBuilder
-from zscreen.extract import extract
+from zscreen.extract import extract, extract_history
 
 END, FILED, START = "2025-12-31", "2026-02-10", "2025-01-01"
 AS_OF = date(2026, 6, 1)
@@ -203,3 +203,27 @@ def test_alphabet_depreciation_alone_when_there_is_little_to_amortize():
 def test_itw_depreciation_alone_refused_when_amortization_is_missing():
     ex = extract(_dur(_b(FiniteLivedIntangibleAssetsNet=4_000), Depreciation=300).doc, AS_OF)
     assert "d_and_a" not in ex.values
+
+
+def _labels(ends_and_labels):
+    b = FactsBuilder()
+    for i, (end, fy) in enumerate(ends_and_labels):
+        filed = f"{int(end[:4]) + 1}-03-01"
+        b.add("Assets", 100, end, filed=filed, accn=f"A{i}")
+        b.add("Revenues", 100, end, start=f"{int(end[:4]) - 1}{end[4:]}", filed=filed, accn=f"A{i}")
+        for f in b.doc["facts"]["us-gaap"]["Assets"]["units"]["USD"]:
+            if f["accn"] == f"A{i}":
+                f["fy"] = fy
+    return [ex.fiscal_year for ex in extract_history(b.doc, date(2026, 6, 1))]
+
+
+def test_gatx_year_label_one_out_is_corrected():
+    # The SEC labels GATX's December 2022 accounts 2021, so the page showed 2021 twice.
+    assert _labels([("2021-12-31", 2021), ("2022-12-31", 2021), ("2023-12-31", 2023), ("2024-12-31", 2024)]) == [
+        2021, 2022, 2023, 2024]
+
+
+def test_year_labels_that_follow_the_companys_own_pattern_are_kept():
+    # A retailer whose 2024 year ends in early 2025, and a 52-week year ending around 31 December.
+    assert _labels([("2023-01-28", 2022), ("2024-02-03", 2023), ("2025-02-01", 2024)]) == [2022, 2023, 2024]
+    assert _labels([("2022-01-01", 2021), ("2022-12-31", 2022), ("2023-12-30", 2023)]) == [2021, 2022, 2023]

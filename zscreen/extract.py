@@ -15,8 +15,11 @@ Two problems this module solves:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
+from collections import Counter
+from datetime import date, timedelta
 from typing import Any
+
+from . import oneoffs
 
 # US annual reports, and foreign private issuers' annual reports (20-F; 40-F for Canadian filers).
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A", "20-F", "20-F/A", "40-F", "40-F/A"}
@@ -198,6 +201,7 @@ class Extraction:
     currency: str = "USD"  # the reporting currency; figures are never converted
     notes: list[str] = field(default_factory=list)
     maturities: dict[str, float] = field(default_factory=dict)  # y1..y5, later -> principal due
+    one_offs: list[dict[str, Any]] = field(default_factory=list)  # large items inside EBIT; see oneoffs.py
 
     @property
     def missing(self) -> list[str]:
@@ -332,7 +336,29 @@ def extract_history(doc: dict[str, Any], as_of: date | None = None, years: int =
         out.append(ex)
         if len(out) == years:
             break
+    _fix_year_labels(out)
     return list(reversed(out))
+
+
+def _fix_year_labels(history: list[Extraction]) -> None:
+    """Correct year labels that break the company's own pattern. The SEC's label for a filing is
+    sometimes a year out (GATX's December 2022 accounts are labelled 2021, giving two 2021s).
+
+    A company's label is a fixed distance from the calendar year its accounts end in, so the
+    distance most of its years share is right. Counted per closing month, since a company that
+    moved its year end may have changed its labels too. Year ends drift a few days around a month
+    end (52-week years), so the date is taken two weeks earlier."""
+    def anchor(ex: Extraction) -> date:
+        return ex.period_end - timedelta(days=15)
+
+    by_month: dict[int, list[Extraction]] = {}
+    for ex in history:
+        by_month.setdefault(anchor(ex).month, []).append(ex)
+    for group in by_month.values():
+        distance, n = Counter(ex.fiscal_year - anchor(ex).year for ex in group).most_common(1)[0]
+        if len(group) >= 3 and n > len(group) / 2:
+            for ex in group:
+                ex.fiscal_year = anchor(ex).year + distance
 
 
 def infer_fiscal_year(period_end: date) -> int:
@@ -430,6 +456,9 @@ def extract_period(doc: dict[str, Any], period: tuple[date, str, date], as_of: d
             ex.sources["ebit"] = f"{pt[1]} + {ex.sources['interest_expense'] if ie is not None else '0 (no interest tag)'}"
             if ie is None:
                 ex.notes.append("EBIT from pre-tax income with no interest expense found")
+
+    pretax = first(IFRS_PRETAX_TAGS if ifrs else PRETAX_TAGS, duration=True)
+    ex.one_offs = oneoffs.read(ex.values, ex.sources.get("ebit", ""), b.taxonomy, pretax[0] if pretax else None, first)
 
     ex.shares_outstanding = _shares(doc, ex, as_of)
     ex.public_float = _public_float(doc, ex, as_of)

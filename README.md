@@ -12,7 +12,7 @@ Built for credit analyst, rating agency and leveraged finance interviews. Live a
 
 **What it does.** Two modes:
 
-- **Company walkthroughs.** Pick any company that files annual reports with the SEC: US companies, and UK, European and Asian companies listed in the US (20-F and 40-F filers, in their own currency). The top of the page gives a verdict in seconds: one sentence, then debt, interest cover, liquidity and direction, each with the figure behind it. A downside table shows what happens if operating profit falls 10, 20 or 30%. Below sit 14 credit ratios against sector peers, the Altman bankruptcy-risk score, debt falling due by year, and talking points. Every number traces back to the line in the filing it came from.
+- **Company walkthroughs.** Pick any company that files annual reports with the SEC: US companies, and UK, European and Asian companies listed in the US (20-F and 40-F filers, in their own currency). The top of the page gives a verdict in seconds: one sentence, then debt, interest cover, liquidity and direction, each with the figure behind it. If a large write-down or sale gain moved the year's profit, a table shows profit, interest cover and debt with and without it. A downside table shows what happens if operating profit falls 10, 20 or 30%. Below sit 14 credit ratios against sector peers, the Altman bankruptcy-risk score, debt falling due by year, and talking points. Every number traces back to the line in the filing it came from.
 - **Practice cases.** Ten made-up companies built on five classic credit stories (buyout-loaded retailer, cyclical at the peak, refinancing wall, cash burner, steady business), with UK or US accounts and a 45-minute timer. You make a lending call and tick the risks you see; the reveal grades both and shows the full analysis and the twist.
 
 **What was built.** A Python pipeline reads SEC's bulk XBRL filings (over 10 GB, US GAAP and IFRS) every night, extracts and checks each company's figures, and publishes a static React site to Cloudflare Pages: no servers, no running cost, no sign-up.
@@ -142,6 +142,7 @@ SIC 2000–3999 with a market value uses Z, without one Z'; everything else uses
 zscreen/
   extract.py     XBRL tag fallbacks, 10-year history, point-in-time selection
   metrics.py     the 14 credit ratios (pure functions)
+  oneoffs.py     large write-downs and sale gains inside operating profit
   verdicts.py    ratings, trends, plain-English readings, overall snapshot
   altman.py      Altman formulas and zones (pure functions)
   checks.py      data-quality checks
