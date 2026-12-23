@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import index from '../fixtures/cases-index.json';
 import c1 from '../fixtures/case-c1.json';
-import type { PracticeAnswer } from '../types';
-import { ACCOUNT_LABELS, clock, fillMoney, grade } from './practice';
+import type { PracticeAnswer, YearRecord } from '../types';
+import { ACCOUNT_LABELS, caseRows, clock, fillMoney, grade } from './practice';
 
 const answer = c1.answer as PracticeAnswer;
 
@@ -31,6 +31,11 @@ describe('practice cases', () => {
   it('the checklist covers every finding, and the index has no answers', () => {
     expect(Object.keys(answer.findings).sort()).toEqual(index.risks.map((r) => r.id).sort());
     expect(JSON.stringify(index)).not.toContain('answer');
+  });
+
+  it('adds the lines needed to follow the cash, and only those with figures', () => {
+    const years = c1.profiles.GBP.years as unknown as YearRecord[];
+    expect(caseRows(['fcf', 'cash', 'current_assets'], years)).toEqual(['fcf', 'dividends', 'cash', 'current_assets', 'inventory']);
   });
 
   it('has a UK and a US label for the main lines', () => {

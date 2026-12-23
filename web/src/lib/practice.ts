@@ -1,4 +1,4 @@
-import type { FieldKey, PracticeAnswer } from '../types';
+import type { FieldKey, PracticeAnswer, YearRecord } from '../types';
 import { formatMoney } from './format';
 
 export type Locale = 'uk' | 'us';
@@ -19,6 +19,8 @@ export const ACCOUNT_LABELS: Record<Locale, Partial<Record<FieldKey, string>>> =
     total_debt: 'Borrowings',
     current_liabilities: 'Creditors due within one year',
     interest_expense: 'Finance costs',
+    inventory: 'Stock',
+    current_assets: 'Current assets, including stock',
   },
   us: {
     sales: 'Revenue',
@@ -32,8 +34,19 @@ export const ACCOUNT_LABELS: Record<Locale, Partial<Record<FieldKey, string>>> =
     total_debt: 'Total debt',
     current_liabilities: 'Current liabilities',
     interest_expense: 'Interest expense',
+    inventory: 'Inventory',
+    current_assets: 'Current assets, including inventory',
   },
 };
+
+/** Rows for the practice accounts: the usual ones plus the lines needed to follow the cash. A line
+ *  that is nil in every year is left out. */
+export function caseRows(rows: FieldKey[], years: YearRecord[]): FieldKey[] {
+  const extra: Partial<Record<FieldKey, FieldKey[]>> = { fcf: ['equity_raised', 'dividends'], current_assets: ['inventory'] };
+  return rows
+    .flatMap((r) => [r, ...(extra[r] ?? [])])
+    .filter((r) => rows.includes(r) || years.some((y) => Boolean(y.values[r])));
+}
 
 /** Replace {m:VALUE} tokens with money in the chosen currency. */
 export function fillMoney(text: string, currency: string): string {

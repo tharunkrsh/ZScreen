@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { AltmanSection } from '../components/AltmanSection';
 import { DownsideCard } from '../components/DownsideCard';
 import { ErrorState } from '../components/ErrorState';
-import { FinancialsTable } from '../components/FinancialsTable';
+import { FinancialsTable, ROWS } from '../components/FinancialsTable';
 import { MaturityCard } from '../components/MaturityCard';
 import { MetricsSection } from '../components/MetricsSection';
 import { Skeleton } from '../components/Skeleton';
@@ -13,6 +13,7 @@ import { CurrencyContext } from '../lib/currency';
 import { formatMoney } from '../lib/format';
 import {
   ACCOUNT_LABELS,
+  caseRows,
   clock,
   emptyState,
   fillMoney,
@@ -323,8 +324,11 @@ function CaseView({ c, index }: { c: PracticeCase; index: PracticeIndex }) {
               <h2 id="acc-title" className="font-serif text-xl font-semibold text-ink">
                 Accounts
               </h2>
-              <p className="text-sm text-ink-3">EBITDA, free cash flow and net debt are worked out from the other lines.</p>
-              <FinancialsTable years={profile.years} labels={ACCOUNT_LABELS[locale]} sources={false} />
+              <p className="text-sm text-ink-3">
+                EBITDA, free cash flow and net debt are worked out from the other lines. Cash changes each year by free cash flow, plus new
+                borrowing{profile.years.some((y) => y.values.equity_raised) ? ' and shares sold' : ''}, less dividends.
+              </p>
+              <FinancialsTable years={profile.years} rows={caseRows(ROWS, profile.years)} labels={ACCOUNT_LABELS[locale]} sources={false} />
             </section>
             <DebtDue c={c} currency={currency} />
           </div>

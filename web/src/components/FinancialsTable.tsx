@@ -51,10 +51,13 @@ function sourceOf(year: YearRecord, field: FieldKey): string {
  */
 export function FinancialsTable({
   years,
+  rows = ROWS,
   labels,
   sources = true,
 }: {
   years: YearRecord[];
+  /** The lines to show, in order. */
+  rows?: FieldKey[];
   /** Row labels in place of the defaults (practice cases: UK or US wording). */
   labels?: Partial<Record<FieldKey, string>>;
   /** Show each figure's XBRL tag on hover. Off for made-up practice accounts. */
@@ -85,7 +88,7 @@ export function FinancialsTable({
   };
 
   const focusCell = (row: number, col: number) => {
-    const r = Math.min(Math.max(row, 0), ROWS.length - 1);
+    const r = Math.min(Math.max(row, 0), rows.length - 1);
     const c = Math.min(Math.max(col, 0), years.length - 1);
     setCursor([r, c]);
     const cell = tableRef.current?.querySelector<HTMLElement>(`[data-cell="${r}-${c}"]`);
@@ -147,7 +150,7 @@ export function FinancialsTable({
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((field, r) => (
+            {rows.map((field, r) => (
               <tr key={field} className={`hover:bg-surface-2 ${BLOCK_START.has(field) ? 'border-t border-rule-strong' : 'border-t border-rule'}`}>
                 <th
                   scope="row"

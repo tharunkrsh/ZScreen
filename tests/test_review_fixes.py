@@ -145,7 +145,7 @@ def test_short_transition_period_skipped():
 # 10. notes distinguish untagged from zero
 def test_untagged_debt_not_described_as_no_debt():
     m = compute({"ebit": 10, "d_and_a": 2})
-    assert m["ebit_interest"].note == "interest expense not tagged"
+    assert m["ebit_interest"].note == "interest expense figure not found"
     m = compute({"ebit": 10, "d_and_a": 2, "total_debt": 0})
     assert m["ebit_interest"].note == "no debt and no interest expense"
 

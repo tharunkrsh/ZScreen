@@ -190,6 +190,11 @@ def rules_note(profile: dict[str, Any]) -> Note:
     weak = sorted((m for m in mets if m["rating"] == "weak"),
                   key=lambda m: m["trend"] != "deteriorating")
     risks = [m["reading"] for m in weak][:4]
+    if not risks and s.get("overall") == "weak" and (rp := s.get("risk_profile")):
+        # No single ratio is weak, so say what the overall view rests on instead of "nothing".
+        shown = " and ".join(f"{b['label']} ({b['display']})" for b in rp["basis"])
+        risks = [f"Financial risk is {rp['label'].lower()}, from {shown}."]
+        risks += [a for a in rp["adjustments"]]
     imp = sum(m["trend"] == "improving" for m in mets)
     det = sum(m["trend"] == "deteriorating" for m in mets)
     if imp or det:

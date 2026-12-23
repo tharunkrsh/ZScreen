@@ -26,6 +26,14 @@ def test_headroom_lines_use_the_same_rules_as_the_ratings():
     assert d["lines"][1] == "Debt / EBITDA turns weak once operating profit falls 38%."
 
 
+def test_profit_already_short_of_interest_is_said_plainly():
+    short = downside.build(_profile(ebit=10.0, d_and_a=50.0, total_debt=450.0, interest_expense=20.0))
+    assert short["lines"][0] == "Operating profit already falls short of the 2025 interest bill."
+    level = downside.build(_profile(ebit=20.0, d_and_a=50.0, total_debt=450.0, interest_expense=20.0))
+    assert level["lines"][0] == ("Operating profit only just covers the 2025 interest bill: "
+                                 "a 1% fall would leave it short.")
+
+
 def test_operating_loss_and_missing_figures():
     loss = downside.build(_profile(ebit=-5.0, d_and_a=50.0, total_debt=450.0, interest_expense=20.0))
     assert loss["rows"] == [] and "already an operating loss" in loss["lines"][0]

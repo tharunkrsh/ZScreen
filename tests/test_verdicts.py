@@ -55,9 +55,31 @@ def test_revenue_growth_reading():
     assert v.reading == "Revenue grew 10.0% on the prior year, growth slowing."
 
 
+@pytest.mark.parametrize("history,text", [
+    # Shell, 2025: a smaller fall isn't "growth accelerating".
+    ([-0.17, -0.10, -0.06], "Revenue fell 6.0% on the prior year, a smaller fall than two years earlier."),
+    ([-0.02, -0.04, -0.06], "Revenue fell 6.0% on the prior year, a steeper fall than two years earlier."),
+    ([0.05, 0.01, -0.06], "Revenue fell 6.0% on the prior year, after growing two years earlier."),
+    ([None, 0.05, -0.06], "Revenue fell 6.0% on the prior year, after growing a year earlier."),
+    ([-0.06], "Revenue fell 6.0% on the prior year."),
+    ([0.05, 0.05, 0.0001], "Revenue was flat on the prior year."),
+])
+def test_revenue_fall_readings(history, text):
+    assert judge("revenue_growth", [MetricValue(h) for h in history]).reading == text
+
+
+def test_uncovered_interest_has_no_ratio_and_no_false_improvement():
+    # A loss over a bigger interest bill gives a "better" ratio; it isn't an improvement.
+    loss = [MetricValue(v, "EBIT is negative: interest is not covered", "weak") for v in (-9.0, -5.0, -2.0)]
+    v = judge("ebit_interest", loss)
+    assert v.trend == "stable" and v.reading == "EBIT is negative: interest is not covered."
+    v = judge("ebit_interest", [MetricValue(4.0), *loss[1:]])
+    assert v.reading == "EBIT is negative: interest is not covered, worsening over 3 years."
+
+
 def test_reading_explains_missing_value():
-    v = judge("debt_to_ebitda", [MetricValue(None, "no debt tagged")])
-    assert v.reading == "No debt tagged."
+    v = judge("debt_to_ebitda", [MetricValue(None, "total debt figure not found")])
+    assert v.reading == "Total debt figure not found."
 
 
 def _all(rating, trend_="stable"):
@@ -108,14 +130,14 @@ def test_debt_ebitda_scale(ratio, level):
     assert risk_profile(vals, {}, {}, None)["basis"][0]["level"] == level
 
 
-@pytest.mark.parametrize("ratio,level", [(0.7, 1), (0.5, 2), (0.4, 3), (0.25, 4), (0.15, 5), (0.12, 6), (-0.1, 6)])
+@pytest.mark.parametrize("ratio,level", [(0.51, 1), (0.5, 2), (0.3, 3), (0.2, 4), (0.12, 5), (0.10, 6), (-0.1, 6)])
 def test_cfo_debt_scale(ratio, level):
     vals = {"total_debt": 100, "operating_cash_flow": ratio * 100}
     assert risk_profile(vals, {}, {}, None)["basis"][0]["level"] == level
 
 
 def test_risk_profile_rounds_to_weaker_and_adjusts():
-    vals = {"total_debt": 250, "ebit": 100, "d_and_a": 0, "operating_cash_flow": 50}  # 2.5x -> 3, 20% -> 5
+    vals = {"total_debt": 250, "ebit": 100, "d_and_a": 0, "operating_cash_flow": 35}  # 2.5x -> 3, 14% -> 5
     rp = risk_profile(vals, {"ebitda_interest": _v("weak")}, {"Liquidity": "weak"}, None)
     assert rp["base_level"] == 4 and rp["level"] == 6 and rp["key"] == "highly_leveraged"
     assert len(rp["adjustments"]) == 2

@@ -40,6 +40,9 @@ def trend(m: Metric, history: list[float | None]) -> str:
     pts = [v for v in history[-TREND_YEARS:] if v is not None]
     if len(pts) < 2:
         return NA
+    if m.group == "Coverage" and pts[0] < 0 and pts[-1] < 0:
+        # A loss divided by interest gets "better" when interest grows: no direction to read.
+        return STABLE
     if m.key == "net_debt_to_ebitda":
         pts = [max(p, 0.0) for p in pts]  # any net cash position is equally comfortable
     delta = pts[-1] - pts[0]
@@ -102,17 +105,39 @@ _TREND_SUFFIX = {
 }
 
 
-def reading(m: Metric, mv: MetricValue, rating: str, tr: str) -> str:
+def _growth_reading(value: float, tr: str, earlier: tuple[float, int] | None) -> str:
+    """Revenue growth in words. `earlier`: the growth rate the trend compares with, and how many
+    years before. A smaller fall is not "growth accelerating"."""
+    if abs(value) < 0.0005:
+        return "Revenue was flat on the prior year."
+    text = f"Revenue {'grew' if value > 0 else 'fell'} {abs(value) * 100:.1f}% on the prior year"
+    if tr == NA or earlier is None:
+        return text + "."
+    before, years = earlier
+    when = "a year earlier" if years == 1 else "two years earlier"
+    if tr == STABLE:
+        suffix = "a steady pace"
+    elif value > 0:
+        suffix = "growth accelerating" if tr == IMPROVING else "growth slowing"
+    elif tr == IMPROVING:
+        suffix = f"a smaller fall than {when}"
+    else:
+        suffix = f"after growing {when}" if before > 0 else f"a steeper fall than {when}"
+    return f"{text}, {suffix}."
+
+
+def reading(m: Metric, mv: MetricValue, rating: str, tr: str,
+            earlier: tuple[float, int] | None = None) -> str:
     lead, words = _PHRASES[m.key]
     if mv.value is None:
         base = mv.note[:1].upper() + mv.note[1:] if mv.note else "Not available"
         return base + "."
     if m.key == "revenue_growth":
-        pct = f"{abs(mv.value) * 100:.1f}%"
-        text = f"Revenue {'grew' if mv.value >= 0 else 'fell'} {pct} on the prior year"
-        suffix = {IMPROVING: "growth accelerating", DETERIORATING: "growth slowing",
-                  STABLE: "a steady pace", NA: ""}[tr]
-        return text + (f", {suffix}" if suffix else "") + "."
+        return _growth_reading(mv.value, tr, earlier)
+    if m.group == "Coverage" and mv.value <= 0 and mv.note:
+        # "Covers interest -3.9x" means nothing: say it isn't covered.
+        base = mv.note[:1].upper() + mv.note[1:]
+        return base + (f", {_TREND_SUFFIX[tr]}" if tr == DETERIORATING else "") + "."
     text = lead.format(v=fmt(m, mv.value))
     if rating != NA:
         text += f": {words[[STRONG, ADEQUATE, WEAK].index(rating)]}"
@@ -137,7 +162,10 @@ def judge(key: str, history: list[MetricValue]) -> Verdict:
     latest = history[-1] if history else MetricValue(None, "no data")
     r = rate(m, latest)
     t = trend(m, [h.value for h in history])
-    return Verdict(key, r, t, reading(m, latest, r, t))
+    recent = [h.value for h in history[-TREND_YEARS:]]
+    known = [i for i, v in enumerate(recent[:-1]) if v is not None]
+    earlier = (recent[known[0]], len(recent) - 1 - known[0]) if known else None
+    return Verdict(key, r, t, reading(m, latest, r, t, earlier))
 
 
 @dataclass
@@ -152,6 +180,8 @@ class Snapshot:
 
 
 # Six-level financial risk scale, modelled on the leverage tables rating agencies publish.
+# The cash flow cut-offs are the ones published for operating cash flow, which is measured after
+# working capital. Funds from operations, measured before it, has higher ones (60/45/30/20/12%).
 # Level n applies when debt/EBITDA is below DEBT_EBITDA_MAX[n-1] (level 6 above the last),
 # and when operating cash flow/debt is above CFO_DEBT_MIN[n-1] (level 6 below the last).
 RISK_LEVELS = [
@@ -163,10 +193,10 @@ RISK_LEVELS = [
     ("highly_leveraged", "Highly leveraged"),
 ]
 DEBT_EBITDA_MAX = [1.5, 2.0, 3.0, 4.0, 5.0]
-CFO_DEBT_MIN = [0.60, 0.45, 0.30, 0.20, 0.12]
+CFO_DEBT_MIN = [0.50, 0.35, 0.25, 0.15, 0.10]
 RISK_METHOD = (
     "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, "
-    "3x, 4x, 5x) and operating cash flow / debt (60%, 45%, 30%, 20%, 12%). The two levels are "
+    "3x, 4x, 5x) and operating cash flow / debt (50%, 35%, 25%, 15%, 10%). The two levels are "
     "averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. "
     "Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the "
     "Distress zone means level 5 at best. Financial risk only; not a credit rating."
@@ -198,7 +228,7 @@ def interest_uncovered(values: dict[str, float]) -> bool:
 def risk_profile(values: dict[str, float], verdicts: dict[str, Verdict],
                  group_ratings: dict[str, str], altman_zone: Zone | None) -> dict | None:
     """Six-level financial risk profile from the latest year's figures, or None if the
-    core ratios can't be measured (no debt tagged, or neither EBITDA nor cash flow)."""
+    core ratios can't be measured (no debt figure, or neither EBITDA nor cash flow)."""
     from .metrics import ebitda as _ebitda
 
     debt = values.get("total_debt")

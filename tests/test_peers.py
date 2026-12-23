@@ -72,7 +72,7 @@ def _profile(lev):
     return {"ticker": "X", "financial_company": False, "peer_groups": GROUPS,
             "latest": {"period_end": "2025-12-31"},
             "metrics": [{"key": "debt_to_ebitda", "label": "Debt / EBITDA", "group": "Leverage",
-                         "value": lev, "display": f"{lev:.1f}x", "rating": "weak"}],
+                         "value": lev, "display": "n/a" if lev is None else f"{lev:.1f}x", "rating": "weak"}],
             "talking_points": {"for": ["No ratio rates strong or adequate."], "against": ["x"],
                                "trend": "t", "questions": ["q"]}}
 
@@ -86,8 +86,28 @@ def test_annotate_adds_placements_and_one_point_without_changing_ratings():
     assert out["metrics"][0]["sector"]["quartile"] == 4
     tp = out["talking_points"]
     assert "bottom quartile of 12 companies in Pharmaceutical preparations" in tp["against"][-1]
-    assert tp["questions"][0].startswith("Why is debt / ebitda weaker")
+    assert tp["questions"][0].startswith("Why is Debt / EBITDA weaker")
     assert peers.peer_row(p)["goodness"]["debt_to_ebitda"] == -11.5
+
+
+def test_a_ratio_with_no_number_is_explained_not_shown_as_na():
+    p = _profile(None)
+    p["metrics"][0].update(rating="weak", display="n/a", note="EBITDA is negative with net debt outstanding")
+    out = peers.annotate(p, _stats([float(x) for x in range(1, 13)]))
+    line = out["talking_points"]["against"][-1]
+    assert "n/a" not in line and line.endswith("(median 6.5x), because EBITDA is negative with net debt outstanding.")
+
+
+def test_a_loss_is_not_quoted_as_an_interest_cover_ratio():
+    # Ford, 2025: "EBIT / interest of -7.3x ... (median -2.3x)".
+    sector = {"quartile": 4, "quartile_label": "bottom quartile", "n": 10, "group": "Cars", "median": -2.3,
+              "median_display": "-2.3x"}
+    p = {"metrics": [{"label": "EBIT / interest", "group": "Coverage", "value": -7.3, "display": "-7.3x",
+                      "note": "EBIT is negative: interest is not covered", "sector": sector}]}
+    _, con, questions = peers._points(p)
+    assert con == ["EBIT / interest is in the bottom quartile of 10 companies in Cars, "
+                   "because EBIT is negative: interest is not covered."]
+    assert questions == []
 
 
 def test_annotate_without_stats_or_for_financials_places_nothing():

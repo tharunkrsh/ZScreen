@@ -204,15 +204,24 @@ def _points(profile: dict[str, Any]) -> tuple[list[str], list[str], list[str]]:
     best = next((x for x in mets if x["sector"]["quartile"] == 1), None)
     worst = next((x for x in mets if x["sector"]["quartile"] == 4), None)
 
+    def no_number(x: dict[str, Any], value: float | None) -> bool:
+        """No ratio worth quoting: none could be worked out, or it's a loss divided by interest."""
+        return value is None or (x["group"] == "Coverage" and value < 0)
+
     def line(x: dict[str, Any]) -> str:
         s = x["sector"]
+        if no_number(x, x["value"]):  # the note says why
+            median = "" if no_number(x, s["median"]) else f" (median {s['median_display']})"
+            return (f"{x['label']} is in the {s['quartile_label']} of {s['n']} companies in {s['group']}{median}, "
+                    f"because {x['note']}.")
         return (f"{x['label']} of {x['display']} is in the {s['quartile_label']} of {s['n']} companies in "
                 f"{s['group']} (median {s['median_display']}).")
 
     pro = [line(best)] if best else []
     con = [line(worst)] if worst else []
-    qs = ([f"Why is {worst['label'].lower()} weaker than most of {worst['sector']['group']} "
-           f"(median {worst['sector']['median_display']})?"] if worst else [])
+    qs = ([f"Why is {worst['label']} weaker than most of {worst['sector']['group']} "
+           f"(median {worst['sector']['median_display']})?"]
+          if worst and not no_number(worst, worst["sector"]["median"]) else [])
     return pro, con, qs
 
 

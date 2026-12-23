@@ -37,6 +37,10 @@ class Metric:
     fn: Callable[[Values, Values | None], MetricValue] = field(repr=False, compare=False)
 
 
+# A figure ZScreen can't find is never described as zero: the company may report it by segment
+# (Ford's finance arm) or under its own tag.
+NO_DEBT_FIGURE = "total debt figure not found"
+
 GROUPS = ["Leverage", "Coverage", "Liquidity", "Profitability", "Cash flow"]
 
 
@@ -58,6 +62,11 @@ def liquid_assets(v: Values) -> float | None:
     return v["cash"] + v.get("short_term_investments", 0.0)
 
 
+def liquid_words(v: Values) -> str:
+    """What liquid_assets counts for this company, in words."""
+    return "cash and short-term investments" if v.get("short_term_investments") else "cash"
+
+
 def _div(a: float | None, b: float | None, note_if_missing: str) -> MetricValue:
     if a is None or b is None:
         return MetricValue(None, note_if_missing)
@@ -70,7 +79,7 @@ def _div(a: float | None, b: float | None, note_if_missing: str) -> MetricValue:
 def _debt_to_ebitda(v: Values, _p: Values | None) -> MetricValue:
     debt, e = v.get("total_debt"), ebitda(v)
     if debt is None:
-        return MetricValue(None, "no debt tagged")
+        return MetricValue(None, NO_DEBT_FIGURE)
     if debt == 0:
         return MetricValue(0.0, "no debt")
     if e is None:
@@ -83,7 +92,7 @@ def _debt_to_ebitda(v: Values, _p: Values | None) -> MetricValue:
 def _net_debt_to_ebitda(v: Values, _p: Values | None) -> MetricValue:
     debt, e, liq = v.get("total_debt"), ebitda(v), liquid_assets(v)
     if debt is None:
-        return MetricValue(None, "no debt tagged")
+        return MetricValue(None, NO_DEBT_FIGURE)
     if liq is None:
         return MetricValue(None, "cash not tagged")
     if e is None:
@@ -99,7 +108,7 @@ def _net_debt_to_ebitda(v: Values, _p: Values | None) -> MetricValue:
 def _debt_to_capital(v: Values, _p: Values | None) -> MetricValue:
     debt, eq = v.get("total_debt"), v.get("book_equity")
     if debt is None or eq is None:
-        return MetricValue(None, "no debt tagged" if debt is None else "equity not tagged")
+        return MetricValue(None, NO_DEBT_FIGURE if debt is None else "equity not tagged")
     if debt == 0:
         return MetricValue(0.0, "no debt")
     if debt + eq <= 0:
@@ -116,7 +125,7 @@ def _coverage(numerator: float | None, v: Values, what: str) -> MetricValue:
     if ie is None or ie <= 0:
         if v.get("total_debt") == 0:
             return MetricValue(None, "no debt and no interest expense")
-        return MetricValue(None, "interest expense not tagged")
+        return MetricValue(None, "interest expense figure not found")
     if numerator <= 0:
         return MetricValue(numerator / ie, f"{what} is negative: interest is not covered", "weak")
     return MetricValue(numerator / ie)
@@ -145,7 +154,7 @@ def _quick_ratio(v: Values, _p: Values | None) -> MetricValue:
     if inv is None:
         # Could be a company with no stock, or one using another inventory tag:
         # show the number but don't rate it, as it may simply equal the current ratio.
-        return MetricValue(ca / cl, "no inventory tagged, so not rated", "n/a")
+        return MetricValue(ca / cl, "no inventory figure found, so not rated", "n/a")
     return MetricValue((ca - inv) / cl)
 
 
@@ -153,8 +162,10 @@ def _cash_to_st_debt(v: Values, _p: Values | None) -> MetricValue:
     liq, st = liquid_assets(v), v.get("debt_current")
     if liq is None:
         return MetricValue(None, "cash not tagged")
+    if st is None and v.get("total_debt") != 0:
+        return MetricValue(None, "no figure found for debt due within a year")
     if not st:
-        return MetricValue(None, "no short-term debt due")
+        return MetricValue(None, "no debt due within a year")
     return MetricValue(liq / st)
 
 
@@ -187,7 +198,7 @@ def _fcf_to_debt(v: Values, _p: Values | None) -> MetricValue:
     if f is None:
         return MetricValue(None, "operating cash flow or capex not tagged")
     if debt is None:
-        return MetricValue(None, "no debt tagged")
+        return MetricValue(None, NO_DEBT_FIGURE)
     if debt == 0:
         return MetricValue(None, "no debt")
     return MetricValue(f / debt)

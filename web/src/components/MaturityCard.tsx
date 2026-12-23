@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useCurrency } from '../lib/currency';
-import { formatMoney as fmtMoney } from '../lib/format';
+import { capitalise, formatMoney as fmtMoney } from '../lib/format';
 import type { CompanyProfile } from '../types';
 
 const AXIS = { fontSize: 11, fill: 'var(--ink-3)' };
@@ -20,6 +20,7 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
   if (!wall) return null;
   const data = wall.buckets.map((b, i) => ({ label: b.label, amount: b.amount, near: i < 2 }));
   const cash = wall.cash;
+  const cashLabel = wall.cash_label ?? 'cash';
   const due = wall.due_2y;
   const covered = cash !== null && due !== null && cash >= due;
   const nums = data.map((d) => d.amount ?? 0);
@@ -27,8 +28,8 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
   const summary =
     due === null
       ? null
-      : `${formatMoney(due)} due in the next two years${wall.share_2y !== null ? ` (${Math.round(wall.share_2y * 100)}% of scheduled debt)` : ''}` +
-        (cash !== null ? `; cash is ${formatMoney(cash)}, so ${covered ? 'cash covers it' : 'it needs refinancing or cash flow to repay'}.` : '.');
+      : `${formatMoney(due)} due in the next two years${wall.share_2y !== null ? ` (${Math.round(wall.share_2y * 100)}% of ${wall.share_of ?? 'scheduled debt'})` : ''}` +
+        (cash !== null ? `, against ${formatMoney(cash)} of ${cashLabel}. ${covered ? 'That covers it.' : 'It needs refinancing or cash flow to repay the rest.'}` : '.');
 
   return (
     <section aria-labelledby="maturity-title" className="panel print-avoid-break p-4 sm:p-5">
@@ -36,7 +37,7 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
         Debt due by year
       </h2>
       <p className="mt-0.5 text-[0.8125rem] text-ink-3">
-        The maturity wall: when the principal falls due, against cash at the end of {wall.fiscal_year}.
+        The maturity wall: when the principal falls due, against {cashLabel} at the end of {wall.fiscal_year}.
       </p>
       {summary && (
         <p className="mt-2 max-w-[46rem] text-[0.9375rem] leading-relaxed text-ink-2" data-testid="maturity-summary">
@@ -47,7 +48,7 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
         <div
           className="h-56 w-full"
           role="img"
-          aria-label={`Debt due by year: ${data.map((d) => `${d.label} ${formatMoney(d.amount)}`).join(', ')}. Cash ${formatMoney(cash)}.`}
+          aria-label={`Debt due by year: ${data.map((d) => `${d.label} ${formatMoney(d.amount)}`).join(', ')}. ${capitalise(cashLabel)}: ${formatMoney(cash)}.`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 52, bottom: 0, left: 0 }}>
@@ -66,7 +67,7 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
                 cursor={{ fill: 'var(--rule)' }}
                 contentStyle={{ background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: 6, fontSize: 12, color: 'var(--ink)' }}
                 labelStyle={{ color: 'var(--ink-2)' }}
-                formatter={(v) => [typeof v === 'number' ? formatMoney(v) : 'not tagged', 'Principal due']}
+                formatter={(v) => [typeof v === 'number' ? formatMoney(v) : 'not found', 'Principal due']}
               />
               <Bar dataKey="amount" isAnimationActive={false} radius={[2, 2, 0, 0]}>
                 {data.map((d) => (
@@ -77,7 +78,7 @@ export function MaturityCard({ profile }: { profile: CompanyProfile }) {
           </ResponsiveContainer>
         </div>
         <figcaption className="mt-2 text-xs text-ink-3">
-          {wall.source}.{wall.complete ? '' : ' Some years are not tagged in the filing.'}
+          {wall.source}.{wall.complete ? '' : ' Some years couldn’t be found in the filing’s data.'}
           {wall.operating_cash_flow !== null && ` Operating cash flow last year: ${formatMoney(wall.operating_cash_flow)}.`}
         </figcaption>
       </figure>

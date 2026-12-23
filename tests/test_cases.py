@@ -41,6 +41,49 @@ def test_the_tools_verdict_agrees_with_the_expected_call(built):
         assert c["profiles"]["GBP"]["summary"]["verdict"] in expected[c["answer"]["call"]], c["id"]
 
 
+def test_cash_and_equity_add_up_from_year_to_year(built):
+    # A careful student will check: cash moves by free cash flow, borrowing, shares sold and dividends.
+    for c in built:
+        ys = [y["values"] for y in c["profiles"]["GBP"]["years"]]
+        for a, b in zip(ys, ys[1:]):
+            moved = b["fcf"] + b["total_debt"] - a["total_debt"] + b["equity_raised"] - b["dividends"]
+            assert b["cash"] - a["cash"] == pytest.approx(moved, abs=10), c["id"]
+            kept = b["net_income"] + b["equity_raised"] - b["dividends"]
+            assert b["book_equity"] - a["book_equity"] == pytest.approx(kept, abs=10), c["id"]
+
+
+def test_no_company_asks_for_a_loan_its_own_cash_could_easily_cover(built):
+    for c in built:
+        if c["answer"]["call"] != "decline" or "payouts" in c["answer"]["key_risks"]:
+            asked = float(re.search(r"\{m:(\d+)\}", c["ask"]).group(1))
+            assert c["profiles"]["GBP"]["years"][-1]["values"]["cash"] < 2 * asked, c["id"]
+
+
+def test_dividends_beyond_free_cash_flow_are_always_a_key_risk(built):
+    for c in built:
+        ys = [y["values"] for y in c["profiles"]["GBP"]["years"]][1:]
+        paid = sum(y["dividends"] for y in ys)
+        if paid and paid > sum(y["fcf"] for y in ys):
+            assert "payouts" in c["answer"]["key_risks"], c["id"]
+
+
+def test_the_stress_includes_the_loan_being_asked_for(built):
+    c = next(c for c in built if c["id"] == "c5")
+    v = c["profiles"]["GBP"]["years"][-1]["values"]
+    loan = float(re.search(r"\{m:(\d+)\}", c["ask"]).group(1))
+    assert f"{(v['total_debt'] + loan) / v['ebitda']:.1f}× with the new loan" in c["answer"]["why"]
+    assert "with the new loan included" in c["answer"]["twist"]
+
+
+def test_only_the_debt_being_refinanced_moves_to_the_new_rate(built):
+    c = next(c for c in built if c["id"] == "c3")
+    v, wall = c["profiles"]["GBP"]["years"][-1]["values"], c["profiles"]["GBP"]["maturities"]
+    new = wall["due_2y"] * 0.08 + (v["total_debt"] - wall["due_2y"]) * 0.032
+    shown = [float(x) for x in re.findall(r"\{m:(\d+)\}", c["answer"]["twist"])]
+    assert shown[2] == pytest.approx(new, abs=10)
+    assert "8% today" in c["description"]  # the student is given the rate
+
+
 def test_calls_and_texts_are_well_formed(built):
     calls = {cid for cid, _ in cases.CALLS}
     for c in built:

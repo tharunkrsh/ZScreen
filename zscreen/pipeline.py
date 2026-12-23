@@ -408,8 +408,15 @@ def build_profile(
         snap.risk_profile = None
         snap.group_ratings = {}
         snap.headline = "Not rated: operating-company credit ratios don't apply to financial companies."
+        plain = {}
         for m in profile["metrics"]:
             m["rating"] = verdicts.NA
+            # The figure without the judgement: "thin interest cover" means nothing for a bank,
+            # whose interest is the cost of what it lends.
+            hist = metric_hist[m["key"]]
+            text = verdicts.reading(metrics.BY_KEY[m["key"]], hist[-1], verdicts.NA, verdicts.NA)
+            plain[m["reading"]] = m["reading"] = text
+        snap.key_points = [plain.get(p, p) for p in snap.key_points]
     profile["snapshot"] = {
         "overall": snap.overall,
         "headline": snap.headline,
@@ -442,18 +449,32 @@ def maturity_wall(ex: Extraction) -> dict[str, Any] | None:
                 "amount": _num(m.get(k))} for i, k in enumerate(MATURITY_BUCKETS)]
     scheduled = sum(v for v in m.values())
     due_2y = m["y1"] + m["y2"]
+    share, share_of = _due_share(due_2y, scheduled, ex.values.get("total_debt"), len(m) == len(MATURITY_BUCKETS))
     return {
         "period_end": ex.period_end.isoformat(),
         "fiscal_year": fy,
         "buckets": buckets,
         "scheduled_total": _num(scheduled),
         "due_2y": _num(due_2y),
-        "share_2y": _num(due_2y / scheduled) if scheduled > 0 else None,
-        "cash": _num(ex.values.get("cash")),
+        "share_2y": _num(share),
+        "share_of": share_of,
+        "cash": _num(metrics.liquid_assets(ex.values)),
+        "cash_label": metrics.liquid_words(ex.values),
         "operating_cash_flow": _num(ex.values.get("operating_cash_flow")),
         "complete": len(m) == len(MATURITY_BUCKETS),
         "source": "Debt maturity table in the annual report's debt note (principal; excludes leases and discounts)",
     }
+
+
+def _due_share(due: float, scheduled: float, total_debt: float | None, complete: bool) -> tuple[float | None, str | None]:
+    """(share due within two years, what it's a share of). The table's own total is the base only
+    when the table has every year and accounts for the debt on the balance sheet; a table with gaps
+    would overstate the share, so total debt is used instead (Boeing, 2025: no "after five years")."""
+    if complete and scheduled > 0 and (not total_debt or scheduled >= 0.9 * total_debt):
+        return due / scheduled, "scheduled debt"
+    if total_debt and total_debt >= due:
+        return due / total_debt, "total debt"
+    return None, None
 
 
 def maturity_points(wall: dict[str, Any] | None, currency: str = "USD") -> tuple[list[str], list[str], list[str]]:
@@ -467,13 +488,14 @@ def maturity_points(wall: dict[str, Any] | None, currency: str = "USD") -> tuple
     due, cash, share = wall["due_2y"], wall["cash"], wall["share_2y"]
     fy = wall["fiscal_year"]
     years = f"{fy + 1}-{str(fy + 2)[-2:]}"
-    pct = f" ({share:.0%} of scheduled debt)" if share is not None else ""
+    pct = f" ({share:.0%} of {wall.get('share_of') or 'scheduled debt'})" if share is not None else ""
+    liquid = wall.get("cash_label") or "cash"
     if cash is not None and due > cash:
-        against = [f"{_bn(due)} of debt falls due in {years}{pct}, more than its {_bn(cash)} of cash: "
+        against = [f"{_bn(due)} of debt falls due in {years}{pct}, more than its {_bn(cash)} of {liquid}: "
                    "it relies on refinancing or cash flow to repay it."]
         return [], against, [f"How will the {_bn(due)} due in {years} be refinanced or repaid?"]
     if cash is not None:
-        return [f"Cash of {_bn(cash)} covers the {_bn(due)} of debt due in {years}."], [], []
+        return [f"{liquid.capitalize()} of {_bn(cash)} {'cover' if ' and ' in liquid else 'covers'} the {_bn(due)} of debt due in {years}."], [], []
     return [], [], []
 
 

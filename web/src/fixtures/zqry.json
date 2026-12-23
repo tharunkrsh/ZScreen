@@ -1987,7 +1987,7 @@
       "note": "",
       "rating": "weak",
       "trend": "deteriorating",
-      "reading": "Revenue fell 4.0% on the prior year, growth slowing.",
+      "reading": "Revenue fell 4.0% on the prior year, a steeper fall than two years earlier.",
       "formula": "Sales / prior-year sales - 1",
       "higher_is_better": true,
       "thresholds": {
@@ -2286,7 +2286,7 @@
     "key_points": [
       "Debt is 4.1x EBITDA: high leverage, worsening over 3 years.",
       "Cash covers debt due within a year 0.7x: refinancing needed for near-term maturities, worsening over 3 years.",
-      "Revenue fell 4.0% on the prior year, growth slowing."
+      "Revenue fell 4.0% on the prior year, a steeper fall than two years earlier."
     ],
     "group_ratings": {
       "Leverage": "weak",
@@ -2301,7 +2301,7 @@
       "weak": 5,
       "n/a": 0
     },
-    "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (60%, 45%, 30%, 20%, 12%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating.",
+    "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (50%, 35%, 25%, 15%, 10%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating.",
     "risk_profile": {
       "level": 6,
       "key": "highly_leveraged",
@@ -2317,14 +2317,14 @@
         {
           "label": "Operating cash flow / debt",
           "display": "17%",
-          "level": 5,
-          "key": "aggressive"
+          "level": 4,
+          "key": "significant"
         }
       ],
       "adjustments": [
         "One level weaker: tight liquidity."
       ],
-      "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (60%, 45%, 30%, 20%, 12%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating."
+      "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (50%, 35%, 25%, 15%, 10%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating."
     }
   },
   "warnings": [],
@@ -2346,7 +2346,7 @@
       "Debt is 4.1x EBITDA: high leverage, worsening over 3 years.",
       "Net debt is 3.7x EBITDA: high net leverage, worsening over 3 years.",
       "Cash covers debt due within a year 0.7x: refinancing needed for near-term maturities, worsening over 3 years.",
-      "Revenue fell 4.0% on the prior year, growth slowing.",
+      "Revenue fell 4.0% on the prior year, a steeper fall than two years earlier.",
       "$977m of debt falls due in 2025-26 (30% of scheduled debt), more than its $318m of cash: it relies on refinancing or cash flow to repay it."
     ],
     "trend": "Over the last three years 0 of 14 metrics improved and 14 worsened. The direction of travel is negative.",
@@ -2395,7 +2395,9 @@
     "scheduled_total": 3223788132.0,
     "due_2y": 976807804.0,
     "share_2y": 0.3030000000012408,
+    "share_of": "scheduled debt",
     "cash": 317614594.0,
+    "cash_label": "cash",
     "operating_cash_flow": 543070138.0,
     "complete": true,
     "source": "Debt maturity table in the annual report's debt note (principal; excludes leases and discounts)"

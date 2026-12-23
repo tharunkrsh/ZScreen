@@ -24,7 +24,7 @@ describe('how the rating is worked out', () => {
 
   it('lists the six bands', () => {
     const html = show(qry);
-    for (const band of ['below 1.5×', '1.5–2×', '4–5×', 'above 5×', 'above 60%', '45–60%', '12–20%', 'below 12%']) expect(html).toContain(band);
+    for (const band of ['below 1.5×', '1.5–2×', '4–5×', 'above 5×', 'above 50%', '35–50%', '10–15%', 'below 10%']) expect(html).toContain(band);
   });
 
   it('leaves words such as "no debt" out of the formulas', () => {

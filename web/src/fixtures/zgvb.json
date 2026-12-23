@@ -796,7 +796,7 @@
       "note": "",
       "rating": "n/a",
       "trend": "stable",
-      "reading": "Debt funds 38.7% of capital: conservative capital structure, stable over 3 years.",
+      "reading": "Debt funds 38.7% of capital.",
       "formula": "Total debt / (total debt + book equity)",
       "higher_is_better": false,
       "thresholds": {
@@ -953,7 +953,7 @@
       "note": "",
       "rating": "n/a",
       "trend": "stable",
-      "reading": "EBIT covers interest 1.9x: thin interest cover, stable over 3 years.",
+      "reading": "EBIT covers interest 1.9x.",
       "formula": "EBIT / interest expense",
       "higher_is_better": true,
       "thresholds": {
@@ -1179,10 +1179,10 @@
       "unit": "x",
       "value": null,
       "display": "n/a",
-      "note": "no short-term debt due",
+      "note": "no figure found for debt due within a year",
       "rating": "n/a",
       "trend": "n/a",
-      "reading": "No short-term debt due.",
+      "reading": "No figure found for debt due within a year.",
       "formula": "(Cash + short-term investments) / debt due within a year",
       "higher_is_better": true,
       "thresholds": {
@@ -1339,7 +1339,7 @@
       "note": "",
       "rating": "n/a",
       "trend": "improving",
-      "reading": "Operating margin of 66.3%: high, improving over 3 years.",
+      "reading": "Operating margin of 66.3%.",
       "formula": "EBIT / sales",
       "higher_is_better": true,
       "thresholds": {
@@ -1417,7 +1417,7 @@
       "note": "",
       "rating": "n/a",
       "trend": "stable",
-      "reading": "Return on assets of 1.6%: weak, stable over 3 years.",
+      "reading": "Return on assets of 1.6%.",
       "formula": "Net income / total assets",
       "higher_is_better": true,
       "thresholds": {
@@ -1495,7 +1495,7 @@
       "note": "",
       "rating": "n/a",
       "trend": "stable",
-      "reading": "Revenue grew 8.4% on the prior year, a steady pace.",
+      "reading": "Revenue grew 8.4% on the prior year.",
       "formula": "Sales / prior-year sales - 1",
       "higher_is_better": true,
       "thresholds": {
@@ -1571,7 +1571,7 @@
       "note": "",
       "rating": "n/a",
       "trend": "improving",
-      "reading": "Free cash flow is 28.1% of debt: could repay debt quickly, improving over 3 years.",
+      "reading": "Free cash flow is 28.1% of debt.",
       "formula": "(Operating cash flow - capex) / total debt",
       "higher_is_better": true,
       "thresholds": {
@@ -1651,7 +1651,7 @@
       "note": "",
       "rating": "n/a",
       "trend": "stable",
-      "reading": "Free cash flow margin of 26.8%: strong cash conversion, stable over 3 years.",
+      "reading": "Free cash flow margin of 26.8%.",
       "formula": "(Operating cash flow - capex) / sales",
       "higher_is_better": true,
       "thresholds": {
@@ -1727,9 +1727,9 @@
     "overall": "n/a",
     "headline": "Not rated: operating-company credit ratios don't apply to financial companies.",
     "key_points": [
-      "EBIT covers interest 1.9x: thin interest cover, stable over 3 years.",
-      "Return on assets of 1.6%: weak, stable over 3 years.",
-      "Debt funds 38.7% of capital: conservative capital structure, stable over 3 years."
+      "EBIT covers interest 1.9x.",
+      "Return on assets of 1.6%.",
+      "Debt funds 38.7% of capital."
     ],
     "group_ratings": {},
     "counts": {
@@ -1738,7 +1738,7 @@
       "weak": 2,
       "n/a": 7
     },
-    "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (60%, 45%, 30%, 20%, 12%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating.",
+    "method": "Two ratios set the level, from 1 (safest) to 6 (riskiest): debt / EBITDA (cut-offs 1.5x, 2x, 3x, 4x, 5x) and operating cash flow / debt (50%, 35%, 25%, 15%, 10%). The two levels are averaged and rounded up. EBITDA below 3x interest adds one level, and so does tight liquidity. Operating profit below interest means level 3 at best. An Altman Z or Z'' score in the Distress zone means level 5 at best. Financial risk only; not a credit rating.",
     "risk_profile": null
   },
   "warnings": [],

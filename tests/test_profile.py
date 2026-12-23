@@ -135,6 +135,21 @@ def test_maturity_points_flag_debt_due_beyond_cash():
     assert pro and not against and not qs
 
 
+def test_maturity_wall_counts_short_term_investments_and_never_overstates_the_share():
+    # Boeing, 2025: $18.5bn of short-term investments beside $10.9bn of cash, and a table with no
+    # "after five years" line, so the table's own total can't be the base.
+    from zscreen.pipeline import maturity_points, maturity_wall
+    ex = _wall_ex(10.9e9, y1=8.4e9, y2=4.4e9, y3=2.7e9, y4=2.5e9, y5=5.3e9)
+    ex.values.update(short_term_investments=18.5e9, total_debt=54.1e9)
+    w = maturity_wall(ex)
+    assert w["cash"] == 29.4e9 and w["cash_label"] == "cash and short-term investments"
+    assert w["share_of"] == "total debt" and round(w["share_2y"], 2) == 0.24
+    pro, against, _ = maturity_points(w)
+    assert not against and pro == ["Cash and short-term investments of $29.4bn cover the $12.8bn of debt due in 2026-27."]
+    del ex.values["total_debt"]
+    assert maturity_wall(ex)["share_2y"] is None
+
+
 def test_demo_profile_has_a_maturity_wall(demo):
     p = _profile(demo, "ZQRY")
     assert p["maturities"] is None or p["maturities"]["buckets"][0]["amount"] > 0
@@ -145,3 +160,5 @@ def test_financial_company_has_no_ratings_anywhere(demo):
     assert p["snapshot"]["group_ratings"] == {}
     assert {m["rating"] for m in p["metrics"]} == {"n/a"}
     assert p["peer_groups"] == []
+    words = " ".join([m["reading"] for m in p["metrics"]] + p["snapshot"]["key_points"])
+    assert "interest cover" not in words and "leverage" not in words

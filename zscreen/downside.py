@@ -69,7 +69,11 @@ def build(profile: dict[str, Any]) -> dict[str, Any] | None:
     lines = []
     if interest:
         uncovered = _first_fall(values, lambda v: v["ebit"] < interest)
-        if uncovered is not None:
+        if ebit < interest:
+            lines.append(f"Operating profit already falls short of the {year} interest bill.")
+        elif uncovered == 1:
+            lines.append(f"Operating profit only just covers the {year} interest bill: a 1% fall would leave it short.")
+        elif uncovered is not None:
             lines.append(f"Operating profit could fall {uncovered - 1}% before it stops covering the "
                          f"{year} interest bill.")
     # The first ratio to turn weak, if any does before profit is wiped out.

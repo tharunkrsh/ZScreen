@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .metrics import liquid_assets, liquid_words
 from .verdicts import ADEQUATE, DETERIORATING, IMPROVING, NA, STABLE, STRONG, TREND_YEARS, WEAK
 
 VERDICT = {STRONG: "Strong", ADEQUATE: "Adequate", WEAK: "Weak"}
@@ -25,11 +26,26 @@ ROWS = (("debt", "Debt", "debt_to_ebitda"),
 
 _DEBT_WORD = {STRONG: "Low", ADEQUATE: "Moderate", WEAK: "High"}
 _LIQ_WORD = {STRONG: "Ample", ADEQUATE: "Adequate", WEAK: "Tight"}
-_NO_FIGURE = {
-    "debt": "The filing reports no total debt figure",
-    "interest_cover": "The filing reports no interest figure",
-    "liquidity": "The filing reports no short-term assets or obligations",
-}
+# Why a row can't be measured. "Couldn't find", never "the filing has none": a company may report
+# the figure by segment or under its own tag.
+_NOT_FOUND = "ZScreen couldn't find {} in the filing"
+
+
+def _why_missing(key: str, m: dict[str, Any]) -> str:
+    inputs = m.get("inputs") or {}
+    if key == "interest_cover":
+        if m.get("note") == "no debt and no interest expense":
+            return "No debt, so no interest to pay"
+        if inputs.get("interest_expense") is not None and inputs.get("ebit") is None:
+            return _NOT_FOUND.format("an operating profit figure")
+        return _NOT_FOUND.format("an interest figure")
+    if key == "debt":
+        if inputs.get("total_debt") is not None:
+            return _NOT_FOUND.format("an operating earnings figure")
+        return _NOT_FOUND.format("a total debt figure")
+    return _NOT_FOUND.format("short-term assets and obligations")
+
+
 # Clauses for the one-sentence reasoning, by row and rating.
 _CLAUSE = {
     ("debt", STRONG): "debt is modest relative to earnings",
@@ -95,7 +111,11 @@ def _debt_from_risk(risk: dict[str, Any]) -> dict[str, Any] | None:
                 parts.append(f"debt equals {v:,.1f} {'year' if round(v, 1) == 1 else 'years'} of operating earnings")
         elif b["label"] == "Operating cash flow / debt":
             pct = float(shown.rstrip("%"))
-            if pct >= 100:
+            if shown.startswith("-"):
+                parts.append("operations used more cash than they brought in")
+            elif pct == 0:
+                parts.append(f"a year's operating cash flow would repay less than 1% of {'it' if parts else 'debt'}")
+            elif pct >= 100:
                 parts.append("a year's operating cash flow exceeds it" if parts
                              else "a year's operating cash flow exceeds all debt")
             else:
@@ -118,7 +138,7 @@ def _row(profile: dict[str, Any], key: str, label: str, metric_key: str, year: i
     rating, value = m.get("rating", NA), m.get("value")
     row: dict[str, Any] = {"key": key, "label": label, "metric": metric_key, "rating": rating}
     if value is None or rating == NA:
-        return {**row, "rating": NA, "result": "Not measurable", "evidence": _NO_FIGURE[key]}
+        return {**row, "rating": NA, "result": "Not measurable", "evidence": _why_missing(key, m)}
     if key == "debt":
         years = "year" if round(value, 1) == 1 else "years"
         evidence = (f"Debt equals {value:,.1f} {years} of operating earnings" if value > 0
@@ -296,7 +316,10 @@ def check_next(profile: dict[str, Any]) -> list[dict[str, str]] | None:
 
     fcf = values.get("fcf")
     if fcf is None:
-        out.append({"label": "Free cash flow", "text": "Not measurable: the filing lacks operating cash flow or capital spending"})
+        lacks = [w for k, w in (("operating_cash_flow", "operating cash flow"), ("capex", "capital spending"))
+                 if values.get(k) is None]
+        out.append({"label": "Free cash flow",
+                    "text": f"Not measurable: {_NOT_FOUND.format(' or '.join(lacks) or 'the cash flow figures')}"})
     elif fcf < 0:
         out.append({"label": "Free cash flow", "text": f"{money(fcf, _cur(profile))} in {year}: the business used more cash than it made"})
     else:
@@ -305,7 +328,7 @@ def check_next(profile: dict[str, Any]) -> list[dict[str, str]] | None:
     cover = _metric(profile, "ebit_interest") or {}
     ebit, interest = (cover.get("inputs") or {}).get("ebit"), (cover.get("inputs") or {}).get("interest_expense")
     if cover.get("value") is None and not interest:
-        out.append({"label": "Interest cover", "text": "Not measurable: the filing reports no interest figure"})
+        out.append({"label": "Interest cover", "text": f"Not measurable: {_why_missing('interest_cover', cover)}"})
     elif ebit is not None and ebit <= 0:
         out.append({"label": "Interest cover", "text": f"Not covered: an operating loss against {money(interest, _cur(profile))} of interest in {year}"})
     elif cover.get("value") is not None:
@@ -316,11 +339,13 @@ def check_next(profile: dict[str, Any]) -> list[dict[str, str]] | None:
         fy = wall["fiscal_year"]
         text = f"{money(wall['due_2y'], _cur(profile))} due in {fy + 1}-{str(fy + 2)[-2:]}"
         if wall.get("cash") is not None:
-            text += f", against {money(wall['cash'], _cur(profile))} of cash"
+            text += f", against {money(wall['cash'], _cur(profile))} of {wall.get('cash_label') or 'cash'}"
         out.append({"label": "Debt due within two years", "text": text})
     elif values.get("debt_current") is not None:
+        have = {k: v for k, v in values.items() if v is not None}
+        liquid = liquid_assets(have)
         out.append({"label": "Debt due within a year", "text": f"{money(values['debt_current'], _cur(profile))} at the end of {year}"
-                    + (f", against {money(values['cash'], _cur(profile))} of cash" if values.get("cash") is not None else "")})
+                    + (f", against {money(liquid, _cur(profile))} of {liquid_words(have)}" if liquid is not None else "")})
     else:
         out.append({"label": "Debt due soon", "text": "Not measurable: no debt maturity table could be read from the filing"})
     return out

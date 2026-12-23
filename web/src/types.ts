@@ -49,7 +49,10 @@ export type FieldKey =
   | 'inventory'
   | 'total_debt'
   | 'debt_current'
-  | 'net_debt';
+  | 'net_debt'
+  /** Practice cases only: not read from real filings. */
+  | 'dividends'
+  | 'equity_raised';
 
 /** Values present for a year. Missing fields are simply absent. */
 export type FieldValues = Partial<Record<FieldKey, number>>;
@@ -326,7 +329,11 @@ export interface MaturityWall {
   scheduled_total: number | null;
   due_2y: number | null;
   share_2y: number | null;
+  /** What share_2y is a share of: "scheduled debt", or "total debt" when the table has gaps. */
+  share_of?: string | null;
+  /** Cash plus short-term investments; cash_label says which. */
   cash: number | null;
+  cash_label?: string;
   operating_cash_flow: number | null;
   complete: boolean;
   source: string;

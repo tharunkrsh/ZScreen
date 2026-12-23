@@ -69,7 +69,15 @@ def test_missing_da_means_no_ebitda_metrics():
 def test_no_debt_tagged_is_not_available():
     v = {k: x for k, x in C.items() if k not in ("total_debt", "debt_current")}
     m = compute(v)
-    assert m["debt_to_ebitda"].value is None and m["debt_to_ebitda"].note == "no debt tagged"
+    assert m["debt_to_ebitda"].value is None and m["debt_to_ebitda"].note == "total debt figure not found"
+
+
+def test_missing_short_term_debt_is_not_reported_as_none_due():
+    # Ford, GM (2025): no figure in the data, and billions actually due.
+    v = {k: x for k, x in C.items() if k != "debt_current"}
+    assert compute(v)["cash_to_st_debt"].note == "no figure found for debt due within a year"
+    assert compute({**C, "debt_current": 0})["cash_to_st_debt"].note == "no debt due within a year"
+    assert compute({**v, "total_debt": 0})["cash_to_st_debt"].note == "no debt due within a year"
 
 
 def test_net_cash_is_negative_net_leverage():

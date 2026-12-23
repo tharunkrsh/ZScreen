@@ -140,6 +140,8 @@ export const FIELD_LABELS: Record<FieldKey, string> = {
   total_debt: 'Total debt',
   debt_current: 'Debt due within a year',
   net_debt: 'Net debt',
+  dividends: 'Dividends paid',
+  equity_raised: 'New shares sold',
 };
 
 export function fieldLabel(key: string): string {

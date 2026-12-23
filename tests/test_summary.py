@@ -104,6 +104,23 @@ def test_liquidity_lifted_by_cash_says_so():
                                "but cash covers the debt due within a year 3.1×")
 
 
+def test_cash_outflow_is_not_a_negative_repayment():
+    p = _profile("weak", [_metric("debt_to_ebitda", 3.1, "adequate")], risk=_risk(5, cfo_debt="-28%"))
+    assert _rows(summary.build(p))["debt"]["evidence"] == ("Debt equals 3.1 years of operating earnings; "
+                                                          "operations used more cash than they brought in")
+    p = _profile("weak", [_metric("debt_to_ebitda", 3.1, "adequate")], risk=_risk(5, cfo_debt="0%"))
+    assert _rows(summary.build(p))["debt"]["evidence"].endswith("would repay less than 1% of it")
+
+
+def test_a_missing_figure_is_never_blamed_on_the_filing():
+    p = _profile("weak", [_metric("ebit_interest", None, "n/a", inputs={"ebit": 5e9}),
+                          _metric("current_ratio", 1.1, "adequate")])
+    assert _rows(summary.build(p))["interest_cover"]["evidence"] == "ZScreen couldn't find an interest figure in the filing"
+    # Verizon, 2025: only capital spending wasn't found.
+    q = summary.check_next(_with_altman(p, "Grey", {"operating_cash_flow": 37e9}))
+    assert q[0]["text"] == "Not measurable: ZScreen couldn't find capital spending in the filing"
+
+
 def _with_altman(p, zone, values, wall=None):
     p["altman"] = {"primary_zone": zone}
     p["years"][-1]["values"] = values
