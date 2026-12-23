@@ -475,6 +475,8 @@ export interface PracticeAnswer {
   twist: string;
   /** Risks the figures show, worked out from the accounts. */
   key_risks: string[];
+  /** A one-page credit memo to compare your own with. Missing in older data. */
+  model?: { title: string; points: string[] }[];
   /** For every risk on the checklist: the figures that show it, or show it isn't there. */
   findings: Record<string, string>;
 }

@@ -178,13 +178,13 @@ function AnswerForm({
         </div>
       </fieldset>
       <label className="mt-4 block text-sm font-semibold text-ink" htmlFor="case-notes">
-        Your reasoning
+        Your notes
       </label>
       <textarea
         id="case-notes"
         rows={6}
         className="mt-1.5 w-full rounded-md border border-rule bg-surface p-2 text-sm text-ink"
-        placeholder="What decides it, and what terms would you want?"
+        placeholder="Your recommendation, the figures that decide it, the main risks, your terms, and how the loan gets repaid."
         value={state.notes}
         onChange={(e) => onChange({ notes: e.target.value })}
       />
@@ -260,12 +260,55 @@ function Reveal({ c, index, state, currency }: { c: PracticeCase; index: Practic
           <tbody>{index.risks.map(row)}</tbody>
         </table>
       </div>
-      {state.notes && (
-        <div className="mt-4">
-          <p className="text-sm font-semibold text-ink">Your reasoning</p>
-          <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink-2">{state.notes}</p>
+    </section>
+  );
+}
+
+/** A finished one-page memo, with the reader's own notes beside it. */
+function ModelAnswer({ c, notes, currency }: { c: PracticeCase; notes: string; currency: string }) {
+  const model = c.answer.model;
+  if (!model) return null;
+  return (
+    <section aria-labelledby="model-title" className="panel p-4 sm:p-5">
+      <h2 id="model-title" className="font-serif text-2xl font-semibold text-ink">
+        Model answer
+      </h2>
+      <p className="mt-1 max-w-prose text-sm text-ink-3">
+        A one-page credit memo, written as the lender. It’s one good answer, not the only one: other loan amounts and limits can be
+        right if you can defend them.
+      </p>
+      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="max-w-prose space-y-5">
+          {model.map((s) => (
+            <section key={s.title}>
+              <h3 className="font-semibold text-ink">{s.title}</h3>
+              {s.points.length === 1 ? (
+                <p className="mt-1 leading-relaxed text-ink-2">{fillMoney(s.points[0], currency)}</p>
+              ) : (
+                <ul className="mt-1 list-disc space-y-1.5 pl-5 leading-relaxed text-ink-2 marker:text-ink-3">
+                  {s.points.map((p) => (
+                    <li key={p}>{fillMoney(p, currency)}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
         </div>
-      )}
+        <div className="order-first lg:order-none lg:sticky lg:top-4 lg:self-start">
+          <section aria-labelledby="mine-title" className="rounded-lg border border-rule bg-surface-2 p-4">
+            <h3 id="mine-title" className="font-semibold text-ink">
+              Your notes
+            </h3>
+            {notes.trim() ? (
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-2">{notes}</p>
+            ) : (
+              <p className="mt-1 text-sm leading-relaxed text-ink-3">
+                You didn’t write any. On your next case, write yours first, then compare the two.
+              </p>
+            )}
+          </section>
+        </div>
+      </div>
     </section>
   );
 }
@@ -360,6 +403,7 @@ function CaseView({ c, index }: { c: PracticeCase; index: PracticeIndex }) {
         {state.revealed && (
           <div ref={answerRef} className="mt-6 scroll-mt-4 space-y-4">
             <Reveal c={c} index={index} state={state} currency={currency} />
+            <ModelAnswer c={c} notes={state.notes} currency={currency} />
             <h2 className="font-serif text-2xl font-semibold text-ink">The full analysis</h2>
             {profile.summary && <SummaryCard summary={profile.summary} />}
             {profile.one_offs && <OneOffCard oneOffs={profile.one_offs} practice />}

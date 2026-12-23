@@ -4,6 +4,7 @@ import re
 import pytest
 
 from zscreen import cases
+from zscreen.model_answers import NO_TITLES, TITLES
 
 TOKEN = re.compile(r"\{m:-?\d+\}")
 
@@ -158,10 +159,76 @@ def test_calls_and_texts_are_well_formed(built):
     for c in built:
         a = c["answer"]
         assert a["call"] in calls and set(a["acceptable"]) <= calls and a["call"] not in a["acceptable"]
-        for text in (c["description"], c["ask"], a["why"], a["twist"], *a["findings"].values()):
+        memo = [p for s in a["model"] for p in s["points"]]
+        for text in (c["description"], c["ask"], a["why"], a["twist"], *a["findings"].values(), *memo):
             assert "{" not in TOKEN.sub("", text) and "}" not in TOKEN.sub("", text), text
             assert not re.search(r"\b(None|nan|inf)\b", text), text
         assert set(a["findings"]) == {r for r, _ in cases.RISKS}
+
+
+def _memo(built, case_id):
+    c = next(c for c in built if c["id"] == case_id)
+    return c, c["profiles"]["GBP"]["years"][-1]["values"], {s["title"]: " ".join(s["points"]) for s in c["answer"]["model"]}
+
+
+def test_every_model_answer_fits_a_page_and_agrees_with_the_call(built):
+    starts = {"lend": "Lend the", "conditions": "Lend ", "decline": "Decline the"}
+    for c in built:
+        memo, call = c["answer"]["model"], c["answer"]["call"]
+        assert [s["title"] for s in memo] == list(NO_TITLES if call == "decline" else TITLES), c["id"]
+        assert memo[0]["points"][0].startswith(starts[call]), c["id"]
+        assert 200 <= sum(len(p.split()) for s in memo for p in s["points"]) <= 330, c["id"]
+        ways = memo[-1]["points"]
+        assert ways[0].startswith("First:") and ways[1].startswith("Second:"), c["id"]
+
+
+def test_model_answers_quote_the_same_ratios_as_the_short_answers(built):
+    # Each of these is worked out separately in cases.py and model_answers.py.
+    for case_id, quoted in {"c1": ["6.0×", "1.2×"], "c3": ["5.3×", "2.6×"], "c13": ["5.6×", "2.8×", "66%"],
+                            "c14": ["2.1×"], "c5": ["4.4×"], "c15": ["4.1×", "2.4×"], "c4": ["17 months"]}.items():
+        c, _, memo = _memo(built, case_id)
+        for q in quoted:
+            assert q in memo["The figures"] and q in c["answer"]["why"] + c["answer"]["twist"], (case_id, q)
+
+
+def test_model_answer_figures(built):
+    c, v, memo = _memo(built, "c2")  # the fire year would pass the proposed covenants
+    fire = c["profiles"]["GBP"]["years"][4]["values"]
+    loan = _tokens(c["ask"])[0]
+    assert (v["total_debt"] + loan) / fire["ebitda"] < 2.5 and fire["ebit"] / (v["interest_expense"] + loan * 0.06) > 4
+
+    # Dividends must fall once old and new debt are both being repaid.
+    due = [b["amount"] for b in c["profiles"]["GBP"]["maturities"]["buckets"]]
+    free = v["fcf"] - loan * 0.06 * 0.75 - loan / 5 - due[1]
+    assert f"fall by about {1 - free / v['dividends']:.0%}" in memo["Main risks"]
+
+    c, v, memo = _memo(built, "c11")
+    assert 1 < _tokens(c["ask"])[0] / -v["fcf"] < 2  # "lasts under two years"
+    assert v["receivables"] * 0.8 > v["total_debt"] + _tokens(c["ask"])[0]  # "barely more than"
+
+    c, v, memo = _memo(built, "c12")
+    homes = _tokens(memo["How the loan gets repaid"])[0]
+    assert homes == pytest.approx(v["asset_sales"] / 11, abs=10)
+    assert homes * (58 - 11) > v["total_debt"] + _tokens(c["ask"])[0]  # "may be worth more than its debt"
+
+    c, v, memo = _memo(built, "c14")
+    cash, loan, old, left = _tokens(memo["How the loan gets repaid"])
+    due = [b["amount"] for b in c["profiles"]["GBP"]["maturities"]["buckets"]]
+    assert old == pytest.approx(sum(due[:3]), abs=10) and left == pytest.approx(v["total_debt"] - old, abs=10)
+    assert cash > loan + old  # three years of cash covers both
+
+    c, v, memo = _memo(built, "c5")
+    lent, asked, own, cash = _tokens(memo["Recommendation"])
+    assert lent + own == asked and own < cash == v["cash"]
+
+    c, v, memo = _memo(built, "c15")
+    ours = _tokens(memo["Terms"])[1]
+    cash, us, old, low, *_ = _tokens(memo["How the loan gets repaid"])
+    due = [b["amount"] for b in c["profiles"]["GBP"]["maturities"]["buckets"]]
+    assert us == ours and old == pytest.approx(due[1], abs=10)
+    assert cash > low > us + old  # still covers old and new debt if profit is lower
+    lent, price, owners = _tokens(memo["Recommendation"])
+    assert lent + owners == price and {lent, owners} <= set(_tokens(c["answer"]["why"]))
 
 
 def test_the_same_cases_every_build(built):

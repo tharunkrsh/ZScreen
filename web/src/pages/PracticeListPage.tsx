@@ -25,7 +25,7 @@ export default function PracticeListPage() {
       <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.5rem]">Practice cases</h1>
       <p className="mt-3 max-w-prose text-[1.0625rem] leading-relaxed text-ink-2">
         Made-up companies, timed like the case study in a credit interview. Read the accounts, decide whether to lend and tick
-        the risks you see. Then reveal the answer: the full analysis, the twist, and which key risks you caught.
+        the risks you see. Then reveal the answer: the twist, which key risks you caught, and a one-page model answer to compare with yours.
       </p>
       <p className="mt-2 max-w-prose text-sm text-ink-3">Your answers stay in this browser. Nothing is sent anywhere.</p>
 

@@ -12,13 +12,15 @@ whichever currency the reader picks; each case carries a profile in pounds and o
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any, Callable
 
+from .case_text import m, nice
 from .demo import FactsBuilder
 from .edgar import EdgarError
 from .extract import PRETAX_TAGS
+from .model_answers import Facts, model_answer
 from .pipeline import build_profile
 from .prices import no_prices
 
@@ -40,19 +42,6 @@ RISKS: list[tuple[str, str]] = [
     ("one_off", "A one-off gain makes the latest profit look better than it is"),
 ]
 CALLS: list[tuple[str, str]] = [("lend", "Lend"), ("conditions", "Lend, with conditions"), ("decline", "Decline")]
-
-
-def m(v: float) -> str:
-    """A money token, formatted in the reader's currency by the browser."""
-    return f"{{m:{round(v)}}}"
-
-
-def nice(v: float) -> float:
-    """A round amount for a loan request: two significant figures (71.4m -> 71m, 1.27bn -> 1.3bn)."""
-    from math import floor, log10
-
-    step = 10 ** (floor(log10(abs(v))) - 1)
-    return round(v / step) * step
 
 
 # -- accounts ---------------------------------------------------------------------------------
@@ -204,6 +193,7 @@ class Draft:
     twist: str
     expected_risks: set[str]
     after: After | None = None  # when the loan buys another business: leverage and cover are judged after it
+    facts: dict[str, float] = field(default_factory=dict)  # for the model answer: the loan asked for, and so on
 
 
 def _grow(n: int, sales0: float, growth: list[float]) -> list[float]:
@@ -254,6 +244,7 @@ def _buyout_retailer(rng: random.Random, v: dict[str, Any]) -> Draft:
                f"stock. The private-equity owner took {m(f[lbo]['dividends'])} as a dividend that year, more than "
                "all the new borrowing (a dividend recapitalisation). Lenders are carrying the owner's return."),
         expected_risks={"high_leverage", "thin_cover", "shrinking", "payouts"},
+        facts=dict(ask=nice(last["sales"] * 0.04), dividend=f[lbo]["dividends"], dividend_year=yr + lbo),
     )
 
 
@@ -295,6 +286,7 @@ def _cyclical(rng: random.Random, v: dict[str, Any]) -> Draft:
                f"interest cover to {ebit_down / interest:.1f}×. Leave the new loan out and the downturn looks "
                "milder than it is."),
         expected_risks={"cyclical_peak", "shrinking"},
+        facts=dict(ask=loan, rate=NEW_LOAN_RATE, fall=fall, fall_year=LAST_YEAR - 5),
     )
 
 
@@ -332,6 +324,7 @@ def _refinancing_wall(rng: random.Random, v: dict[str, Any]) -> Draft:
                f"interest cover from {last['ebit'] / last['interest']:.1f}× to {last['ebit'] / new_interest:.1f}×. "
                "The later bonds keep their old rate until they fall due."),
         expected_risks={"refinancing", "tight_liquidity", "high_leverage"},
+        facts=dict(ask=nice(last["debt_cur"]), old_rate=OLD_RATE, new_rate=TODAY_RATE, payout=paid / earned),
     )
 
 
@@ -361,6 +354,7 @@ def _cash_burn(rng: random.Random, v: dict[str, Any]) -> Draft:
                "investors put in more money before then, the loan would be repaid from a fundraising that "
                "hasn't happened."),
         expected_risks={"cash_burn", "thin_cover", "high_leverage"},
+        facts=dict(ask=nice(last["sales"] * 0.15)),
     )
 
 
@@ -389,6 +383,7 @@ def _steady(rng: random.Random, v: dict[str, Any]) -> Draft:
         twist=(f"There isn't one. The {bad} dip was the fire, and the business recovered in a year. "
                "The trap is reading one bad year as a trend and declining a sound borrower."),
         expected_risks=set(),
+        facts=dict(ask=nice(last["sales"] * 0.06), bad_index=dip, bad_year=bad),
     )
 
 
@@ -424,6 +419,7 @@ def _outgrowing_cash(rng: random.Random, v: dict[str, Any]) -> Draft:
                f"{'more than' if freed > ask else 'close to'} the {m(ask)} it wants to borrow. Slow payment can also "
                "mean some invoices will never be paid, and then the profit isn't real either."),
         expected_risks={"cash_burn", "slow_cash"},
+        facts=dict(ask=ask),
     )
 
 
@@ -466,6 +462,8 @@ def _one_off_gain(rng: random.Random, v: dict[str, Any]) -> Draft:
                f"{(own - rent) / next_interest:.1f}× cover, before the new loan. Always strip "
                "out one-offs before you judge the ratios."),
         expected_risks={"one_off", "high_leverage", "thin_cover", "shrinking"},
+        facts=dict(ask=nice(last["sales"] * 0.08), rent=rent, next_interest=next_interest, sold_homes=11,
+                   peak_year=LAST_YEAR - n + 1 + max(range(n - 1), key=lambda i: f[i]["ebit"])),
     )
 
 
@@ -505,6 +503,7 @@ def _regulated(rng: random.Random, v: dict[str, Any]) -> Draft:
                "fines for poor service, or owners who borrow "
                "up to the cap to pay themselves dividends."),
         expected_risks={"high_leverage"},
+        facts=dict(ask=ask, rate=0.055, network=rab, review=LAST_YEAR + 5),
     )
 
 
@@ -547,6 +546,7 @@ def _shrinking_market(rng: random.Random, v: dict[str, Any]) -> Draft:
                "refinance that. ZScreen's "
                "credit profile looks healthy because it measures the past."),
         expected_risks={"shrinking"},
+        facts=dict(ask=loan, fall=fall),
     )
 
 
@@ -592,6 +592,8 @@ def _acquisition(rng: random.Random, v: dict[str, Any]) -> Draft:
                "looks healthy because it reads today's accounts, before the deal."),
         expected_risks={"high_leverage", "thin_cover"},
         after=after,
+        facts=dict(ask=price, room=room, rate=rate, t_ebit=t_ebit, t_da=t_da, saving=saving, lev_full=lev,
+                   cover_full=after.ebit / after.interest),
     )
 
 
@@ -747,6 +749,8 @@ def build_case(case_id: str, pattern: str, variant: dict[str, Any]) -> dict[str,
                                one_off_gain=round(a["gain"]), asset_sales=round(a["proceeds"]))
     findings = risk_findings(profiles["GBP"], draft.after)
     key = sorted(r for r, (hit, _) in findings.items() if hit)
+    last = draft.accounts[-1]
+    due = [last["debt_cur"], *((last["debt"] - last["debt_cur"]) * share for share in draft.maturity)]
     return {
         "id": case_id,
         "name": draft.name,
@@ -765,6 +769,7 @@ def build_case(case_id: str, pattern: str, variant: dict[str, Any]) -> dict[str,
             "key_risks": key,
             "expected_risks": sorted(draft.expected_risks),
             "findings": {r: text for r, (_, text) in findings.items()},
+            "model": model_answer(pattern, Facts(draft.accounts, due, LAST_YEAR, draft.facts)),
         },
         "profiles": profiles,
     }

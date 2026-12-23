@@ -38,7 +38,50 @@
    "payouts": "In 2021 debt rose 4.0× and {m:683807242} was paid to the owners.",
    "slow_cash": "Customers owe 7 days of sales in 2025, against 7 in 2022; stock is 62 days of sales, against 62.",
    "one_off": "No one-off gain in the accounts."
-  }
+  },
+  "model": [
+   {
+    "title": "Recommendation",
+    "points": [
+     "Decline the {m:71000000} facility. The company already owes more than its profit can support, and we would be repaid after its existing lenders."
+    ]
+   },
+   {
+    "title": "The business",
+    "points": [
+     "A chain of 62 department stores, owned by a private-equity firm. Sales are flat to falling and online sellers compete on price, so it can't easily raise prices to rebuild its margin."
+    ]
+   },
+   {
+    "title": "The figures",
+    "points": [
+     "Debt is {m:842303222}, or 6.0× EBITDA. With our facility fully used it would be 6.6×. Operating profit covers interest 1.2×. Free cash flow was {m:16994511}, so the company could repay only 2% of its debt in a year. It held {m:75240306} of cash, but that was just after Christmas, when a shop has the most."
+    ]
+   },
+   {
+    "title": "Main risks",
+    "points": [
+     "Profit: a 14% fall in operating profit would leave interest uncovered, and the operating margin has fallen every year.",
+     "Our place in the queue: existing lenders have first claim on the property and the stock.",
+     "The owner: it took {m:683807242} out in 2021, paid for with new debt. It could do so again.",
+     "Refinancing: {m:600141046} falls due in 2030, which this company couldn't refinance on today's figures."
+    ]
+   },
+   {
+    "title": "What would change the answer",
+    "points": [
+     "The owner puts in the {m:71000000} itself.",
+     "Or a smaller loan for this season only: we get first claim on the new stock, the existing lenders agree to that in writing, we lend no more than half of what the stock cost, it is repaid by the end of January, and no dividends are paid while we are owed money."
+    ]
+   },
+   {
+    "title": "How the loan gets repaid",
+    "points": [
+     "First: Christmas sales. One poor season would be enough to stop that.",
+     "Second: selling the stock ourselves. The existing lenders would be paid from it first, so we have no real second way out. That settles it."
+    ]
+   }
+  ]
  },
  "profiles": {
   "GBP": {
